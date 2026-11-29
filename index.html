@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CMMS Maintenance AMG — PM01 & PM02 (v36 PR Skip GI & Sheet Sync)</title>
+<title>CMMS Maintenance AMG — PM01 & PM02 (v37 Smart Pending GI & PR)</title>
 <link rel="icon" type="image/png" href="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -525,7 +525,7 @@
         <li><strong>Create WO:</strong> Sistem otomatis membuat nomor unik Work Order (terkunci). Ubah manual khusus Planner (<code>123</code>).</li>
         <li><strong>Create Barang Diminta &amp; Wajib Foto Barang PR:</strong> Cari <strong>Kode MID</strong> / <strong>Material Description</strong> dari Masterdata MB52. Jika item berstatus <strong>Butuh Pembelian (PR)</strong>, <strong>wajib melampirkan foto referensi barang</strong> agar masuk ke <strong>Monitoring PR (Planner)</strong> &amp; sheet <code>PR_Monitoring</code>.</li>
         <li><strong>Approval WO (<code>MGR2026</code>):</strong> Supervisor/Manager menyetujui/menolak WO dan melampirkan foto bukti persetujuan.</li>
-        <li><strong>Minta Barang &amp; GI Gudang (<code>GDG2026</code>):</strong> Item berstatus <strong>Butuh Pembelian (PR)</strong> tidak perlu konfirmasi Gudang saat GI. Gudang hanya memproses item <strong>Ready Stock</strong>.</li>
+        <li><strong>Minta Barang &amp; GI Gudang (<code>GDG2026</code>):</strong> Item berstatus <strong>Butuh Pembelian (PR)</strong> tidak perlu konfirmasi Gudang saat GI. Gudang hanya memproses item <strong>Ready Stock</strong> yang belum di-GI.</li>
         <li><strong>Confirmasi &amp; TECO:</strong> Input aktual jam kerja teknisi dan tutup WO.</li>
       </ol>
       <div class="action-bar">
@@ -618,7 +618,7 @@
   pr_number text default '',
   pr_status text default 'Menunggu PR SAP',
   photo_url text default '',
-  updated_at timestz default now()
+  updated_at timestamptz default now()
 );
 
 alter table public.cmms_pr_requests enable row level security;
@@ -699,19 +699,27 @@ const STEPS = [
 
 let woSequenceCounter = 40001900;
 
-function isItemRequiredForWarehouseGI(p) {
+// Cek apakah item material ini masih menunggu GI Gudang (Hanya Ready Stock / Retur yang BELUM selesai GI)
+function isItemPendingWarehouseGI(p) {
   if (!p) return false;
   if (p.stockStatus === "Butuh Pembelian (PR)") return false;
+  const doneStatuses = ["GI Done", "GI Tambahan", "Returned to Store"];
+  if (doneStatuses.includes(p.status)) return false;
   return true;
 }
 
-function orderHasWarehouseGIItems(o) {
+function orderHasPendingWarehouseGI(o) {
   if (!o || !Array.isArray(o.parts)) return false;
-  return o.parts.some(p => isItemRequiredForWarehouseGI(p));
+  return o.parts.some(p => isItemPendingWarehouseGI(p));
+}
+
+function orderHasAnyWarehouseGIHistory(o) {
+  if (!o || !Array.isArray(o.parts)) return false;
+  return o.parts.some(p => p.stockStatus !== "Butuh Pembelian (PR)");
 }
 
 // ==========================================
-// MONITORING PR (PURCHASE REQUISITION) & SINKRONISASI CLOUD
+// MONITORING PR (PURCHASE REQUISITION)
 // ==========================================
 let prRequestsList = [];
 
@@ -830,9 +838,7 @@ async function loadPrRequestsFromCloud() {
 
 function subscribeRealtimePrRequests() {
   if (!supabaseClient) return;
-  if (realtimePrChannel) {
-    supabaseClient.removeChannel(realtimePrChannel);
-  }
+  if (realtimePrChannel) supabaseClient.removeChannel(realtimePrChannel);
   realtimePrChannel = supabaseClient
     .channel('public:cmms_pr_requests')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cmms_pr_requests' }, () => {
@@ -852,10 +858,7 @@ function updatePrBadgeAndStats() {
 }
 
 function exportPrMonitoringCsv() {
-  if (prRequestsList.length === 0) {
-    alert("Belum ada data kebutuhan pembelian (PR) untuk diekspor.");
-    return;
-  }
+  if (prRequestsList.length === 0) { alert("Belum ada data PR untuk diekspor."); return; }
   const headers = ["ID_Item_PR", "Nomor_EWO", "Nomor_WO", "Requestor", "Mesin_Area", "Lokasi_Bagian_Kerusakan", "Kode_MID", "Nama_Sparepart", "Qty", "Status_PR", "Nomor_PR_SAP", "Link_Foto_Referensi"];
   const lines = [headers.join(",")];
   prRequestsList.forEach(r => {
@@ -878,7 +881,6 @@ function exportPrMonitoringCsv() {
 function renderPrMonitoringTable() {
   const tbody = document.getElementById('prMonitoringTableBody');
   if (!tbody) return;
-
   const filterStatus = document.getElementById('filterPrStatus')?.value || 'ALL';
   const q = (document.getElementById('searchPrInput')?.value || '').trim().toLowerCase();
 
@@ -923,15 +925,10 @@ function renderPrMonitoringTable() {
         <td>
           <input type="text" id="prInput_${item.pr_item_id}" value="${item.pr_number || ''}" placeholder="Isi No. PR SAP..." style="width:145px; font-family:monospace; font-size:0.82rem; ${hasPr ? 'background:#dcfce7; border-color:#86efac; font-weight:700;' : ''}">
           <div style="margin-top:3px;">
-            ${hasPr
-              ? `<span class="status st-7">✅ PR Terbit</span>`
-              : `<span class="status st-2">⏳ Menunggu PR</span>`
-            }
+            ${hasPr ? `<span class="status st-7">✅ PR Terbit</span>` : `<span class="status st-2">⏳ Menunggu PR</span>`}
           </div>
         </td>
-        <td>
-          <button type="button" class="btn btn-primary btn-sm" onclick="savePrNumberByPlanner('${safeId}')">💾 Simpan PR</button>
-        </td>
+        <td><button type="button" class="btn btn-primary btn-sm" onclick="savePrNumberByPlanner('${safeId}')">💾 Simpan PR</button></td>
       </tr>
     `;
   }).join('');
@@ -939,10 +936,7 @@ function renderPrMonitoringTable() {
 
 async function savePrNumberByPlanner(prItemId) {
   const pwd = prompt("🔒 Otorisasi Planner: Masukkan kode password Planner untuk menyimpan Kode Unik Nomor PR SAP:");
-  if (pwd !== PLANNER_PASSWORD) {
-    alert("❌ Password salah! Hanya Planner yang dapat mengisi atau mengubah Nomor PR SAP.");
-    return;
-  }
+  if (pwd !== PLANNER_PASSWORD) { alert("❌ Password salah!"); return; }
 
   const inputEl = document.getElementById(`prInput_${prItemId}`);
   const newPrNum = (inputEl ? inputEl.value : "").trim();
@@ -956,9 +950,7 @@ async function savePrNumberByPlanner(prItemId) {
   const targetOrder = orders.find(o => o.id === item.ewo_id);
   if (targetOrder && Array.isArray(targetOrder.parts)) {
     const targetPart = targetOrder.parts.find((p, idx) => (p.prItemId || buildPrItemId(targetOrder.id, idx, p.code, p.name)) === prItemId);
-    if (targetPart) {
-      targetPart.prNumber = newPrNum;
-    }
+    if (targetPart) targetPart.prNumber = newPrNum;
     targetOrder.logs.push(`🛒 Planner menginput Kode Unik Nomor PR SAP "${newPrNum || '(Dikosongkan)'}" untuk barang ${item.part_name}`);
     await syncOrderToCloud(targetOrder);
   }
@@ -967,23 +959,17 @@ async function savePrNumberByPlanner(prItemId) {
     const { error } = await supabaseClient
       .from('cmms_pr_requests')
       .upsert(item, { onConflict: 'pr_item_id' });
-    if (error) {
-      alert("❌ Gagal menyimpan Nomor PR ke Cloud: " + error.message);
-      return;
-    }
+    if (error) { alert("❌ Gagal menyimpan Nomor PR ke Cloud: " + error.message); return; }
   }
 
   updatePrBadgeAndStats();
   renderPrMonitoringTable();
-  alert(`✅ Nomor PR SAP "${newPrNum}" berhasil disimpan dan tersinkron ke database PR Monitoring!`);
+  alert(`✅ Nomor PR SAP "${newPrNum}" berhasil disimpan dan tersinkron!`);
 }
 
 function openPrPhotoLightbox(prItemId) {
   const item = prRequestsList.find(x => x.pr_item_id === prItemId);
-  if (!item || !item.photo_url) {
-    alert("Foto referensi barang PR tidak tersedia.");
-    return;
-  }
+  if (!item || !item.photo_url) { alert("Foto referensi barang PR tidak tersedia."); return; }
   document.getElementById('lightboxTitle').innerText = `🖼️ Foto Referensi Pembelian (PR) — ${item.ewo_id} (WO: ${item.wo_number})`;
   document.getElementById('lightboxImage').src = item.photo_url;
   const dlBtn = document.getElementById('lightboxDownloadBtn');
@@ -1016,9 +1002,7 @@ let masterTableSearchTimer = null;
 async function refreshTotalMasterSparepartsCount() {
   if (!isCloudConnected || !supabaseClient) return;
   try {
-    const { count, error } = await supabaseClient
-      .from('cmms_spareparts')
-      .select('code', { count: 'exact', head: true });
+    const { count, error } = await supabaseClient.from('cmms_spareparts').select('code', { count: 'exact', head: true });
     if (!error && typeof count === 'number') {
       totalMasterSparepartsCount = count;
       const badge = document.getElementById('masterPartCountBadge');
@@ -1030,53 +1014,36 @@ async function refreshTotalMasterSparepartsCount() {
 }
 
 function getStockHintHtmlForPart(partObjOrText, requestedQty = 1) {
-  let code = "";
-  let stock = null;
-  let labelText = "";
-
+  let code = ""; let stock = null; let labelText = "";
   if (partObjOrText && typeof partObjOrText === "object") {
     labelText = (partObjOrText.name || "").trim();
     code = (partObjOrText.code || "").trim();
-    if (typeof partObjOrText.masterStock === "number") {
-      stock = partObjOrText.masterStock;
-    } else if (code && sparepartCacheMap.has(code.toLowerCase())) {
-      stock = sparepartCacheMap.get(code.toLowerCase()).stock;
-    }
+    if (typeof partObjOrText.masterStock === "number") stock = partObjOrText.masterStock;
+    else if (code && sparepartCacheMap.has(code.toLowerCase())) stock = sparepartCacheMap.get(code.toLowerCase()).stock;
   } else {
     labelText = String(partObjOrText || "").trim();
   }
-
   if (!labelText) return "";
 
   if (stock !== null && !isNaN(stock)) {
     const qty = Math.max(1, parseInt(requestedQty) || 1);
     const midBadge = code && code !== "NEW" && code !== "EXT" ? `MID: <strong>${code}</strong> &nbsp;|&nbsp; ` : "";
-    if (stock >= qty) {
-      return `<span class="stock-hint-pill stock-hint-ok">✅ ${midBadge}Stok MB52: <strong>${stock}</strong> (Ready Stock)</span>`;
-    } else if (stock > 0) {
-      return `<span class="stock-hint-pill stock-hint-zero">⚠️ ${midBadge}Stok MB52: <strong>${stock}</strong> (Kurang dari ${qty})</span>`;
-    } else {
-      return `<span class="stock-hint-pill stock-hint-zero">❌ ${midBadge}Stok MB52: <strong>0</strong> (Otomatis PR — Wajib Foto Barang, Tanpa GI Gudang)</span>`;
-    }
+    if (stock >= qty) return `<span class="stock-hint-pill stock-hint-ok">✅ ${midBadge}Stok MB52: <strong>${stock}</strong> (Ready Stock)</span>`;
+    else if (stock > 0) return `<span class="stock-hint-pill stock-hint-zero">⚠️ ${midBadge}Stok MB52: <strong>${stock}</strong> (Kurang dari ${qty})</span>`;
+    else return `<span class="stock-hint-pill stock-hint-zero">❌ ${midBadge}Stok MB52: <strong>0</strong> (Otomatis PR — Wajib Foto Barang, Tanpa GI Gudang)</span>`;
   }
-
   return `<span class="stock-hint-pill" style="background:#f1f5f9; color:#475569;">📝 Ketik kode MID / deskripsi lalu klik hasil MB52, atau biarkan sebagai input manual</span>`;
 }
 
 function triggerServerPartSearch(mode, idx, rawQuery) {
   const timerKey = `${mode}_${idx}`;
   if (acSearchTimers[timerKey]) clearTimeout(acSearchTimers[timerKey]);
-
   const ddId = mode === 'MAIN' ? `partAcDropdown_${idx}` : `extraAcDropdown_${idx}`;
   const dd = document.getElementById(ddId);
   if (!dd) return;
 
   const q = (rawQuery || "").trim();
-  if (q.length < 2) {
-    dd.classList.remove('open');
-    dd.innerHTML = '';
-    return;
-  }
+  if (q.length < 2) { dd.classList.remove('open'); dd.innerHTML = ''; return; }
 
   dd.innerHTML = `<div style="padding:0.55rem 0.75rem; font-size:0.78rem; color:#1e40af;">⏳ Mencari MID / Material "${q}" di MB52...</div>`;
   dd.classList.add('open');
@@ -1086,14 +1053,9 @@ function triggerServerPartSearch(mode, idx, rawQuery) {
       dd.innerHTML = `<div style="padding:0.55rem 0.75rem; font-size:0.78rem; color:#92400e;">Mode offline — pencarian cloud tidak aktif.</div>`;
       return;
     }
-
     try {
       const tokens = q.split(/\s+/).filter(Boolean);
-      let queryBuilder = supabaseClient
-        .from('cmms_spareparts')
-        .select('code,name,stock')
-        .limit(25);
-
+      let queryBuilder = supabaseClient.from('cmms_spareparts').select('code,name,stock').limit(25);
       if (tokens.length === 1) {
         const safe = tokens[0].replace(/[%_]/g, '');
         queryBuilder = queryBuilder.or(`code.ilike.%${safe}%,name.ilike.%${safe}%`);
@@ -1103,7 +1065,6 @@ function triggerServerPartSearch(mode, idx, rawQuery) {
           queryBuilder = queryBuilder.ilike('name', `%${safe}%`);
         }
       }
-
       const { data, error } = await queryBuilder.order('code', { ascending: true });
       if (error) throw error;
 
@@ -1148,21 +1109,14 @@ function selectPartFromAutocomplete(mode, idx, resultIndex) {
   if (mode === 'MAIN') {
     const o = orders.find(x => x.id === currentOrderId);
     if (o && o.parts[idx]) {
-      o.parts[idx].code = item.code;
-      o.parts[idx].name = formattedVal;
-      o.parts[idx].baseName = formattedVal;
-      o.parts[idx].masterStock = stockNum;
-      const autoStatus = stockNum >= o.parts[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
-      o.parts[idx].stockStatus = autoStatus;
+      o.parts[idx].code = item.code; o.parts[idx].name = formattedVal; o.parts[idx].baseName = formattedVal; o.parts[idx].masterStock = stockNum;
+      o.parts[idx].stockStatus = stockNum >= o.parts[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
       document.getElementById('partsContainer').innerHTML = renderPartsEditor(o);
     }
   } else {
     if (extraDraftItems[idx]) {
-      extraDraftItems[idx].code = item.code;
-      extraDraftItems[idx].name = formattedVal;
-      extraDraftItems[idx].masterStock = stockNum;
-      const autoStatus = stockNum >= extraDraftItems[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
-      extraDraftItems[idx].stockStatus = autoStatus;
+      extraDraftItems[idx].code = item.code; extraDraftItems[idx].name = formattedVal; extraDraftItems[idx].masterStock = stockNum;
+      extraDraftItems[idx].stockStatus = stockNum >= extraDraftItems[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
       const el = document.getElementById('extraDraftContainer');
       if (el) el.innerHTML = renderExtraDraftRows();
       syncConfirmAndReapprovalState();
@@ -1181,33 +1135,23 @@ function switchWarehouseSubView(view) {
   const subStock = document.getElementById('warehouseSubStock');
   const btnGI = document.getElementById('btnSubWhGI');
   const btnStock = document.getElementById('btnSubWhStock');
-
   if (view === 'STOCK') {
-    subGI.style.display = 'none';
-    subStock.style.display = 'block';
-    btnGI.className = 'btn btn-secondary btn-sm';
-    btnStock.className = 'btn btn-purple btn-sm';
+    subGI.style.display = 'none'; subStock.style.display = 'block';
+    btnGI.className = 'btn btn-secondary btn-sm'; btnStock.className = 'btn btn-purple btn-sm';
     fetchMasterSparepartsPage(1);
   } else {
-    subGI.style.display = 'block';
-    subStock.style.display = 'none';
-    btnGI.className = 'btn btn-purple btn-sm';
-    btnStock.className = 'btn btn-secondary btn-sm';
+    subGI.style.display = 'block'; subStock.style.display = 'none';
+    btnGI.className = 'btn btn-purple btn-sm'; btnStock.className = 'btn btn-secondary btn-sm';
     renderWarehouseTab();
   }
 }
 
 function debouncedSearchMasterTable() {
   if (masterTableSearchTimer) clearTimeout(masterTableSearchTimer);
-  masterTableSearchTimer = setTimeout(() => {
-    fetchMasterSparepartsPage(1);
-  }, 250);
+  masterTableSearchTimer = setTimeout(() => fetchMasterSparepartsPage(1), 250);
 }
 
-function changeMasterPage(delta) {
-  const next = Math.max(1, masterTablePage + delta);
-  fetchMasterSparepartsPage(next);
-}
+function changeMasterPage(delta) { fetchMasterSparepartsPage(Math.max(1, masterTablePage + delta)); }
 
 async function fetchMasterSparepartsPage(page = 1) {
   masterTablePage = page;
@@ -1219,38 +1163,27 @@ async function fetchMasterSparepartsPage(page = 1) {
   if (!tbody) return;
 
   if (!isCloudConnected || !supabaseClient) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--muted);">Mode offline — sambungkan ke Cloud untuk melihat database MB52.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--muted);">Mode offline.</td></tr>`;
     return;
   }
 
   tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:#1e40af;">⏳ Memuat data MB52 dari server...</td></tr>`;
-
   const q = (document.getElementById('searchMasterSparepartInput')?.value || '').trim();
   const from = (page - 1) * MASTER_PAGE_SIZE;
   const to = from + MASTER_PAGE_SIZE - 1;
 
   try {
-    let queryBuilder = supabaseClient
-      .from('cmms_spareparts')
-      .select('code,name,stock', { count: 'exact' });
-
+    let queryBuilder = supabaseClient.from('cmms_spareparts').select('code,name,stock', { count: 'exact' });
     if (q) {
       const tokens = q.split(/\s+/).filter(Boolean);
       if (tokens.length === 1) {
         const safe = tokens[0].replace(/[%_]/g, '');
         queryBuilder = queryBuilder.or(`code.ilike.%${safe}%,name.ilike.%${safe}%`);
       } else {
-        for (const t of tokens) {
-          const safe = t.replace(/[%_]/g, '');
-          queryBuilder = queryBuilder.ilike('name', `%${safe}%`);
-        }
+        for (const t of tokens) { const safe = t.replace(/[%_]/g, ''); queryBuilder = queryBuilder.ilike('name', `%${safe}%`); }
       }
     }
-
-    const { data, count, error } = await queryBuilder
-      .order('code', { ascending: true })
-      .range(from, to);
-
+    const { data, count, error } = await queryBuilder.order('code', { ascending: true }).range(from, to);
     if (error) throw error;
 
     const rows = data || [];
@@ -1263,16 +1196,8 @@ async function fetchMasterSparepartsPage(page = 1) {
       if (badge) badge.innerText = totalFiltered.toLocaleString('id-ID');
     }
 
-    if (summaryEl) {
-      summaryEl.innerText = q
-        ? `Ditemukan ${totalFiltered.toLocaleString('id-ID')} hasil pencarian`
-        : `Total ${totalFiltered.toLocaleString('id-ID')} item material MB52`;
-    }
-    if (pageInfoEl) {
-      pageInfoEl.innerText = totalFiltered > 0
-        ? `Halaman ${page} dari ${totalPages} (Baris ${from + 1} – ${from + rows.length})`
-        : '';
-    }
+    if (summaryEl) summaryEl.innerText = q ? `Ditemukan ${totalFiltered.toLocaleString('id-ID')} hasil` : `Total ${totalFiltered.toLocaleString('id-ID')} item material MB52`;
+    if (pageInfoEl) pageInfoEl.innerText = totalFiltered > 0 ? `Halaman ${page} dari ${totalPages} (Baris ${from + 1} – ${from + rows.length})` : '';
     if (btnPrev) btnPrev.disabled = page <= 1;
     if (btnNext) btnNext.disabled = page >= totalPages;
 
@@ -1288,15 +1213,8 @@ async function fetchMasterSparepartsPage(page = 1) {
           <td><span class="uniq-tag">${it.code}</span></td>
           <td><strong>${it.name}</strong></td>
           <td style="font-weight:700; color:${isReady ? '#166534' : '#dc2626'};">${it.stock}</td>
-          <td>
-            ${isReady
-              ? `<span class="status st-7">Ready Stock</span>`
-              : `<span class="status" style="background:#fee2e2; color:#991b1b;">Stok 0 (PR)</span>`
-            }
-          </td>
-          <td>
-            <button type="button" class="btn btn-danger btn-sm" style="padding:2px 8px; font-size:0.74rem;" onclick="deleteSingleSparepartMaster('${String(it.code).replace(/'/g, "\\'")}')">✕ Hapus</button>
-          </td>
+          <td>${isReady ? `<span class="status st-7">Ready Stock</span>` : `<span class="status" style="background:#fee2e2; color:#991b1b;">Stok 0 (PR)</span>`}</td>
+          <td><button type="button" class="btn btn-danger btn-sm" style="padding:2px 8px; font-size:0.74rem;" onclick="deleteSingleSparepartMaster('${String(it.code).replace(/'/g, "\\'")}')">✕ Hapus</button></td>
         </tr>
       `;
     }).join('');
@@ -1307,11 +1225,7 @@ async function fetchMasterSparepartsPage(page = 1) {
 
 async function saveSingleSparepartMaster(e) {
   e.preventDefault();
-  if (!isWarehouseUnlocked) {
-    requestRoleAccess('WAREHOUSE', () => saveSingleSparepartMaster(e));
-    return;
-  }
-
+  if (!isWarehouseUnlocked) { requestRoleAccess('WAREHOUSE', () => saveSingleSparepartMaster(e)); return; }
   const code = document.getElementById('mpCode').value.trim();
   const name = document.getElementById('mpName').value.trim();
   const stock = Math.max(0, parseInt(document.getElementById('mpStock').value) || 0);
@@ -1319,19 +1233,12 @@ async function saveSingleSparepartMaster(e) {
 
   if (isCloudConnected && supabaseClient) {
     const { error } = await supabaseClient.from('cmms_spareparts').upsert({
-      code, name, category: 'MB52', unit: 'PCS', stock, min_stock: 0, location: '-',
-      updated_at: new Date().toISOString()
+      code, name, category: 'MB52', unit: 'PCS', stock, min_stock: 0, location: '-', updated_at: new Date().toISOString()
     }, { onConflict: 'code' });
-
-    if (error) {
-      alert("❌ Gagal menyimpan ke Cloud: " + error.message);
-      return;
-    }
+    if (error) { alert("❌ Gagal menyimpan ke Cloud: " + error.message); return; }
   }
-
   sparepartCacheMap.set(code.toLowerCase(), { code, name, stock });
-  e.target.reset();
-  document.getElementById('mpStock').value = '0';
+  e.target.reset(); document.getElementById('mpStock').value = '0';
   await refreshTotalMasterSparepartsCount();
   await fetchMasterSparepartsPage(masterTablePage);
   alert(`✅ Material MID "${code} - ${name}" (Stok MB52: ${stock}) berhasil disimpan!`);
@@ -1340,11 +1247,8 @@ async function saveSingleSparepartMaster(e) {
 async function deleteSingleSparepartMaster(code) {
   if (!isWarehouseUnlocked) return;
   if (!confirm(`Hapus material MID "${code}" dari Master Database?`)) return;
-
   sparepartCacheMap.delete(code.toLowerCase());
-  if (isCloudConnected && supabaseClient) {
-    await supabaseClient.from('cmms_spareparts').delete().eq('code', code);
-  }
+  if (isCloudConnected && supabaseClient) await supabaseClient.from('cmms_spareparts').delete().eq('code', code);
   await refreshTotalMasterSparepartsCount();
   await fetchMasterSparepartsPage(masterTablePage);
 }
@@ -1359,15 +1263,13 @@ function updateRoleSessionIndicators() {
   const badge = document.getElementById('roleSessionBadge');
   const lockBtn = document.getElementById('btnLockAllRoles');
 
-  if (btnCloud) {
-    btnCloud.innerHTML = `${isSuperUserUnlocked ? '👑⚙️' : '🔒⚙️'} Koneksi Cloud (Supabase)`;
-  }
+  if (btnCloud) btnCloud.innerHTML = `${isSuperUserUnlocked ? '👑⚙️' : '🔒⚙️'} Koneksi Cloud (Supabase)`;
   if (navApp) {
     const countSpan = `<span class="tab-badge" id="approvalBadge">${orders.filter(o => o.step === 2).length}</span>`;
     navApp.innerHTML = `${isApprovalUnlocked ? '🔓✅' : '🔒✅'} Approval WO (Supervisor / Manager) ${countSpan}`;
   }
   if (navWh) {
-    const countSpan = `<span class="tab-badge-purple" id="warehouseBadge">${orders.filter(o => o.step === 4 && orderHasWarehouseGIItems(o)).length}</span>`;
+    const countSpan = `<span class="tab-badge-purple" id="warehouseBadge">${orders.filter(o => o.step === 4 && orderHasPendingWarehouseGI(o)).length}</span>`;
     navWh.innerHTML = `${isWarehouseUnlocked ? '🔓🏭' : '🔒🏭'} Gudang (Serah Terima, GI &amp; Master Stok) ${countSpan}`;
   }
 
@@ -1378,12 +1280,9 @@ function updateRoleSessionIndicators() {
 
   if (badge && lockBtn) {
     if (activeRoles.length > 0) {
-      badge.style.display = 'inline-flex';
-      badge.innerText = `🔓 Akses Aktif: ${activeRoles.join(' & ')}`;
-      lockBtn.style.display = 'inline-flex';
+      badge.style.display = 'inline-flex'; badge.innerText = `🔓 Akses Aktif: ${activeRoles.join(' & ')}`; lockBtn.style.display = 'inline-flex';
     } else {
-      badge.style.display = 'none';
-      lockBtn.style.display = 'none';
+      badge.style.display = 'none'; lockBtn.style.display = 'none';
     }
   }
   renderStats();
@@ -1401,23 +1300,20 @@ function requestRoleAccess(role, onSuccessCallback) {
   const inputEl = document.getElementById('roleAuthInput');
   const errEl = document.getElementById('roleAuthError');
 
-  errEl.style.display = 'none';
-  inputEl.value = '';
-
+  errEl.style.display = 'none'; inputEl.value = '';
   if (role === 'SUPERUSER') {
     titleEl.innerText = "👑 Verifikasi Password Super User";
-    descEl.innerHTML = "Pengaturan <strong>Koneksi Cloud (Supabase)</strong> dibatasi khusus untuk <strong>Super User</strong>. Silakan masukkan password Super User untuk membuka pengaturan.";
+    descEl.innerHTML = "Pengaturan <strong>Koneksi Cloud (Supabase)</strong> dibatasi khusus untuk <strong>Super User</strong>.";
     labelEl.innerText = "Password Super User *";
   } else if (role === 'APPROVAL') {
     titleEl.innerText = "🔐 Kode Akses Approval WO (Supervisor / Manager)";
-    descEl.innerHTML = "Menu <strong>Approval WO</strong> dibatasi khusus untuk <strong>Supervisor / Manager</strong>. Silakan masukkan kode akses Approval untuk melanjutkan.";
+    descEl.innerHTML = "Menu <strong>Approval WO</strong> dibatasi khusus untuk <strong>Supervisor / Manager</strong>.";
     labelEl.innerText = "Kode Akses Supervisor / Manager *";
   } else {
     titleEl.innerText = "🔐 Kode Akses Gudang (Serah Terima, GI & Master Stok)";
-    descEl.innerHTML = "Menu <strong>Gudang, Proses Good Issue (GI) &amp; Master Stok</strong> dibatasi khusus untuk <strong>Petugas Gudang</strong>. Silakan masukkan kode akses Gudang untuk melanjutkan.";
+    descEl.innerHTML = "Menu <strong>Gudang &amp; GI</strong> dibatasi khusus untuk <strong>Petugas Gudang</strong>.";
     labelEl.innerText = "Kode Akses Petugas Gudang *";
   }
-
   document.getElementById('roleAuthModal').classList.add('open');
   setTimeout(() => inputEl.focus(), 50);
 }
@@ -1429,195 +1325,63 @@ function submitRoleAuthModal(e) {
   const errEl = document.getElementById('roleAuthError');
 
   if (pendingRoleAuthTarget.role === 'SUPERUSER') {
-    if (inputVal !== SUPER_USER_PASSWORD) {
-      errEl.innerText = "❌ Password salah! Hanya Super User yang dapat mengakses pengaturan koneksi cloud.";
-      errEl.style.display = 'block';
-      document.getElementById('roleAuthInput').select();
-      return;
-    }
+    if (inputVal !== SUPER_USER_PASSWORD) { errEl.innerText = "❌ Password salah!"; errEl.style.display = 'block'; return; }
     isSuperUserUnlocked = true;
   } else if (pendingRoleAuthTarget.role === 'APPROVAL') {
-    if (inputVal !== APPROVAL_ACCESS_CODE) {
-      errEl.innerText = "❌ Kode akses salah! Hanya Supervisor / Manager yang dapat membuka menu Approval WO.";
-      errEl.style.display = 'block';
-      document.getElementById('roleAuthInput').select();
-      return;
-    }
+    if (inputVal !== APPROVAL_ACCESS_CODE) { errEl.innerText = "❌ Kode akses salah!"; errEl.style.display = 'block'; return; }
     isApprovalUnlocked = true;
   } else if (pendingRoleAuthTarget.role === 'WAREHOUSE') {
-    if (inputVal !== WAREHOUSE_ACCESS_CODE) {
-      errEl.innerText = "❌ Kode akses salah! Hanya Petugas Gudang yang dapat membuka menu Gudang & GI.";
-      errEl.style.display = 'block';
-      document.getElementById('roleAuthInput').select();
-      return;
-    }
+    if (inputVal !== WAREHOUSE_ACCESS_CODE) { errEl.innerText = "❌ Kode akses salah!"; errEl.style.display = 'block'; return; }
     isWarehouseUnlocked = true;
   }
 
   const cb = pendingRoleAuthTarget.onSuccess;
-  closeRoleAuthModal();
-  updateRoleSessionIndicators();
+  closeRoleAuthModal(); updateRoleSessionIndicators();
   if (typeof cb === 'function') cb();
 }
 
-function closeRoleAuthModal() {
-  document.getElementById('roleAuthModal').classList.remove('open');
-  pendingRoleAuthTarget = null;
-}
-
+function closeRoleAuthModal() { document.getElementById('roleAuthModal').classList.remove('open'); pendingRoleAuthTarget = null; }
 function lockSuperUserAndClose() { isSuperUserUnlocked = false; updateRoleSessionIndicators(); closeCloudConfigModal(); }
 function lockApprovalAndExit() { isApprovalUnlocked = false; updateRoleSessionIndicators(); backToMonitoring(); }
 function lockWarehouseAndExit() { isWarehouseUnlocked = false; updateRoleSessionIndicators(); backToMonitoring(); }
 
 function lockAllRoleAccess() {
-  isSuperUserUnlocked = false;
-  isApprovalUnlocked = false;
-  isWarehouseUnlocked = false;
-  updateRoleSessionIndicators();
-  closeCloudConfigModal();
-  if (document.getElementById('tab-approval').style.display === 'block' || document.getElementById('tab-warehouse').style.display === 'block') {
-    backToMonitoring();
-  }
+  isSuperUserUnlocked = false; isApprovalUnlocked = false; isWarehouseUnlocked = false;
+  updateRoleSessionIndicators(); closeCloudConfigModal();
+  if (document.getElementById('tab-approval').style.display === 'block' || document.getElementById('tab-warehouse').style.display === 'block') backToMonitoring();
   if (currentOrderId && document.getElementById('detailModal').classList.contains('open')) {
     const o = orders.find(x => x.id === currentOrderId);
     if (o) renderStepAction(o);
   }
-  alert("🔒 Seluruh sesi Super User, Approval & Gudang telah dikunci kembali.");
+  alert("🔒 Seluruh sesi telah dikunci kembali.");
 }
 
-const SAMPLE_HANDOVER_PHOTO = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="540" viewBox="0 0 800 540">
-  <rect width="800" height="540" fill="#1e293b"/>
-  <rect x="28" y="28" width="744" height="484" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <rect x="28" y="28" width="744" height="68" rx="14" fill="#1e3a8a"/>
-  <rect x="28" y="76" width="744" height="20" fill="#1e3a8a"/>
-  <text x="54" y="69" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" fill="#ffffff">BUKTI SERAH TERIMA SPAREPART GUDANG (GI)</text>
-  <text x="54" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a">No. WO: 40001895  |  Tiket: EWO-2026-002 (PM02)</text>
-  <text x="54" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">Equipment: CONVEYOR-PACK-01  |  Waktu: 24/11/2026 14:20 WIB</text>
-  <rect x="54" y="185" width="330" height="215" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
-  <rect x="135" y="218" width="168" height="110" rx="8" fill="#7c3aed"/>
-  <path d="M135 252 L303 252" stroke="#ddd6fe" stroke-width="4"/>
-  <circle cx="219" cy="252" r="14" fill="#f59e0b"/>
-  <text x="219" y="358" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#4c1d95">2x Bearing SKF 6308-2RS</text>
-  <text x="219" y="380" text-anchor="middle" font-family="monospace" font-size="12" fill="#5b21b6">UNQ-SKF-6308-01, 02</text>
-  <rect x="416" y="185" width="330" height="215" rx="10" fill="#dcfce7" stroke="#10b981" stroke-width="2"/>
-  <rect x="526" y="212" width="110" height="122" rx="12" fill="#059669"/>
-  <rect x="556" y="198" width="50" height="18" rx="4" fill="#065f46"/>
-  <rect x="542" y="246" width="78" height="44" rx="4" fill="#ffffff"/>
-  <text x="581" y="273" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#065f46">ISO VG 220</text>
-  <text x="581" y="358" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14532d">5L Oli Gearbox ISO VG 220</text>
-  <text x="581" y="380" text-anchor="middle" font-family="monospace" font-size="12" fill="#166534">BATCH-VG220-884</text>
-  <rect x="54" y="422" width="692" height="66" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
-  <text x="74" y="450" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Diserahkan Oleh: Hendra (Admin Gudang)</text>
-  <text x="74" y="472" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Diterima Oleh: Eko Prasetyo (Lead Teknisi)</text>
-  <rect x="575" y="435" width="150" height="38" rx="6" fill="#10b981"/>
-  <text x="650" y="459" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff">VERIFIED GI</text>
-</svg>
-`);
+const SAMPLE_HANDOVER_PHOTO = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="540" viewBox="0 0 800 540"><rect width="800" height="540" fill="#1e293b"/><rect x="28" y="28" width="744" height="484" rx="14" fill="#f8fafc"/><rect x="28" y="28" width="744" height="68" rx="14" fill="#1e3a8a"/><text x="54" y="69" font-family="Arial" font-size="22" font-weight="bold" fill="#ffffff">BUKTI SERAH TERIMA GUDANG (GI)</text></svg>`);
 
-const DEFAULT_SAMPLE_ORDERS = [
-  {
-    id: "EWO-2026-001", woNumber: "40001892", type: "PM01", equipment: "FILLER-LINE-02",
-    damagePart: "Pneumatic Cylinder Capping", ewoPhotoData: "", ewoPhotoName: "",
-    approvalHistory: [], approvalPhotoData: "", approvalPhotoName: "", approvalPicName: "",
-    requester: "Budi Santoso", priority: "High", desc: "Kebocoran seal pada pneumatic cylinder capping",
-    step: 4, reapprovalReason: "",
-    technicians: [{ name: "Dedi Kurniawan", role: "Lead Teknisi Mekanik", hours: 0 }],
-    parts: [{ code: "SP-9021", baseName: "SP-9021 - Seal Kit Pneumatic 40mm", name: "SP-9021 - Seal Kit Pneumatic 40mm", qty: 2, status: "Diminta", stockStatus: "Ready Stock", isReturn: false, uniqCode: "" }],
-    handoverHistory: [],
-    handover: { picGudang: "", receiverName: "Dedi Kurniawan", photoData: "", photoName: "", handoverTime: "", notes: "", isRehandover: false, rehandoverReason: "" },
-    workHours: 0, techNotes: "",
-    logs: [
-      "EWO dibuat oleh Budi Santoso", "WO 40001892 diterbitkan oleh Planner",
-      "Create Barang Diminta (1 item sparepart, 1 teknisi)",
-      "Tahap Approval WO disetujui oleh Maintenance Supervisor",
-      "Tahap Minta Barang selesai diproses -> Menunggu Serah Terima Gudang"
-    ]
-  },
-  {
-    id: "EWO-2026-002", woNumber: "40001895", type: "PM02", equipment: "CONVEYOR-PACK-01",
-    damagePart: "Motor Gearbox & Bearing", ewoPhotoData: "", ewoPhotoName: "",
-    approvalHistory: [], approvalPhotoData: "", approvalPhotoName: "", approvalPicName: "",
-    requester: "Andi Wijaya", priority: "Emergency", desc: "Motor gearbox macet total, bearing pecah",
-    step: 5, reapprovalReason: "",
-    technicians: [
-      { name: "Eko Prasetyo", role: "Lead Teknisi", hours: 2 },
-      { name: "Fajar Nugroho", role: "Helper Mekanik", hours: 2 }
-    ],
-    parts: [
-      { code: "SP-1104", baseName: "SP-1104 - Bearing SKF 6308-2RS", name: "SP-1104 - Bearing SKF 6308-2RS", qty: 2, status: "GI Done", stockStatus: "Ready Stock", isReturn: false, uniqCode: "UNQ-SKF-6308-01, UNQ-SKF-6308-02" },
-      { code: "SP-3310", baseName: "SP-3310 - Oli Gearbox ISO VG 220", name: "SP-3310 - Oli Gearbox ISO VG 220", qty: 5, status: "GI Done", stockStatus: "Ready Stock", isReturn: false, uniqCode: "BATCH-VG220-884" }
-    ],
-    handoverHistory: [{
-      batchNo: 1, label: "GI Awal", picGudang: "Hendra (Admin Gudang)", receiverName: "Eko Prasetyo",
-      photoData: SAMPLE_HANDOVER_PHOTO, photoName: "bukti_serah_terima_40001895.svg", handoverTime: "24/11/2026 14:20",
-      notes: "Barang diserahkan lengkap & segel utuh",
-      itemsSummary: "Bearing SKF 6308-2RS (2 pcs) [Uniq: UNQ-SKF-6308-01, UNQ-SKF-6308-02], Oli Gearbox ISO VG 220 (5 pcs) [Uniq: BATCH-VG220-884]"
-    }],
-    handover: {
-      picGudang: "Hendra (Admin Gudang)", receiverName: "Eko Prasetyo", photoData: SAMPLE_HANDOVER_PHOTO,
-      photoName: "bukti_serah_terima_40001895.svg", handoverTime: "24/11/2026 14:20",
-      notes: "Barang diserahkan lengkap & segel utuh", isRehandover: false, rehandoverReason: ""
-    },
-    workHours: 4, techNotes: "",
-    logs: [
-      "EWO Breakdown dibuat oleh Andi Wijaya", "WO 40001895 diterbitkan",
-      "Sparepart diinput (Bearing & Oli) & Tim Teknisi (2 orang)", "WO di-Approve oleh Maintenance Spv",
-      "Teknisi mengajukan Minta Barang ke Gudang",
-      "Serah Terima Gudang & Good Issue (GI) diposting oleh Hendra (Admin Gudang)"
-    ]
-  },
-  {
-    id: "EWO-2026-003", woNumber: "-", type: "PM01", equipment: "CHILLER-PLANT-A",
-    damagePart: "Fan Condenser Unit 2", ewoPhotoData: "", ewoPhotoName: "",
-    approvalHistory: [], approvalPhotoData: "", approvalPhotoName: "", approvalPicName: "",
-    requester: "Rina Marlina", priority: "Normal", desc: "Suara abnormal pada fan condenser unit 2",
-    step: 0, reapprovalReason: "", technicians: [], parts: [], handoverHistory: [],
-    handover: { picGudang: "", receiverName: "", photoData: "", photoName: "", handoverTime: "", notes: "", isRehandover: false, rehandoverReason: "" },
-    workHours: 0, techNotes: "", logs: ["EWO dibuat oleh Rina Marlina"]
-  }
-];
-
+const DEFAULT_SAMPLE_ORDERS = [];
 let orders = loadOrdersFromLocalCache();
 
 function loadOrdersFromLocalCache() {
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_ORDERS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
+    if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) return parsed; }
   } catch (e) {}
-  return JSON.parse(JSON.stringify(DEFAULT_SAMPLE_ORDERS));
+  return [];
 }
 
 function saveOrdersToLocalCache() {
-  try {
-    localStorage.setItem(LOCAL_STORAGE_ORDERS_KEY, JSON.stringify(orders));
-  } catch (e) {
-    console.warn("Local cache storage penuh:", e);
-  }
+  try { localStorage.setItem(LOCAL_STORAGE_ORDERS_KEY, JSON.stringify(orders)); } catch (e) {}
 }
 
 function compressImageDataUrl(dataUrl, maxWidth = 1024, quality = 0.78) {
   return new Promise((resolve) => {
-    if (!dataUrl || !dataUrl.startsWith("data:image/") || dataUrl.startsWith("data:image/svg")) {
-      resolve(dataUrl);
-      return;
-    }
+    if (!dataUrl || !dataUrl.startsWith("data:image/") || dataUrl.startsWith("data:image/svg")) { resolve(dataUrl); return; }
     const img = new Image();
     img.onload = function() {
-      let width = img.width;
-      let height = img.height;
-      if (width > maxWidth) {
-        height = Math.round((height * maxWidth) / width);
-        width = maxWidth;
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, width, height);
+      let width = img.width; let height = img.height;
+      if (width > maxWidth) { height = Math.round((height * maxWidth) / width); width = maxWidth; }
+      const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, width, height);
       resolve(canvas.toDataURL('image/jpeg', quality));
     };
     img.onerror = function() { resolve(dataUrl); };
@@ -1628,9 +1392,7 @@ function compressImageDataUrl(dataUrl, maxWidth = 1024, quality = 0.78) {
 function dataUrlToBlob(dataUrl) {
   const parts = dataUrl.split(',');
   const mime = parts[0].match(/:(.*?);/)[1];
-  const bstr = atob(parts[1]);
-  let n = bstr.length;
-  const u8arr = new Uint8Array(n);
+  const bstr = atob(parts[1]); let n = bstr.length; const u8arr = new Uint8Array(n);
   while (n--) u8arr[n] = bstr.charCodeAt(n);
   return new Blob([u8arr], { type: mime });
 }
@@ -1639,33 +1401,21 @@ async function uploadPhotoToStorageIfCloud(dataUrl, folderPrefix) {
   if (!dataUrl) return "";
   const compressed = await compressImageDataUrl(dataUrl, 1024, 0.78);
   if (!isCloudConnected || !supabaseClient || !compressed.startsWith("data:image/")) return compressed;
-
   try {
     const blob = dataUrlToBlob(compressed);
     const ext = blob.type.includes("svg") ? "svg" : "jpg";
     const filePath = `${folderPrefix}/${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${ext}`;
-
-    const { error: uploadErr } = await supabaseClient.storage
-      .from(STORAGE_BUCKET_NAME)
-      .upload(filePath, blob, { contentType: blob.type, upsert: true });
-
+    const { error: uploadErr } = await supabaseClient.storage.from(STORAGE_BUCKET_NAME).upload(filePath, blob, { contentType: blob.type, upsert: true });
     if (uploadErr) return compressed;
-
-    const { data: pubData } = supabaseClient.storage
-      .from(STORAGE_BUCKET_NAME)
-      .getPublicUrl(filePath);
-
+    const { data: pubData } = supabaseClient.storage.from(STORAGE_BUCKET_NAME).getPublicUrl(filePath);
     return pubData && pubData.publicUrl ? pubData.publicUrl : compressed;
-  } catch (err) {
-    return compressed;
-  }
+  } catch (err) { return compressed; }
 }
 
 function setCloudBadge(state, text) {
   const badge = document.getElementById('cloudStatusBadge');
   if (!badge) return;
-  badge.className = 'cloud-pill ' + state;
-  badge.innerText = text;
+  badge.className = 'cloud-pill ' + state; badge.innerText = text;
 }
 
 function getStoredSupabaseConfig() {
@@ -1674,10 +1424,7 @@ function getStoredSupabaseConfig() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.url && parsed.anonKey) {
-        return {
-          url: parsed.url.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, ''),
-          anonKey: parsed.anonKey.trim()
-        };
+        return { url: parsed.url.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, ''), anonKey: parsed.anonKey.trim() };
       }
     }
   } catch (e) {}
@@ -1687,33 +1434,19 @@ function getStoredSupabaseConfig() {
 async function initSupabaseConnection() {
   const cfg = getStoredSupabaseConfig();
   if (!cfg || !cfg.url || !cfg.anonKey || !window.supabase) {
-    isCloudConnected = false;
-    setCloudBadge('cloud-offline', '🟡 Mode Lokal (Offline)');
-    await loadPrRequestsFromCloud();
-    return;
+    isCloudConnected = false; setCloudBadge('cloud-offline', '🟡 Mode Lokal (Offline)');
+    await loadPrRequestsFromCloud(); return;
   }
-
   setCloudBadge('cloud-syncing', '🔵 Menghubungkan Cloud...');
   try {
     supabaseClient = window.supabase.createClient(cfg.url.trim(), cfg.anonKey.trim());
-    const { data, error } = await supabaseClient
-      .from('cmms_orders')
-      .select('*')
-      .order('updated_at', { ascending: false });
-
+    const { data, error } = await supabaseClient.from('cmms_orders').select('*').order('updated_at', { ascending: false });
     if (error) throw error;
-
-    isCloudConnected = true;
-    setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
-
+    isCloudConnected = true; setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
     if (data && data.length > 0) {
       orders = data.map(row => row.payload);
-      syncWoSequenceFromOrders();
-      saveOrdersToLocalCache();
-    } else {
-      await pushAllOrdersSilent();
+      syncWoSequenceFromOrders(); saveOrdersToLocalCache();
     }
-
     await loadPrRequestsFromCloud();
     refreshTotalMasterSparepartsCount();
     subscribeRealtimeOrders();
@@ -1721,23 +1454,18 @@ async function initSupabaseConnection() {
     refreshAllViews();
   } catch (err) {
     console.error("Gagal koneksi Supabase:", err);
-    isCloudConnected = false;
-    setCloudBadge('cloud-offline', '🔴 Gagal Cloud (Cek Pengaturan)');
+    isCloudConnected = false; setCloudBadge('cloud-offline', '🔴 Gagal Cloud (Cek Pengaturan)');
     await loadPrRequestsFromCloud();
   }
 }
 
 function syncWoSequenceFromOrders() {
-  orders.forEach(o => {
-    const num = parseInt(o.woNumber, 10);
-    if (!isNaN(num) && num >= woSequenceCounter) woSequenceCounter = num + 1;
-  });
+  orders.forEach(o => { const num = parseInt(o.woNumber, 10); if (!isNaN(num) && num >= woSequenceCounter) woSequenceCounter = num + 1; });
 }
 
 function subscribeRealtimeOrders() {
   if (!supabaseClient) return;
   if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
-
   realtimeChannel = supabaseClient
     .channel('public:cmms_orders')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cmms_orders' }, (payload) => {
@@ -1745,20 +1473,13 @@ function subscribeRealtimeOrders() {
         const incomingOrder = payload.new.payload;
         if (!incomingOrder || !incomingOrder.id) return;
         const idx = orders.findIndex(x => x.id === incomingOrder.id);
-        if (idx >= 0) orders[idx] = incomingOrder;
-        else orders.unshift(incomingOrder);
-        syncWoSequenceFromOrders();
-        saveOrdersToLocalCache();
-        loadPrRequestsFromCloud();
-        refreshAllViews();
+        if (idx >= 0) orders[idx] = incomingOrder; else orders.unshift(incomingOrder);
+        syncWoSequenceFromOrders(); saveOrdersToLocalCache(); loadPrRequestsFromCloud(); refreshAllViews();
       } else if (payload.eventType === 'DELETE') {
-        const oldId = payload.old.id;
-        orders = orders.filter(x => x.id !== oldId);
-        saveOrdersToLocalCache();
-        refreshAllViews();
+        const oldId = payload.old.id; orders = orders.filter(x => x.id !== oldId);
+        saveOrdersToLocalCache(); refreshAllViews();
       }
-    })
-    .subscribe();
+    }).subscribe();
 }
 
 async function syncOrderToCloud(orderObj) {
@@ -1768,57 +1489,33 @@ async function syncOrderToCloud(orderObj) {
 
   setCloudBadge('cloud-syncing', '🔄 Menyimpan ke Cloud...');
   try {
-    if (orderObj.ewoPhotoData && orderObj.ewoPhotoData.startsWith("data:image/")) {
-      orderObj.ewoPhotoData = await uploadPhotoToStorageIfCloud(orderObj.ewoPhotoData, `ewo/${orderObj.id}`);
-    }
-    if (orderObj.approvalPhotoData && orderObj.approvalPhotoData.startsWith("data:image/")) {
-      orderObj.approvalPhotoData = await uploadPhotoToStorageIfCloud(orderObj.approvalPhotoData, `approval/${orderObj.id}`);
-    }
-    if (orderObj.handover && orderObj.handover.photoData && orderObj.handover.photoData.startsWith("data:image/")) {
-      orderObj.handover.photoData = await uploadPhotoToStorageIfCloud(orderObj.handover.photoData, `gi/${orderObj.id}`);
-    }
+    if (orderObj.ewoPhotoData && orderObj.ewoPhotoData.startsWith("data:image/")) orderObj.ewoPhotoData = await uploadPhotoToStorageIfCloud(orderObj.ewoPhotoData, `ewo/${orderObj.id}`);
+    if (orderObj.approvalPhotoData && orderObj.approvalPhotoData.startsWith("data:image/")) orderObj.approvalPhotoData = await uploadPhotoToStorageIfCloud(orderObj.approvalPhotoData, `approval/${orderObj.id}`);
+    if (orderObj.handover && orderObj.handover.photoData && orderObj.handover.photoData.startsWith("data:image/")) orderObj.handover.photoData = await uploadPhotoToStorageIfCloud(orderObj.handover.photoData, `gi/${orderObj.id}`);
     if (Array.isArray(orderObj.parts)) {
       for (const p of orderObj.parts) {
-        if (p.prPhotoData && p.prPhotoData.startsWith("data:image/")) {
-          p.prPhotoData = await uploadPhotoToStorageIfCloud(p.prPhotoData, `pr/${orderObj.id}`);
-        }
+        if (p.prPhotoData && p.prPhotoData.startsWith("data:image/")) p.prPhotoData = await uploadPhotoToStorageIfCloud(p.prPhotoData, `pr/${orderObj.id}`);
       }
     }
     if (Array.isArray(orderObj.approvalHistory)) {
       for (const h of orderObj.approvalHistory) {
-        if (h.photoData && h.photoData.startsWith("data:image/")) {
-          h.photoData = await uploadPhotoToStorageIfCloud(h.photoData, `approval/${orderObj.id}`);
-        }
+        if (h.photoData && h.photoData.startsWith("data:image/")) h.photoData = await uploadPhotoToStorageIfCloud(h.photoData, `approval/${orderObj.id}`);
       }
     }
     if (Array.isArray(orderObj.handoverHistory)) {
       for (const h of orderObj.handoverHistory) {
-        if (h.photoData && h.photoData.startsWith("data:image/")) {
-          h.photoData = await uploadPhotoToStorageIfCloud(h.photoData, `gi/${orderObj.id}`);
-        }
+        if (h.photoData && h.photoData.startsWith("data:image/")) h.photoData = await uploadPhotoToStorageIfCloud(h.photoData, `gi/${orderObj.id}`);
       }
     }
-
     saveOrdersToLocalCache();
 
     const rowPayload = {
-      id: orderObj.id,
-      wo_number: orderObj.woNumber || "-",
-      type: orderObj.type || "PM01",
-      equipment: orderObj.equipment || "",
-      damage_part: orderObj.damagePart || "",
-      requester: orderObj.requester || "",
-      priority: orderObj.priority || "Normal",
-      description: orderObj.desc || "",
-      step: orderObj.step || 0,
-      payload: orderObj,
-      updated_at: new Date().toISOString()
+      id: orderObj.id, wo_number: orderObj.woNumber || "-", type: orderObj.type || "PM01",
+      equipment: orderObj.equipment || "", damage_part: orderObj.damagePart || "", requester: orderObj.requester || "",
+      priority: orderObj.priority || "Normal", description: orderObj.desc || "", step: orderObj.step || 0,
+      payload: orderObj, updated_at: new Date().toISOString()
     };
-
-    const { error } = await supabaseClient
-      .from('cmms_orders')
-      .upsert(rowPayload, { onConflict: 'id' });
-
+    const { error } = await supabaseClient.from('cmms_orders').upsert(rowPayload, { onConflict: 'id' });
     if (error) throw error;
     setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
   } catch (err) {
@@ -1833,35 +1530,17 @@ async function pushAllOrdersSilent() {
 }
 
 async function pushLocalOrdersToCloud() {
-  if (!isSuperUserUnlocked) {
-    requestRoleAccess('SUPERUSER', () => pushLocalOrdersToCloud());
-    return;
-  }
-  if (!isCloudConnected || !supabaseClient) {
-    alert("Harap simpan dan hubungkan URL & Anon Key Supabase terlebih dahulu.");
-    return;
-  }
+  if (!isSuperUserUnlocked) { requestRoleAccess('SUPERUSER', () => pushLocalOrdersToCloud()); return; }
+  if (!isCloudConnected || !supabaseClient) { alert("Harap hubungkan Supabase terlebih dahulu."); return; }
   await pushAllOrdersSilent();
   alert(`Berhasil mengunggah ${orders.length} tiket ke database cloud Supabase!`);
 }
 
 async function manualRefreshCloud() {
-  if (!isCloudConnected || !supabaseClient) {
-    await initSupabaseConnection();
-    return;
-  }
+  if (!isCloudConnected || !supabaseClient) { await initSupabaseConnection(); return; }
   setCloudBadge('cloud-syncing', '🔄 Memuat Data Cloud...');
-  const { data, error } = await supabaseClient
-    .from('cmms_orders')
-    .select('*')
-    .order('updated_at', { ascending: false });
-
-  if (!error && data) {
-    orders = data.map(r => r.payload);
-    syncWoSequenceFromOrders();
-    saveOrdersToLocalCache();
-    refreshAllViews();
-  }
+  const { data, error } = await supabaseClient.from('cmms_orders').select('*').order('updated_at', { ascending: false });
+  if (!error && data) { orders = data.map(r => r.payload); syncWoSequenceFromOrders(); saveOrdersToLocalCache(); refreshAllViews(); }
   await loadPrRequestsFromCloud();
   await refreshTotalMasterSparepartsCount();
   setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
@@ -1884,8 +1563,7 @@ async function saveCloudConfig() {
   const anonKey = document.getElementById('sbAnonKeyInput').value.trim();
   if (!url || !anonKey) { alert("Harap isi Supabase Project URL dan Anon Key."); return; }
   localStorage.setItem(LOCAL_STORAGE_SB_CONFIG_KEY, JSON.stringify({ url, anonKey }));
-  closeCloudConfigModal();
-  await initSupabaseConnection();
+  closeCloudConfigModal(); await initSupabaseConnection();
   alert(isCloudConnected ? "✅ Berhasil terhubung ke Supabase Cloud Real-Time!" : "❌ Koneksi gagal.");
 }
 
@@ -1895,19 +1573,16 @@ async function resetToDefaultCloudConfig() {
   document.getElementById('sbUrlInput').value = DEFAULT_SUPABASE_URL;
   document.getElementById('sbAnonKeyInput').value = DEFAULT_SUPABASE_ANON_KEY;
   await initSupabaseConnection();
-  alert("Koneksi dikembalikan ke kredensial default proyek Supabase AMG.");
+  alert("Koneksi dikembalikan ke kredensial default.");
 }
 
 function copySetupSql() {
   const sqlText = document.getElementById('setupSqlText').innerText;
-  navigator.clipboard.writeText(sqlText).then(() => {
-    alert("Skrip SQL berhasil disalin! Silakan tempel (Paste) dan Run di SQL Editor Supabase.");
-  });
+  navigator.clipboard.writeText(sqlText).then(() => alert("Skrip SQL berhasil disalin!"));
 }
 
 function refreshAllViews() {
-  renderTable();
-  renderPrMonitoringTable();
+  renderTable(); renderPrMonitoringTable();
   if (isApprovalUnlocked) renderApprovalTab();
   if (isWarehouseUnlocked) {
     if (currentWarehouseSubView === 'STOCK') fetchMasterSparepartsPage(masterTablePage);
@@ -1917,42 +1592,24 @@ function refreshAllViews() {
     const activeOrder = orders.find(x => x.id === currentOrderId);
     if (activeOrder) {
       document.getElementById('modalTitle').innerText = `${activeOrder.id} | WO: ${activeOrder.woNumber} (${activeOrder.type})`;
-      renderModalStepperAndInfo(activeOrder);
-      renderStepAction(activeOrder);
+      renderModalStepperAndInfo(activeOrder); renderStepAction(activeOrder);
       document.getElementById('modalLogs').innerHTML = activeOrder.logs.map(l => `<li>${l}</li>`).join('');
     }
   }
 }
 
-let currentOrderId = null;
-let isPlannerUnlocked = false;
-let isExtraFormOpen = false;
-let isReturnFormOpen = false;
-let extraDraftItems = [];
-let returnDraftItems = [];
-
-let newEwoDraftPhotoData = "";
-let newEwoDraftPhotoName = "";
-
-let activeCameraOrderId = null;
-let activeCameraMode = "HANDOVER";
-let activeCameraPartIdx = -1;
-let activeCameraStream = null;
-let currentFacingMode = "environment";
+let currentOrderId = null; let isPlannerUnlocked = false; let isExtraFormOpen = false; let isReturnFormOpen = false;
+let extraDraftItems = []; let returnDraftItems = [];
+let newEwoDraftPhotoData = ""; let newEwoDraftPhotoName = "";
+let activeCameraOrderId = null; let activeCameraMode = "HANDOVER"; let activeCameraPartIdx = -1;
+let activeCameraStream = null; let currentFacingMode = "environment";
 
 async function openCameraForPrPart(mode, idx) {
-  activeCameraMode = mode === 'MAIN' ? 'PR_MAIN' : 'PR_EXTRA';
-  activeCameraPartIdx = idx;
+  activeCameraMode = mode === 'MAIN' ? 'PR_MAIN' : 'PR_EXTRA'; activeCameraPartIdx = idx;
   document.getElementById('cameraModalTitle').innerText = "📷 Ambil Foto Referensi Barang PR";
-  const modal = document.getElementById('cameraModal');
-  const statusEl = document.getElementById('cameraStatusText');
-  modal.classList.add('open');
-  statusEl.innerText = "Meminta izin akses kamera perangkat...";
-
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    statusEl.innerText = "Browser tidak mendukung akses kamera langsung. Gunakan tombol Kamera HP atau Pilih File.";
-    return;
-  }
+  const modal = document.getElementById('cameraModal'); const statusEl = document.getElementById('cameraStatusText');
+  modal.classList.add('open'); statusEl.innerText = "Meminta izin akses kamera perangkat...";
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { statusEl.innerText = "Browser tidak mendukung akses kamera."; return; }
   await startCameraStream();
 }
 
@@ -1964,19 +1621,9 @@ function handlePrPartPhotoUpload(mode, idx, inputEl) {
     const compressed = await compressImageDataUrl(e.target.result, 1024, 0.78);
     if (mode === 'MAIN') {
       const o = orders.find(x => x.id === currentOrderId);
-      if (o && o.parts[idx]) {
-        o.parts[idx].prPhotoData = compressed;
-        o.parts[idx].prPhotoName = file.name;
-        document.getElementById('partsContainer').innerHTML = renderPartsEditor(o);
-      }
+      if (o && o.parts[idx]) { o.parts[idx].prPhotoData = compressed; o.parts[idx].prPhotoName = file.name; document.getElementById('partsContainer').innerHTML = renderPartsEditor(o); }
     } else {
-      if (extraDraftItems[idx]) {
-        extraDraftItems[idx].prPhotoData = compressed;
-        extraDraftItems[idx].prPhotoName = file.name;
-        const el = document.getElementById('extraDraftContainer');
-        if (el) el.innerHTML = renderExtraDraftRows();
-        syncConfirmAndReapprovalState();
-      }
+      if (extraDraftItems[idx]) { extraDraftItems[idx].prPhotoData = compressed; extraDraftItems[idx].prPhotoName = file.name; const el = document.getElementById('extraDraftContainer'); if (el) el.innerHTML = renderExtraDraftRows(); syncConfirmAndReapprovalState(); }
     }
     inputEl.value = "";
   };
@@ -1984,44 +1631,25 @@ function handlePrPartPhotoUpload(mode, idx, inputEl) {
 }
 
 function openDraftPrPhotoLightbox(mode, idx) {
-  let photoUrl = "";
-  let titleText = "🖼️ Preview Foto Referensi Barang PR";
+  let photoUrl = ""; let titleText = "🖼️ Preview Foto Referensi Barang PR";
   if (mode === 'MAIN') {
     const o = orders.find(x => x.id === currentOrderId);
-    if (o && o.parts[idx]) {
-      photoUrl = o.parts[idx].prPhotoData || "";
-      titleText = `🖼️ Foto Referensi Barang PR — ${o.parts[idx].name || 'Item'}`;
-    }
+    if (o && o.parts[idx]) { photoUrl = o.parts[idx].prPhotoData || ""; titleText = `🖼️ Foto Referensi Barang PR — ${o.parts[idx].name || 'Item'}`; }
   } else {
-    if (extraDraftItems[idx]) {
-      photoUrl = extraDraftItems[idx].prPhotoData || "";
-      titleText = `🖼️ Foto Referensi Barang PR Tambahan — ${extraDraftItems[idx].name || 'Item'}`;
-    }
+    if (extraDraftItems[idx]) { photoUrl = extraDraftItems[idx].prPhotoData || ""; titleText = `🖼️ Foto Referensi Barang PR Tambahan — ${extraDraftItems[idx].name || 'Item'}`; }
   }
   if (!photoUrl) return;
   document.getElementById('lightboxTitle').innerText = titleText;
   document.getElementById('lightboxImage').src = photoUrl;
-  const dlBtn = document.getElementById('lightboxDownloadBtn');
-  dlBtn.href = photoUrl;
-  dlBtn.download = "foto_referensi_pr.jpg";
+  const dlBtn = document.getElementById('lightboxDownloadBtn'); dlBtn.href = photoUrl; dlBtn.download = "foto_referensi_pr.jpg";
   document.getElementById('lightboxCaption').innerHTML = `<strong>Referensi Pembelian (PR) untuk Planner</strong>`;
   document.getElementById('photoLightboxModal').classList.add('open');
 }
 
 function renderNewEwoPhotoPreview() {
-  const wrap = document.getElementById('newEwoPhotoPreview');
-  if (!wrap) return;
+  const wrap = document.getElementById('newEwoPhotoPreview'); if (!wrap) return;
   if (newEwoDraftPhotoData) {
-    wrap.innerHTML = `
-      <img src="${newEwoDraftPhotoData}" class="photo-thumb" alt="Bukti Foto Kerusakan" onclick="openNewEwoDraftLightbox()">
-      <div>
-        <div style="font-size:0.8rem; color:#166534; font-weight:600;">✅ Foto bukti terlampir: ${newEwoDraftPhotoName}</div>
-        <div style="display:flex; gap:0.4rem; margin-top:4px;">
-          <button type="button" class="btn btn-sm btn-secondary" style="padding:2px 8px; font-size:0.74rem;" onclick="openNewEwoDraftLightbox()">🔍 Perbesar</button>
-          <button type="button" class="btn btn-sm btn-danger" style="padding:2px 8px; font-size:0.74rem;" onclick="clearNewEwoPhoto()">✕ Hapus Foto</button>
-        </div>
-      </div>
-    `;
+    wrap.innerHTML = `<img src="${newEwoDraftPhotoData}" class="photo-thumb" onclick="openNewEwoDraftLightbox()"><div><div style="font-size:0.8rem; color:#166534; font-weight:600;">✅ Foto bukti terlampir: ${newEwoDraftPhotoName}</div><div style="display:flex; gap:0.4rem; margin-top:4px;"><button type="button" class="btn btn-sm btn-secondary" style="padding:2px 8px; font-size:0.74rem;" onclick="openNewEwoDraftLightbox()">🔍 Perbesar</button><button type="button" class="btn btn-sm btn-danger" style="padding:2px 8px; font-size:0.74rem;" onclick="clearNewEwoPhoto()">✕ Hapus</button></div></div>`;
   } else {
     wrap.innerHTML = `<span style="font-size:0.78rem; color:var(--muted);">Wajib melampirkan foto bukti kerusakan sebelum Submit EWO Online.</span>`;
   }
@@ -2029,15 +1657,8 @@ function renderNewEwoPhotoPreview() {
 
 function handleNewEwoPhotoUpload(inputEl) {
   if (!inputEl.files || !inputEl.files[0]) return;
-  const file = inputEl.files[0];
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    newEwoDraftPhotoData = await compressImageDataUrl(e.target.result, 1024, 0.78);
-    newEwoDraftPhotoName = file.name;
-    inputEl.value = "";
-    renderNewEwoPhotoPreview();
-  };
-  reader.onerror = function() { alert("❌ Gagal membaca file gambar. Silakan coba file lain."); };
+  const file = inputEl.files[0]; const reader = new FileReader();
+  reader.onload = async function(e) { newEwoDraftPhotoData = await compressImageDataUrl(e.target.result, 1024, 0.78); newEwoDraftPhotoName = file.name; inputEl.value = ""; renderNewEwoPhotoPreview(); };
   reader.readAsDataURL(file);
 }
 
@@ -2047,9 +1668,7 @@ function openNewEwoDraftLightbox() {
   if (!newEwoDraftPhotoData) return;
   document.getElementById('lightboxTitle').innerText = "🖼️ Preview Bukti Foto Kerusakan (EWO Baru)";
   document.getElementById('lightboxImage').src = newEwoDraftPhotoData;
-  const dlBtn = document.getElementById('lightboxDownloadBtn');
-  dlBtn.href = newEwoDraftPhotoData;
-  dlBtn.download = newEwoDraftPhotoName || "bukti_kerusakan_ewo.jpg";
+  const dlBtn = document.getElementById('lightboxDownloadBtn'); dlBtn.href = newEwoDraftPhotoData; dlBtn.download = newEwoDraftPhotoName || "bukti_kerusakan_ewo.jpg";
   document.getElementById('lightboxCaption').innerHTML = `<strong>File:</strong> ${newEwoDraftPhotoName}`;
   document.getElementById('photoLightboxModal').classList.add('open');
 }
@@ -2059,16 +1678,8 @@ function openEwoDamagePhotoLightbox(orderId) {
   if (!o || !o.ewoPhotoData) { alert("Foto bukti kerusakan tidak tersedia."); return; }
   document.getElementById('lightboxTitle').innerText = `🖼️ Bukti Foto Kerusakan — ${o.id} (${o.equipment})`;
   document.getElementById('lightboxImage').src = o.ewoPhotoData;
-  const dlBtn = document.getElementById('lightboxDownloadBtn');
-  dlBtn.href = o.ewoPhotoData;
-  dlBtn.download = o.ewoPhotoName || `bukti_ewo_${o.id}.jpg`;
-  document.getElementById('lightboxCaption').innerHTML = `
-    <strong>Mesin / Area:</strong> ${o.equipment} &nbsp;|&nbsp;
-    <strong>Bagian Kerusakan:</strong> ${o.damagePart || '-'}<br>
-    <strong>Pelapor:</strong> ${o.requester} &nbsp;|&nbsp;
-    <strong>File:</strong> ${o.ewoPhotoName || 'Foto Kerusakan'}<br>
-    <strong>Deskripsi:</strong> ${o.desc}
-  `;
+  const dlBtn = document.getElementById('lightboxDownloadBtn'); dlBtn.href = o.ewoPhotoData; dlBtn.download = o.ewoPhotoName || `bukti_ewo_${o.id}.jpg`;
+  document.getElementById('lightboxCaption').innerHTML = `<strong>Mesin / Area:</strong> ${o.equipment} | <strong>Bagian:</strong> ${o.damagePart || '-'} | <strong>Pelapor:</strong> ${o.requester}<br><strong>Deskripsi:</strong> ${o.desc}`;
   document.getElementById('photoLightboxModal').classList.add('open');
 }
 
@@ -2086,35 +1697,15 @@ function getPreviousUniqCode(o, baseName) {
 }
 
 function openPhotoLightbox(orderId, historyIdx = -1) {
-  const o = orders.find(x => x.id === orderId);
-  if (!o) return;
+  const o = orders.find(x => x.id === orderId); if (!o) return;
   let record = null;
-  if (historyIdx >= 0 && o.handoverHistory && o.handoverHistory[historyIdx]) {
-    record = o.handoverHistory[historyIdx];
-  } else if (o.handover && o.handover.photoData) {
-    record = {
-      label: "Preview Foto Aktif", picGudang: o.handover.picGudang, receiverName: o.handover.receiverName,
-      photoData: o.handover.photoData, photoName: o.handover.photoName, handoverTime: o.handover.handoverTime,
-      notes: o.handover.notes, itemsSummary: ""
-    };
-  }
+  if (historyIdx >= 0 && o.handoverHistory && o.handoverHistory[historyIdx]) record = o.handoverHistory[historyIdx];
+  else if (o.handover && o.handover.photoData) record = { label: "Preview Foto Aktif", picGudang: o.handover.picGudang, receiverName: o.handover.receiverName, photoData: o.handover.photoData, photoName: o.handover.photoName, handoverTime: o.handover.handoverTime, notes: o.handover.notes, itemsSummary: "" };
   if (!record || !record.photoData) { alert("Foto bukti serah terima tidak tersedia."); return; }
-
-  document.getElementById('lightboxTitle').innerText = `🖼️ Bukti Serah Terima (${record.label || 'GI'}) — ${o.id} (WO: ${o.woNumber})`;
+  document.getElementById('lightboxTitle').innerText = `🖼️ Bukti Serah Terima (${record.label || 'GI'}) — ${o.id}`;
   document.getElementById('lightboxImage').src = record.photoData;
-  const dlBtn = document.getElementById('lightboxDownloadBtn');
-  dlBtn.href = record.photoData;
-  dlBtn.download = record.photoName || `bukti_serah_terima_${o.woNumber || o.id}.jpg`;
-
-  document.getElementById('lightboxCaption').innerHTML = `
-    <strong>Tahap:</strong> ${record.label || 'Serah Terima'} &nbsp;|&nbsp;
-    <strong>File:</strong> ${record.photoName || 'Foto Kamera'} &nbsp;|&nbsp;
-    <strong>Waktu:</strong> ${record.handoverTime || 'Belum diposting'}<br>
-    <strong>Diserahkan Oleh:</strong> ${record.picGudang || '-'} &nbsp;|&nbsp;
-    <strong>Diterima Oleh:</strong> ${record.receiverName || '-'}
-    ${record.itemsSummary ? `<br><strong>Material:</strong> ${record.itemsSummary}` : ''}
-    ${record.notes ? `<br><strong>Catatan:</strong> ${record.notes}` : ''}
-  `;
+  const dlBtn = document.getElementById('lightboxDownloadBtn'); dlBtn.href = record.photoData; dlBtn.download = record.photoName || `bukti_gi.jpg`;
+  document.getElementById('lightboxCaption').innerHTML = `<strong>Tahap:</strong> ${record.label} | <strong>Waktu:</strong> ${record.handoverTime}<br><strong>Petugas:</strong> ${record.picGudang} | <strong>Penerima:</strong> ${record.receiverName}`;
   document.getElementById('photoLightboxModal').classList.add('open');
 }
 
@@ -2122,10 +1713,7 @@ function closePhotoLightbox() { document.getElementById('photoLightboxModal').cl
 
 function generateUniqueWoNumber() {
   let candidate;
-  do {
-    woSequenceCounter++;
-    candidate = String(woSequenceCounter);
-  } while (orders.some(o => o.woNumber === candidate));
+  do { woSequenceCounter++; candidate = String(woSequenceCounter); } while (orders.some(o => o.woNumber === candidate));
   return candidate;
 }
 
@@ -2135,7 +1723,6 @@ function activateTabDom(tab) {
   document.getElementById('tab-' + tab).style.display = 'block';
   const navBtn = document.getElementById('nav-' + tab);
   if (navBtn) navBtn.classList.add('active');
-
   if (tab === 'pr') loadPrRequestsFromCloud();
   else if (tab === 'approval') renderApprovalTab();
   else if (tab === 'warehouse') switchWarehouseSubView(currentWarehouseSubView);
@@ -2148,23 +1735,18 @@ function switchTab(tab) {
 }
 
 function backToMonitoring() { activateTabDom('board'); }
-
-function calculateTotalManHours(o) {
-  if (!o.technicians || o.technicians.length === 0) return 0;
-  return o.technicians.reduce((sum, t) => sum + (parseFloat(t.hours) || 0), 0);
-}
+function calculateTotalManHours(o) { if (!o.technicians || o.technicians.length === 0) return 0; return o.technicians.reduce((sum, t) => sum + (parseFloat(t.hours) || 0), 0); }
 
 function renderStats() {
   const total = orders.length;
   const openEwo = orders.filter(o => o.step === 0).length;
   const openPr = prRequestsList.filter(r => !(r.pr_number || "").trim()).length;
   const pendingApproval = orders.filter(o => o.step === 2).length;
-  const pendingWarehouse = orders.filter(o => o.step === 4 && orderHasWarehouseGIItems(o)).length;
+  const pendingWarehouse = orders.filter(o => o.step === 4 && orderHasPendingWarehouseGI(o)).length;
   const teco = orders.filter(o => o.step >= 8).length;
 
   const badgeApp = document.getElementById('approvalBadge');
   if (badgeApp) { badgeApp.innerText = pendingApproval; badgeApp.style.display = pendingApproval > 0 ? 'inline-block' : 'none'; }
-
   const badgeWh = document.getElementById('warehouseBadge');
   if (badgeWh) { badgeWh.innerText = pendingWarehouse; badgeWh.style.display = pendingWarehouse > 0 ? 'inline-block' : 'none'; }
 
@@ -2178,72 +1760,29 @@ function renderStats() {
   `;
 }
 
-async function openCameraForEwoCreate() {
-  activeCameraMode = "EWO_NEW"; activeCameraOrderId = null;
-  document.getElementById('cameraModalTitle').innerText = "📷 Ambil Foto Bukti Kerusakan (EWO)";
-  const modal = document.getElementById('cameraModal'); const statusEl = document.getElementById('cameraStatusText');
-  modal.classList.add('open'); statusEl.innerText = "Meminta izin akses kamera perangkat...";
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    statusEl.innerText = "Browser tidak mendukung akses kamera langsung. Gunakan tombol Kamera HP atau Pilih File.";
-    return;
-  }
-  await startCameraStream();
-}
-
-async function openCameraForApproval(orderId) {
-  activeCameraMode = "APPROVAL"; activeCameraOrderId = orderId;
-  document.getElementById('cameraModalTitle').innerText = "📷 Foto PIC Approval Work Order";
-  const modal = document.getElementById('cameraModal'); const statusEl = document.getElementById('cameraStatusText');
-  modal.classList.add('open'); statusEl.innerText = "Meminta izin akses kamera perangkat...";
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    statusEl.innerText = "Browser tidak mendukung akses kamera langsung. Gunakan tombol Kamera HP atau Pilih File.";
-    return;
-  }
-  await startCameraStream();
-}
+async function openCameraForEwoCreate() { activeCameraMode = "EWO_NEW"; activeCameraOrderId = null; document.getElementById('cameraModalTitle').innerText = "📷 Ambil Foto Bukti Kerusakan (EWO)"; document.getElementById('cameraModal').classList.add('open'); await startCameraStream(); }
+async function openCameraForApproval(orderId) { activeCameraMode = "APPROVAL"; activeCameraOrderId = orderId; document.getElementById('cameraModalTitle').innerText = "📷 Foto PIC Approval Work Order"; document.getElementById('cameraModal').classList.add('open'); await startCameraStream(); }
 
 function handleApprovalPhotoUpload(orderId, inputEl) {
   const o = orders.find(x => x.id === orderId);
   if (!o || !inputEl.files || !inputEl.files[0]) return;
-  const file = inputEl.files[0];
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    o.approvalPhotoData = await compressImageDataUrl(e.target.result, 1024, 0.78);
-    o.approvalPhotoName = file.name;
-    inputEl.value = "";
-    renderApprovalTab();
-    if (currentOrderId === orderId) openModal(orderId);
-  };
+  const file = inputEl.files[0]; const reader = new FileReader();
+  reader.onload = async function(e) { o.approvalPhotoData = await compressImageDataUrl(e.target.result, 1024, 0.78); o.approvalPhotoName = file.name; inputEl.value = ""; renderApprovalTab(); if (currentOrderId === orderId) openModal(orderId); };
   reader.readAsDataURL(file);
 }
 
-function updateApprovalPicName(orderId, val) {
-  const o = orders.find(x => x.id === orderId);
-  if (o) o.approvalPicName = val;
-}
+function updateApprovalPicName(orderId, val) { const o = orders.find(x => x.id === orderId); if (o) o.approvalPicName = val; }
 
 function openApprovalPhotoLightbox(orderId, historyIdx = -1) {
-  const o = orders.find(x => x.id === orderId);
-  if (!o) return;
+  const o = orders.find(x => x.id === orderId); if (!o) return;
   let record = null;
-  if (historyIdx >= 0 && o.approvalHistory && o.approvalHistory[historyIdx]) {
-    record = o.approvalHistory[historyIdx];
-  } else if (o.approvalPhotoData) {
-    record = { label: "Preview Foto PIC Approval", approver: o.approvalPicName || "PIC Approver", photoData: o.approvalPhotoData, photoName: o.approvalPhotoName, approvedTime: "Belum diposting", note: "" };
-  }
+  if (historyIdx >= 0 && o.approvalHistory && o.approvalHistory[historyIdx]) record = o.approvalHistory[historyIdx];
+  else if (o.approvalPhotoData) record = { label: "Preview Foto PIC Approval", approver: o.approvalPicName || "PIC Approver", photoData: o.approvalPhotoData, photoName: o.approvalPhotoName, approvedTime: "Belum diposting", note: "" };
   if (!record || !record.photoData) { alert("Foto bukti approval tidak tersedia."); return; }
-  document.getElementById('lightboxTitle').innerText = `🖼️ Bukti Foto PIC Approval — ${o.id} (WO: ${o.woNumber})`;
+  document.getElementById('lightboxTitle').innerText = `🖼️ Bukti Foto PIC Approval — ${o.id}`;
   document.getElementById('lightboxImage').src = record.photoData;
-  const dlBtn = document.getElementById('lightboxDownloadBtn');
-  dlBtn.href = record.photoData;
-  dlBtn.download = record.photoName || `bukti_approval_${o.woNumber || o.id}.jpg`;
-  document.getElementById('lightboxCaption').innerHTML = `
-    <strong>Tahap:</strong> ${record.label || 'Approval WO'} &nbsp;|&nbsp;
-    <strong>PIC Approver:</strong> ${record.approver || '-'} &nbsp;|&nbsp;
-    <strong>Waktu:</strong> ${record.approvedTime || '-'}<br>
-    <strong>File:</strong> ${record.photoName || 'Foto Kamera'}
-    ${record.note ? `<br><strong>Keterangan:</strong> ${record.note}` : ''}
-  `;
+  const dlBtn = document.getElementById('lightboxDownloadBtn'); dlBtn.href = record.photoData; dlBtn.download = record.photoName || `bukti_approval.jpg`;
+  document.getElementById('lightboxCaption').innerHTML = `<strong>Tahap:</strong> ${record.label} | <strong>PIC:</strong> ${record.approver} | <strong>Waktu:</strong> ${record.approvedTime}`;
   document.getElementById('photoLightboxModal').classList.add('open');
 }
 
@@ -2251,126 +1790,67 @@ function renderApprovalHistoryBadges(o) {
   if (!o.approvalHistory || o.approvalHistory.length === 0) return '';
   return o.approvalHistory.map((h, idx) => `
     <div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:0.5rem 0.75rem; border-radius:6px; font-size:0.8rem; margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-      <div>
-        <strong>✅ Bukti ${h.label}:</strong> Disetujui oleh <strong>${h.approver}</strong> (${h.approvedTime})
-        ${h.note ? `<div style="font-size:0.75rem; color:#065f46; margin-top:2px;">📝 ${h.note}</div>` : ''}
-      </div>
-      ${h.photoData ? `<button type="button" class="btn btn-sm btn-success" style="padding:3px 10px; font-size:0.76rem;" onclick="openApprovalPhotoLightbox('${o.id}', ${idx})">🖼️ Lihat Foto PIC Approval #${idx + 1}</button>` : ''}
+      <div><strong>✅ Bukti ${h.label}:</strong> Disetujui oleh <strong>${h.approver}</strong> (${h.approvedTime})${h.note ? `<div style="font-size:0.75rem; color:#065f46; margin-top:2px;">📝 ${h.note}</div>` : ''}</div>
+      ${h.photoData ? `<button type="button" class="btn btn-sm btn-success" style="padding:3px 10px; font-size:0.76rem;" onclick="openApprovalPhotoLightbox('${o.id}', ${idx})">🖼️ Lihat Foto PIC #${idx + 1}</button>` : ''}
     </div>
   `).join('');
 }
 
-async function openCameraForOrder(orderId) {
-  activeCameraMode = "HANDOVER"; activeCameraOrderId = orderId;
-  document.getElementById('cameraModalTitle').innerText = "📷 Ambil Foto Bukti Serah Terima";
-  const modal = document.getElementById('cameraModal'); const statusEl = document.getElementById('cameraStatusText');
-  modal.classList.add('open'); statusEl.innerText = "Meminta izin akses kamera perangkat...";
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    statusEl.innerText = "Browser tidak mendukung akses kamera langsung. Gunakan tombol Kamera HP atau Pilih File.";
-    return;
-  }
-  await startCameraStream();
-}
+async function openCameraForOrder(orderId) { activeCameraMode = "HANDOVER"; activeCameraOrderId = orderId; document.getElementById('cameraModalTitle').innerText = "📷 Ambil Foto Bukti Serah Terima"; document.getElementById('cameraModal').classList.add('open'); await startCameraStream(); }
 
 async function startCameraStream() {
-  const videoEl = document.getElementById('cameraVideo');
-  const statusEl = document.getElementById('cameraStatusText');
+  const videoEl = document.getElementById('cameraVideo'); const statusEl = document.getElementById('cameraStatusText');
   stopCameraStream();
-  try {
-    activeCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: currentFacingMode } }, audio: false });
-  } catch (err1) {
-    try {
-      activeCameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-    } catch (err2) {
-      statusEl.innerHTML = `<span style="color:#dc2626;">❌ Tidak dapat mengakses kamera (${err2.message}). Gunakan tombol <strong>📱 Kamera HP / Upload File</strong>.</span>`;
-      return;
-    }
+  try { activeCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: currentFacingMode } }, audio: false }); }
+  catch (err1) {
+    try { activeCameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
+    catch (err2) { statusEl.innerHTML = `<span style="color:#dc2626;">❌ Tidak dapat mengakses kamera (${err2.message}).</span>`; return; }
   }
   videoEl.srcObject = activeCameraStream;
-  statusEl.innerText = "Kamera aktif. Arahkan ke objek lalu klik 'Jepret & Gunakan Foto'.";
+  statusEl.innerText = "Kamera aktif. Klik 'Jepret & Gunakan Foto'.";
 }
 
-function stopCameraStream() {
-  if (activeCameraStream) { activeCameraStream.getTracks().forEach(track => track.stop()); activeCameraStream = null; }
-  const videoEl = document.getElementById('cameraVideo');
-  if (videoEl) videoEl.srcObject = null;
-}
-
-async function switchCameraFacing() {
-  currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
-  await startCameraStream();
-}
+function stopCameraStream() { if (activeCameraStream) { activeCameraStream.getTracks().forEach(track => track.stop()); activeCameraStream = null; } const videoEl = document.getElementById('cameraVideo'); if (videoEl) videoEl.srcObject = null; }
+async function switchCameraFacing() { currentFacingMode = currentFacingMode === "environment" ? "user" : "environment"; await startCameraStream(); }
 
 function captureCameraPhoto() {
-  const videoEl = document.getElementById('cameraVideo');
-  const canvasEl = document.getElementById('cameraCanvas');
+  const videoEl = document.getElementById('cameraVideo'); const canvasEl = document.getElementById('cameraCanvas');
   if (!videoEl || !videoEl.videoWidth) { alert("Kamera belum siap."); return; }
-
   let w = videoEl.videoWidth; let h = videoEl.videoHeight;
   if (w > 1024) { h = Math.round((h * 1024) / w); w = 1024; }
   canvasEl.width = w; canvasEl.height = h;
-  const ctx = canvasEl.getContext('2d');
-  ctx.drawImage(videoEl, 0, 0, w, h);
-
+  const ctx = canvasEl.getContext('2d'); ctx.drawImage(videoEl, 0, 0, w, h);
   const nowStr = new Date().toLocaleString('id-ID');
   const watermarkPrefix = activeCameraMode === "EWO_NEW" ? "CMMS AMG EWO" : (activeCameraMode === "APPROVAL" ? "CMMS AMG APPROVE" : (activeCameraMode.startsWith("PR_") ? "CMMS AMG PR" : "CMMS AMG GI"));
-  ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
-  ctx.fillRect(10, h - 36, 310, 26);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "14px sans-serif";
-  ctx.fillText(`${watermarkPrefix}: ${nowStr}`, 18, h - 18);
-
+  ctx.fillStyle = "rgba(0, 0, 0, 0.55)"; ctx.fillRect(10, h - 36, 310, 26); ctx.fillStyle = "#ffffff"; ctx.font = "14px sans-serif"; ctx.fillText(`${watermarkPrefix}: ${nowStr}`, 18, h - 18);
   const dataUrl = canvasEl.toDataURL("image/jpeg", 0.78);
 
-  if (activeCameraMode === "EWO_NEW") {
-    newEwoDraftPhotoData = dataUrl; newEwoDraftPhotoName = `bukti_ewo_${Date.now()}.jpg`;
-    closeCameraModal(); renderNewEwoPhotoPreview(); return;
-  }
+  if (activeCameraMode === "EWO_NEW") { newEwoDraftPhotoData = dataUrl; newEwoDraftPhotoName = `bukti_ewo_${Date.now()}.jpg`; closeCameraModal(); renderNewEwoPhotoPreview(); return; }
   if (activeCameraMode === "PR_MAIN") {
     const oPr = orders.find(x => x.id === currentOrderId);
-    if (oPr && oPr.parts[activeCameraPartIdx]) {
-      oPr.parts[activeCameraPartIdx].prPhotoData = dataUrl;
-      oPr.parts[activeCameraPartIdx].prPhotoName = `foto_pr_${Date.now()}.jpg`;
-      document.getElementById('partsContainer').innerHTML = renderPartsEditor(oPr);
-    }
+    if (oPr && oPr.parts[activeCameraPartIdx]) { oPr.parts[activeCameraPartIdx].prPhotoData = dataUrl; oPr.parts[activeCameraPartIdx].prPhotoName = `foto_pr_${Date.now()}.jpg`; document.getElementById('partsContainer').innerHTML = renderPartsEditor(oPr); }
     closeCameraModal(); return;
   }
   if (activeCameraMode === "PR_EXTRA") {
-    if (extraDraftItems[activeCameraPartIdx]) {
-      extraDraftItems[activeCameraPartIdx].prPhotoData = dataUrl;
-      extraDraftItems[activeCameraPartIdx].prPhotoName = `foto_pr_ext_${Date.now()}.jpg`;
-      const el = document.getElementById('extraDraftContainer');
-      if (el) el.innerHTML = renderExtraDraftRows();
-      syncConfirmAndReapprovalState();
-    }
+    if (extraDraftItems[activeCameraPartIdx]) { extraDraftItems[activeCameraPartIdx].prPhotoData = dataUrl; extraDraftItems[activeCameraPartIdx].prPhotoName = `foto_pr_ext_${Date.now()}.jpg`; const el = document.getElementById('extraDraftContainer'); if (el) el.innerHTML = renderExtraDraftRows(); syncConfirmAndReapprovalState(); }
     closeCameraModal(); return;
   }
   if (activeCameraMode === "APPROVAL") {
     const oApp = orders.find(x => x.id === activeCameraOrderId);
     if (oApp) { oApp.approvalPhotoData = dataUrl; oApp.approvalPhotoName = `foto_pic_approve_${oApp.woNumber || oApp.id}_${Date.now()}.jpg`; }
-    const targetAppId = activeCameraOrderId;
-    closeCameraModal(); renderApprovalTab();
-    if (currentOrderId === targetAppId) openModal(targetAppId);
+    const targetAppId = activeCameraOrderId; closeCameraModal(); renderApprovalTab(); if (currentOrderId === targetAppId) openModal(targetAppId);
     return;
   }
-
   const o = orders.find(x => x.id === activeCameraOrderId);
-  if (o) {
-    if (!o.handover) o.handover = {};
-    o.handover.photoData = dataUrl;
-    o.handover.photoName = `kamera_gi_${o.woNumber || o.id}_${Date.now()}.jpg`;
-  }
-  const targetId = activeCameraOrderId;
-  closeCameraModal(); renderWarehouseTab();
-  if (currentOrderId === targetId) openModal(targetId);
+  if (o) { if (!o.handover) o.handover = {}; o.handover.photoData = dataUrl; o.handover.photoName = `kamera_gi_${o.woNumber || o.id}_${Date.now()}.jpg`; }
+  const targetId = activeCameraOrderId; closeCameraModal(); renderWarehouseTab(); if (currentOrderId === targetId) openModal(targetId);
 }
 
 function closeCameraModal() { stopCameraStream(); document.getElementById('cameraModal').classList.remove('open'); activeCameraOrderId = null; }
 function triggerNativeCaptureInput(inputId) { const el = document.getElementById(inputId); if (el) el.click(); }
 
 function renderApprovalTab() {
-  const container = document.getElementById('approvalListContainer');
-  if (!container) return;
+  const container = document.getElementById('approvalListContainer'); if (!container) return;
   if (!isApprovalUnlocked) {
     container.innerHTML = `<div style="text-align:center; padding:2.5rem 1rem; color:#9a3412; background:#fff7ed; border:1px dashed #fdba74; border-radius:8px;"><strong>🔒 Akses Portal Approval WO Terkunci</strong><br><button type="button" class="btn btn-warning btn-sm" style="margin-top:0.5rem;" onclick="switchTab('approval')">🔑 Masukkan Kode Akses Manager</button></div>`;
     return;
@@ -2414,12 +1894,9 @@ function renderApprovalTab() {
         ${partsTable}
         ${renderApprovalHistoryBadges(o)}
         <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:0.85rem; margin-top:0.65rem;">
-          <strong style="font-size:0.84rem; color:#166534;">📸 Verifikasi Foto PIC yang Approve (Wajib Sebelum Approve WO) *</strong>
+          <strong style="font-size:0.84rem; color:#166534;">📸 Verifikasi Foto PIC yang Approve *</strong>
           <div class="form-grid" style="margin-top:0.5rem;">
-            <div class="form-group">
-              <label style="font-size:0.78rem;">Nama PIC yang Approve *</label>
-              <input type="text" placeholder="Nama Supervisor / Manager..." value="${o.approvalPicName || ''}" oninput="updateApprovalPicName('${o.id}', this.value)">
-            </div>
+            <div class="form-group"><label style="font-size:0.78rem;">Nama PIC yang Approve *</label><input type="text" placeholder="Nama Supervisor / Manager..." value="${o.approvalPicName || ''}" oninput="updateApprovalPicName('${o.id}', this.value)"></div>
             <div class="form-group">
               <label style="font-size:0.78rem;">Foto PIC Approver *</label>
               <div class="photo-action-group">
@@ -2429,9 +1906,7 @@ function renderApprovalTab() {
               </div>
             </div>
           </div>
-          <div class="photo-preview-wrap">
-            ${o.approvalPhotoData ? `<img src="${o.approvalPhotoData}" class="photo-thumb" onclick="openApprovalPhotoLightbox('${o.id}')"><span style="font-size:0.78rem; color:#166534; font-weight:600;">✅ Foto terlampir: ${o.approvalPhotoName}</span>` : `<span style="font-size:0.76rem; color:#991b1b; font-weight:600;">⚠️ Wajib foto PIC sebelum Approve.</span>`}
-          </div>
+          <div class="photo-preview-wrap">${o.approvalPhotoData ? `<img src="${o.approvalPhotoData}" class="photo-thumb" onclick="openApprovalPhotoLightbox('${o.id}')"><span style="font-size:0.78rem; color:#166534; font-weight:600;">✅ Foto terlampir: ${o.approvalPhotoName}</span>` : `<span style="font-size:0.76rem; color:#991b1b; font-weight:600;">⚠️ Wajib foto PIC sebelum Approve.</span>`}</div>
         </div>
       </div>
     `;
@@ -2440,11 +1915,10 @@ function renderApprovalTab() {
 
 async function approveWoFromApprovalTab(id) {
   if (!isApprovalUnlocked) { requestRoleAccess('APPROVAL', () => approveWoFromApprovalTab(id)); return; }
-  const o = orders.find(x => x.id === id);
-  if (!o) return;
+  const o = orders.find(x => x.id === id); if (!o) return;
   const roleLabel = document.getElementById('approverRoleSelect') ? document.getElementById('approverRoleSelect').value : "Maintenance Manager";
   const picName = (o.approvalPicName || "").trim();
-  if (!picName) { alert("❌ Harap isi Nama PIC yang Approve terlebih dahulu."); return; }
+  if (!picName) { alert("❌ Harap isi Nama PIC yang Approve."); return; }
   if (!o.approvalPhotoData) { alert("❌ PIC yang approve wajib foto!"); return; }
 
   const approverFull = `${picName} (${roleLabel})`;
@@ -2466,10 +1940,11 @@ async function approveWoFromApprovalTab(id) {
   const note = o.reapprovalReason ? ` (Re-Approval: ${o.reapprovalReason})` : "";
   o.reapprovalReason = ""; o.approvalPhotoData = ""; o.approvalPhotoName = "";
 
-  if (!orderHasWarehouseGIItems(o)) {
+  // SMART CHECK: Hanya masuk ke Minta Barang & GI Gudang jika masih ada item Ready Stock/Retur yang BELUM di-GI
+  if (!orderHasPendingWarehouseGI(o)) {
     o.parts.forEach(p => { if (p.stockStatus === "Butuh Pembelian (PR)") p.status = "Menunggu PR / Pembelian"; });
     o.step = 6;
-    o.logs.push(`✅ Tahap "${appLabel}" disetujui oleh ${approverFull}${note} + Foto Bukti PIC -> Seluruh item berstatus PR (tanpa GI Gudang), langsung menuju tahap Confirmasi`);
+    o.logs.push(`✅ Tahap "${appLabel}" disetujui oleh ${approverFull}${note} + Foto Bukti PIC -> Tidak ada barang Ready Stock baru yang perlu GI Gudang, langsung menuju tahap Confirmasi`);
   } else {
     o.step = 3;
     o.logs.push(`✅ Tahap "${appLabel}" disetujui oleh ${approverFull}${note} + Foto Bukti PIC`);
@@ -2481,8 +1956,7 @@ async function approveWoFromApprovalTab(id) {
 
 async function rejectWoFromApprovalTab(id) {
   if (!isApprovalUnlocked) { requestRoleAccess('APPROVAL', () => rejectWoFromApprovalTab(id)); return; }
-  const o = orders.find(x => x.id === id);
-  if (!o) return;
+  const o = orders.find(x => x.id === id); if (!o) return;
   const reason = prompt(`Masukkan catatan penolakan untuk WO ${o.woNumber}:`, "Periksa kembali kebutuhan sparepart");
   if (reason === null) return;
   const approver = document.getElementById('approverRoleSelect').value || "Maintenance Manager";
@@ -2493,8 +1967,7 @@ async function rejectWoFromApprovalTab(id) {
 }
 
 function renderWarehouseTab() {
-  const container = document.getElementById('warehouseListContainer');
-  if (!container) return;
+  const container = document.getElementById('warehouseListContainer'); if (!container) return;
   if (!isWarehouseUnlocked) {
     container.innerHTML = `<div style="text-align:center; padding:2.5rem 1rem; color:#5b21b6; background:#f5f3ff; border:1px dashed #c4b5fd; border-radius:8px;"><strong>🔒 Akses Menu Gudang &amp; GI Terkunci</strong><br><button type="button" class="btn btn-purple btn-sm" style="margin-top:0.5rem;" onclick="switchTab('warehouse')">🔑 Masukkan Kode Akses Gudang</button></div>`;
     return;
@@ -2502,9 +1975,9 @@ function renderWarehouseTab() {
 
   const filterVal = document.getElementById('warehouseFilter') ? document.getElementById('warehouseFilter').value : 'PENDING';
   let list = [];
-  if (filterVal === 'PENDING') list = orders.filter(o => o.step === 4 && orderHasWarehouseGIItems(o));
-  else if (filterVal === 'COMPLETED') list = orders.filter(o => o.step >= 5 && orderHasWarehouseGIItems(o));
-  else list = orders.filter(o => o.step >= 4 && orderHasWarehouseGIItems(o));
+  if (filterVal === 'PENDING') list = orders.filter(o => o.step === 4 && orderHasPendingWarehouseGI(o));
+  else if (filterVal === 'COMPLETED') list = orders.filter(o => o.step >= 5 && orderHasAnyWarehouseGIHistory(o));
+  else list = orders.filter(o => o.step >= 4 && (orderHasPendingWarehouseGI(o) || orderHasAnyWarehouseGIHistory(o)));
 
   if (list.length === 0) {
     container.innerHTML = `<div style="text-align:center; padding:2.5rem 1rem; color:var(--muted); border:1px dashed var(--border); border-radius:8px;"><strong>📦 Tidak ada antrean serah terima barang Ready Stock pada filter ini.</strong><p style="font-size:0.84rem;">Barang berstatus <em>Butuh Pembelian (PR)</em> otomatis dipantau Planner dan tidak memerlukan konfirmasi Gudang.</p></div>`;
@@ -2512,7 +1985,7 @@ function renderWarehouseTab() {
   }
 
   container.innerHTML = list.map(o => {
-    const isPending = o.step === 4;
+    const isPending = o.step === 4 && orderHasPendingWarehouseGI(o);
     const defaultReceiver = (o.handover && o.handover.receiverName) || (o.technicians && o.technicians[0] ? o.technicians[0].name : "");
     const picGudang = (o.handover && o.handover.picGudang) || "";
     const photoData = (o.handover && o.handover.photoData) || "";
@@ -2529,13 +2002,13 @@ function renderWarehouseTab() {
             if (p.stockStatus === "Butuh Pembelian (PR)") {
               return `<tr style="background:#fffbeb;"><td><strong>${p.name}</strong><div style="font-size:0.74rem; color:#92400e;">🛒 Butuh Pembelian (PR)</div></td><td>${p.qty}</td><td><span class="pr-tag">Non-GI (PR)</span></td><td style="font-size:0.78rem; color:#92400e;"><em>Tidak perlu GI Gudang</em></td></tr>`;
             }
-            const autoFilledFromPrev = p.isReturn && p.uniqCode;
+            const needsInputNow = isPending && isItemPendingWarehouseGI(p);
             return `
               <tr>
                 <td><strong>${p.name}</strong><div style="font-size:0.74rem; color:var(--muted);">${p.stockStatus}</div></td>
                 <td>${p.qty}</td>
                 <td><strong>${p.status}</strong></td>
-                <td>${isPending ? `<input type="text" placeholder="Isi Uniq / Serial ID *" value="${p.uniqCode || ''}" oninput="updatePartUniqCode('${o.id}', ${idx}, this.value)" style="width:100%; font-family:monospace; font-size:0.82rem;">` : `<span class="uniq-tag">${p.uniqCode || '-'}</span>`}</td>
+                <td>${needsInputNow ? `<input type="text" placeholder="Isi Uniq / Serial ID *" value="${p.uniqCode || ''}" oninput="updatePartUniqCode('${o.id}', ${idx}, this.value)" style="width:100%; font-family:monospace; font-size:0.82rem;">` : `<span class="uniq-tag">${p.uniqCode || '-'}</span>`}</td>
               </tr>
             `;
           }).join('')}
@@ -2568,9 +2041,7 @@ function renderWarehouseTab() {
                 <input type="file" id="fileUploadWh_${o.id}" accept="image/*" style="display:none;" onchange="handleHandoverPhotoUpload('${o.id}', this)">
               </div>
             </div>
-            <div class="photo-preview-wrap">
-              ${photoData ? `<img src="${photoData}" class="photo-thumb" onclick="openPhotoLightbox('${o.id}')"><span style="font-size:0.8rem; color:#166534; font-weight:600;">✅ Foto terlampir: ${photoName}</span>` : `<span style="font-size:0.78rem; color:var(--muted);">Belum ada foto serah terima.</span>`}
-            </div>
+            <div class="photo-preview-wrap">${photoData ? `<img src="${photoData}" class="photo-thumb" onclick="openPhotoLightbox('${o.id}')"><span style="font-size:0.8rem; color:#166534; font-weight:600;">✅ Foto terlampir: ${photoName}</span>` : `<span style="font-size:0.78rem; color:var(--muted);">Belum ada foto serah terima.</span>`}</div>
             <div class="form-group" style="margin-top:0.65rem;"><label style="font-size:0.8rem;">Catatan Gudang</label><input type="text" value="${handoverNotes}" oninput="updateHandoverField('${o.id}', 'notes', this.value)"></div>
             <div style="margin-top:1rem; text-align:right;"><button type="button" class="btn btn-purple" onclick="submitWarehouseHandover('${o.id}')">📤 Konfirmasi Serah Terima &amp; Posting GI ➡️</button></div>
           </div>
@@ -2580,43 +2051,25 @@ function renderWarehouseTab() {
   }).join('');
 }
 
-function updatePartUniqCode(orderId, partIdx, val) {
-  const o = orders.find(x => x.id === orderId);
-  if (o && o.parts[partIdx]) o.parts[partIdx].uniqCode = val;
-}
-
-function updateHandoverField(orderId, field, val) {
-  const o = orders.find(x => x.id === orderId);
-  if (!o) return;
-  if (!o.handover) o.handover = {};
-  o.handover[field] = val;
-}
+function updatePartUniqCode(orderId, partIdx, val) { const o = orders.find(x => x.id === orderId); if (o && o.parts[partIdx]) o.parts[partIdx].uniqCode = val; }
+function updateHandoverField(orderId, field, val) { const o = orders.find(x => x.id === orderId); if (!o) return; if (!o.handover) o.handover = {}; o.handover[field] = val; }
 
 function handleHandoverPhotoUpload(orderId, inputEl) {
   const o = orders.find(x => x.id === orderId);
   if (!o || !inputEl.files || !inputEl.files[0]) return;
-  const file = inputEl.files[0];
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    if (!o.handover) o.handover = {};
-    o.handover.photoData = await compressImageDataUrl(e.target.result, 1024, 0.78);
-    o.handover.photoName = file.name;
-    inputEl.value = "";
-    renderWarehouseTab();
-    if (currentOrderId === orderId) openModal(orderId);
-  };
+  const file = inputEl.files[0]; const reader = new FileReader();
+  reader.onload = async function(e) { if (!o.handover) o.handover = {}; o.handover.photoData = await compressImageDataUrl(e.target.result, 1024, 0.78); o.handover.photoName = file.name; inputEl.value = ""; renderWarehouseTab(); if (currentOrderId === orderId) openModal(orderId); };
   reader.readAsDataURL(file);
 }
 
 async function submitWarehouseHandover(orderId) {
   if (!isWarehouseUnlocked) { requestRoleAccess('WAREHOUSE', () => submitWarehouseHandover(orderId)); return; }
-  const o = orders.find(x => x.id === orderId);
-  if (!o) return;
+  const o = orders.find(x => x.id === orderId); if (!o) return;
   if (!o.handover) o.handover = {};
   if (!o.handover.receiverName && o.technicians && o.technicians[0]) o.handover.receiverName = o.technicians[0].name;
 
   for (const p of o.parts) {
-    if (!isItemRequiredForWarehouseGI(p)) continue;
+    if (!isItemPendingWarehouseGI(p)) continue;
     if (!p.uniqCode || p.uniqCode.trim() === "") {
       alert(`Harap isi kode Uniq Sparepart untuk barang Ready Stock "${p.name}".`);
       return;
@@ -2634,12 +2087,14 @@ async function submitWarehouseHandover(orderId) {
 
   const batchItemsSummary = [];
   o.parts.forEach(p => {
-    if (!isItemRequiredForWarehouseGI(p)) {
-      if (p.stockStatus === "Butuh Pembelian (PR)") p.status = "Menunggu PR / Pembelian";
+    if (p.stockStatus === "Butuh Pembelian (PR)") {
+      p.status = "Menunggu PR / Pembelian";
       return;
     }
-    batchItemsSummary.push(`${p.name} (${Math.abs(p.qty)} pcs) [Uniq: ${p.uniqCode.trim()}]`);
-    p.status = p.isReturn ? "Returned to Store" : (p.code === "EXT" ? "GI Tambahan" : "GI Done");
+    if (isItemPendingWarehouseGI(p)) {
+      batchItemsSummary.push(`${p.name} (${Math.abs(p.qty)} pcs) [Uniq: ${p.uniqCode.trim()}]`);
+      p.status = p.isReturn ? "Returned to Store" : (p.code === "EXT" ? "GI Tambahan" : "GI Done");
+    }
   });
 
   if (!o.handoverHistory) o.handoverHistory = [];
@@ -2664,12 +2119,9 @@ async function submitWarehouseHandover(orderId) {
 }
 
 function resetBoardFilters() {
-  document.getElementById('filterType').value = 'ALL';
-  document.getElementById('filterStep').value = 'ALL';
-  document.getElementById('filterEquipDamage').value = '';
-  document.getElementById('filterRequester').value = '';
-  document.getElementById('filterEwoNum').value = '';
-  document.getElementById('filterWoNum').value = '';
+  document.getElementById('filterType').value = 'ALL'; document.getElementById('filterStep').value = 'ALL';
+  document.getElementById('filterEquipDamage').value = ''; document.getElementById('filterRequester').value = '';
+  document.getElementById('filterEwoNum').value = ''; document.getElementById('filterWoNum').value = '';
   renderTable();
 }
 
@@ -2681,8 +2133,7 @@ function renderTable() {
   const fEwoNum = (document.getElementById('filterEwoNum')?.value || '').trim().toLowerCase();
   const fWoNum = (document.getElementById('filterWoNum')?.value || '').trim().toLowerCase();
 
-  const tbody = document.getElementById('woTableBody');
-  tbody.innerHTML = '';
+  const tbody = document.getElementById('woTableBody'); tbody.innerHTML = '';
 
   const filteredOrders = orders.filter(o => {
     if (fType !== 'ALL' && o.type !== fType) return false;
@@ -2701,9 +2152,8 @@ function renderTable() {
   if (countBadge) countBadge.innerText = `Menampilkan ${filteredOrders.length} dari ${orders.length} tiket`;
 
   if (filteredOrders.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:2rem; color:var(--muted);">Tidak ditemukan data EWO / WO yang sesuai dengan kriteria pencarian filter.</td></tr>`;
-    renderStats();
-    return;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:2rem; color:var(--muted);">Tidak ditemukan data EWO / WO.</td></tr>`;
+    renderStats(); return;
   }
 
   filteredOrders.forEach(o => {
@@ -2747,10 +2197,7 @@ async function createEWO(e) {
 
   try {
     let maxNum = orders.length;
-    orders.forEach(item => {
-      const m = (item.id || "").match(/EWO-\d+-(\d+)/);
-      if (m) { const parsed = parseInt(m[1], 10); if (!isNaN(parsed) && parsed > maxNum) maxNum = parsed; }
-    });
+    orders.forEach(item => { const m = (item.id || "").match(/EWO-\d+-(\d+)/); if (m) { const parsed = parseInt(m[1], 10); if (!isNaN(parsed) && parsed > maxNum) maxNum = parsed; } });
     const num = String(maxNum + 1).padStart(3, '0');
     const newId = `EWO-2026-${num}`;
     const equipVal = document.getElementById('ewoEquip').value.trim();
@@ -2781,7 +2228,7 @@ async function createEWO(e) {
 function renderModalStepperAndInfo(o) {
   let stepperHtml = '';
   const isNoPartsSkipped = o.parts.length === 0 && o.step >= 6;
-  const isAllPrSkipped = o.parts.length > 0 && !orderHasWarehouseGIItems(o) && o.step >= 6;
+  const isAllPrSkipped = o.parts.length > 0 && !orderHasAnyWarehouseGIHistory(o) && o.step >= 6;
   STEPS.forEach((s, idx) => {
     const isSkippedStep = (isNoPartsSkipped && (idx === 3 || idx === 4 || idx === 5)) || (isAllPrSkipped && (idx === 4 || idx === 5));
     let cls = idx < o.step ? 'done' : (idx === o.step ? 'active' : '');
@@ -2816,8 +2263,7 @@ function openModal(id) {
   returnDraftItems = eligible.length > 0 ? [{ name: eligible[0].name, qty: 1 }] : [];
   document.getElementById('detailModal').classList.add('open');
   document.getElementById('modalTitle').innerText = `${o.id} | WO: ${o.woNumber} (${o.type})`;
-  renderModalStepperAndInfo(o);
-  renderStepAction(o);
+  renderModalStepperAndInfo(o); renderStepAction(o);
   document.getElementById('modalLogs').innerHTML = o.logs.map(l => `<li>${l}</li>`).join('');
 }
 
@@ -2825,18 +2271,17 @@ async function goPreviousStep() {
   const o = orders.find(x => x.id === currentOrderId);
   if (!o || o.step <= 0) { closeModal(); return; }
   if (o.step >= 8) {
-    const pwd = prompt("🔒 Otorisasi Planner: Masukkan kode password Planner untuk melakukan Re-Open TECO:");
+    const pwd = prompt("🔒 Otorisasi Planner: Masukkan kode password Planner untuk Re-Open TECO:");
     if (pwd !== PLANNER_PASSWORD) { alert("❌ Password salah!"); return; }
   }
   const fromStepName = o.step >= 8 ? "TECO (Selesai)" : STEPS[o.step];
   let prevStepIdx = o.step - 1;
   if (o.step === 6 && o.parts.length === 0) prevStepIdx = 1;
-  else if (o.step === 6 && !orderHasWarehouseGIItems(o)) prevStepIdx = 2;
+  else if (o.step === 6 && !orderHasPendingWarehouseGI(o) && !orderHasAnyWarehouseGIHistory(o)) prevStepIdx = 2;
   const toStepName = STEPS[prevStepIdx];
-  if (!confirm(`Kembalikan status WO dari tahap "${fromStepName}" ke tahap sebelumnya "${toStepName}"?`)) return;
+  if (!confirm(`Kembalikan status WO dari "${fromStepName}" ke "${toStepName}"?`)) return;
 
   if (o.step === 1) o.woNumber = "-";
-  else if (o.step === 5) o.parts.forEach(p => { if (p.status === "GI Done") p.status = "Diminta"; });
   else if (o.step === 7) o.workHours = 0;
 
   o.step = prevStepIdx;
@@ -3112,6 +2557,19 @@ function renderStepAction(o) {
         <button type="button" class="btn btn-info" onclick="advanceStep('Minta Barang')">📦 Ajukan Permintaan Material Ready Stock ke Gudang ➡️</button>
       </div>`;
   } else if (o.step === 4) {
+    if (!orderHasPendingWarehouseGI(o)) {
+      area.innerHTML = `
+        ${plannerEditSection}
+        <div class="alert-box" style="border-left-color:#10b981; background:#ecfdf5;">
+          ✅ Seluruh item pada WO ini berstatus <strong>Butuh Pembelian (PR)</strong> atau sudah selesai GI Gudang. Tidak ada konfirmasi Gudang yang diperlukan.
+        </div>
+        ${renderPartsReadonly(o)}
+        <div class="action-bar">
+          <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button>
+          <button type="button" class="btn btn-primary" onclick="proceedToConfirmStep()">Lanjut ke Step 7: Confirmasi ➡️</button>
+        </div>`;
+      return;
+    }
     if (!isWarehouseUnlocked) {
       area.innerHTML = `${plannerEditSection}${renderPartsReadonly(o)}<div style="background:#f5f3ff; border:1px solid #c4b5fd; border-left:4px solid #7c3aed; padding:1.1rem; border-radius:8px; margin-top:0.75rem;"><strong>🔒 Tahap Serah Terima &amp; GI Gudang Terkunci</strong><br><button type="button" class="btn btn-purple" style="margin-top:0.5rem;" onclick="requestRoleAccess('WAREHOUSE', () => { renderStepAction(orders.find(x => x.id === '${o.id}')); })">🔑 Masukkan Kode Akses Gudang</button></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button></div>`;
       return;
@@ -3124,7 +2582,7 @@ function renderStepAction(o) {
 
     area.innerHTML = `
       ${plannerEditSection}
-      <div class="alert-box" style="border-left-color:#7c3aed; background:#f5f3ff;">Tahap saat ini: <strong>GI (Good Issue) &amp; Serah Terima Gudang</strong>. Petugas Gudang hanya mengisi <strong>Uniq Sparepart</strong> untuk barang <strong>Ready Stock</strong> (barang <em>Butuh Pembelian PR</em> otomatis dilewati dari GI Gudang).</div>
+      <div class="alert-box" style="border-left-color:#7c3aed; background:#f5f3ff;">Tahap saat ini: <strong>GI (Good Issue) &amp; Serah Terima Gudang</strong>. Petugas Gudang hanya mengisi <strong>Uniq Sparepart</strong> untuk barang <strong>Ready Stock</strong> yang belum di-GI (barang <em>Butuh Pembelian PR</em> otomatis dilewati dari GI Gudang).</div>
       ${renderHandoverHistoryBadges(o)}
       <table style="margin-bottom:0.75rem; font-size:0.82rem;">
         <thead><tr><th>Kode MID &amp; Sparepart</th><th>Qty</th><th>Status Material</th><th>Uniq Sparepart / Serial ID</th></tr></thead>
@@ -3133,7 +2591,8 @@ function renderStepAction(o) {
             if (p.stockStatus === "Butuh Pembelian (PR)") {
               return `<tr style="background:#fffbeb;"><td><strong>${p.name}</strong><div style="font-size:0.72rem; color:#92400e;">🛒 Butuh Pembelian (PR)</div></td><td>${p.qty}</td><td><span class="pr-tag">Non-GI (PR)</span></td><td style="font-size:0.78rem; color:#92400e;"><em>Tidak perlu GI Gudang</em></td></tr>`;
             }
-            return `<tr><td><strong>${p.name}</strong></td><td>${p.qty}</td><td><strong>${p.status}</strong></td><td><input type="text" placeholder="Isi Uniq / Serial ID *" value="${p.uniqCode || ''}" oninput="updatePartUniqCode('${o.id}', ${idx}, this.value)" style="width:100%; font-family:monospace; font-size:0.8rem;"></td></tr>`;
+            const needsInputNow = isItemPendingWarehouseGI(p);
+            return `<tr><td><strong>${p.name}</strong></td><td>${p.qty}</td><td><strong>${p.status}</strong></td><td>${needsInputNow ? `<input type="text" placeholder="Isi Uniq / Serial ID *" value="${p.uniqCode || ''}" oninput="updatePartUniqCode('${o.id}', ${idx}, this.value)" style="width:100%; font-family:monospace; font-size:0.8rem;">` : `<span class="uniq-tag">${p.uniqCode || '-'}</span>`}</td></tr>`;
           }).join('')}
         </tbody>
       </table>
@@ -3200,8 +2659,8 @@ function renderStepAction(o) {
     syncConfirmAndReapprovalState();
   } else if (o.step === 6) {
     const totalHours = calculateTotalManHours(o);
-    const hasNoWarehouseGI = !orderHasWarehouseGIItems(o);
-    const noInitialPartsExtraSection = hasNoWarehouseGI ? `
+    const hasNoPendingGI = !orderHasPendingWarehouseGI(o);
+    const noInitialPartsExtraSection = hasNoPendingGI ? `
       <div class="extra-box">
         <strong style="font-size:0.85rem;">📦 Kebutuhan Sparepart Tambahan di Lapangan (Opsional):</strong>
         <div style="display:flex; gap:0.5rem; margin-top:0.6rem; flex-wrap:wrap;">
@@ -3235,11 +2694,11 @@ function renderStepAction(o) {
       <div class="action-bar">
         <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button>
         <div class="action-right-group">
-          ${hasNoWarehouseGI ? `<button type="button" id="btnRequestReapproval" class="btn btn-warning btn-disabled" disabled onclick="submitSparepartReapproval()">📩 Request Approval Ulang ➡️</button>` : ''}
+          ${hasNoPendingGI ? `<button type="button" id="btnRequestReapproval" class="btn btn-warning btn-disabled" disabled onclick="submitSparepartReapproval()">📩 Request Approval Ulang ➡️</button>` : ''}
           <button type="button" id="btnSubmitConfirm" class="btn btn-success" onclick="processConfirm()">✔️ Submit Confirmasi Pekerjaan ➡️</button>
         </div>
       </div>`;
-    if (hasNoWarehouseGI) syncConfirmAndReapprovalState();
+    if (hasNoPendingGI) syncConfirmAndReapprovalState();
   } else if (o.step === 7) {
     const totalHours = calculateTotalManHours(o);
     area.innerHTML = `
@@ -3276,8 +2735,7 @@ function togglePlannerUnlockBox() { const panel = document.getElementById('plann
 function toggleReopenTecoPanel() { const panel = document.getElementById('reopenTecoPlannerPanel'); if (panel) panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; }
 
 async function processReopenTecoByPlanner() {
-  const o = orders.find(x => x.id === currentOrderId);
-  if (!o) return;
+  const o = orders.find(x => x.id === currentOrderId); if (!o) return;
   const pwd = document.getElementById('reopenTecoPwdInput').value;
   const reason = (document.getElementById('reopenTecoReasonInput').value || "").trim();
   if (pwd !== PLANNER_PASSWORD) { alert("❌ Password salah!"); return; }
@@ -3293,7 +2751,7 @@ function unlockManualWoCreate() {
   isPlannerUnlocked = true;
   const inputWo = document.getElementById('inputWoNum');
   inputWo.removeAttribute('readonly'); inputWo.style.backgroundColor = "#ffffff"; inputWo.style.cursor = "text"; inputWo.focus();
-  document.getElementById('plannerUnlockPanel').innerHTML = `<div style="font-size:0.8rem; font-weight:700; color:#166534;">✅ Akses Planner Aktif: Silakan isi nomor Work Order manual di atas.</div>`;
+  document.getElementById('plannerUnlockPanel').innerHTML = `<div style="font-size:0.8rem; font-weight:700; color:#166534;">✅ Akses Planner Aktif.</div>`;
 }
 
 async function updateExistingWoByPlanner() {
@@ -3379,8 +2837,7 @@ async function submitSparepartReapproval() {
 
 async function approveWoStep() {
   if (!isApprovalUnlocked) { requestRoleAccess('APPROVAL', () => approveWoStep()); return; }
-  const o = orders.find(x => x.id === currentOrderId);
-  if (!o) return;
+  const o = orders.find(x => x.id === currentOrderId); if (!o) return;
   const roleLabel = document.getElementById('approverRoleSelect') ? document.getElementById('approverRoleSelect').value : "Maintenance Manager";
   const picName = (o.approvalPicName || "").trim();
   if (!picName) { alert("❌ Harap isi Nama PIC yang Approve."); return; }
@@ -3405,10 +2862,11 @@ async function approveWoStep() {
   const note = o.reapprovalReason ? ` (Re-Approval: ${o.reapprovalReason})` : "";
   o.reapprovalReason = ""; o.approvalPhotoData = ""; o.approvalPhotoName = "";
 
-  if (!orderHasWarehouseGIItems(o)) {
+  // SMART CHECK: Hanya masuk ke Minta Barang & GI Gudang jika masih ada item Ready Stock/Retur yang BELUM di-GI
+  if (!orderHasPendingWarehouseGI(o)) {
     o.parts.forEach(p => { if (p.stockStatus === "Butuh Pembelian (PR)") p.status = "Menunggu PR / Pembelian"; });
     o.step = 6;
-    o.logs.push(`✅ Tahap "${appLabel}" disetujui oleh ${approverFull}${note} + Foto Bukti PIC -> Seluruh item berstatus PR (tanpa GI Gudang), langsung menuju tahap Confirmasi`);
+    o.logs.push(`✅ Tahap "${appLabel}" disetujui oleh ${approverFull}${note} + Foto Bukti PIC -> Tidak ada barang Ready Stock baru yang perlu GI Gudang, langsung menuju tahap Confirmasi`);
   } else {
     o.step = 3;
     o.logs.push(`✅ Tahap "${appLabel}" disetujui oleh ${approverFull}${note} + Foto Bukti PIC`);
@@ -3581,7 +3039,7 @@ async function proceedToConfirmStep() {
   if (hasSparepartModification()) { alert("❌ Wajib klik Request Approval Ulang terlebih dahulu."); return; }
   const o = orders.find(x => x.id === currentOrderId);
   o.step = 6;
-  o.logs.push(`Tahap "6. GI (Good Issue)" selesai -> Masuk ke tahap "7. Confirmasi"`);
+  o.logs.push(`Masuk ke tahap "7. Confirmasi"`);
   await syncOrderToCloud(o);
   openModal(o.id); renderTable();
 }

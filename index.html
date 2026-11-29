@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CMMS Maintenance Workflow - Aneka Minta Gemilang (v28 Cloud + Role Access Code)</title>
+<title>CMMS Maintenance Workflow - PM01 & PM02 (v29 Cloud + Super User Lock)</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
@@ -402,7 +402,7 @@
     <span id="roleSessionBadge" class="cloud-pill" style="background:#e2e8f0; color:#334155; display:none;"></span>
     <button type="button" id="btnLockAllRoles" class="btn btn-sm btn-danger" style="display:none;" onclick="lockAllRoleAccess()">🔒 Kunci Sesi</button>
     <span id="cloudStatusBadge" class="cloud-pill cloud-syncing">🔵 Menghubungkan Cloud...</span>
-    <button type="button" class="btn btn-sm" style="background:#ffffff; color:#1e3a8a;" onclick="openCloudConfigModal()">⚙️ Koneksi Cloud (Supabase)</button>
+    <button type="button" id="btnCloudSettings" class="btn btn-sm" style="background:#ffffff; color:#1e3a8a;" onclick="openCloudConfigModal()">🔒⚙️ Koneksi Cloud (Supabase)</button>
   </div>
 </header>
 
@@ -618,9 +618,9 @@
         <li><strong>EWO Online:</strong> User/Produksi membuat Electronic Work Order atas temuan/permintaan pekerjaan.</li>
         <li><strong>Create WO:</strong> Sistem otomatis membuat nomor unik Work Order (terkunci/read-only). Jika ingin mengisi/mengubah nomor WO secara manual, <strong>Planner</strong> harus membuka kunci menggunakan kode akses Planner (<code>123</code>).</li>
         <li><strong>Create Barang yang Diminta:</strong> Planner/Teknisi menginput daftar kebutuhan sparepart serta dapat menambahkan <strong>Tim Teknisi</strong>. <em>Jika tidak ada permintaan barang (0 sparepart), tahap Approval WO dan Minta Barang otomatis dilewati dan langsung menuju tahap Confirmasi.</em></li>
-        <li><strong>Approval WO (Terkunci Kode Akses Manager/Spv):</strong> Hanya Supervisor/Manager yang memiliki kode akses Approval (<code>MGR2026</code>) yang dapat membuka menu & menyetujui/menolak WO, serta wajib melampirkan foto bukti persetujuan.</li>
+        <li><strong>Approval WO (Terkunci Kode Akses Manager/Spv):</strong> Hanya Supervisor/Manager yang memiliki kode akses Approval (<code>MGR2026</code>) yang dapat membuka menu &amp; menyetujui/menolak WO, serta wajib melampirkan foto bukti persetujuan.</li>
         <li><strong>Minta Barang:</strong> Teknisi mengajukan permintaan pengambilan barang ke Gudang berdasarkan nomor Reservasi/WO.</li>
-        <li><strong>GI & Serah Terima Gudang (Terkunci Kode Akses Gudang):</strong> Hanya Petugas Gudang yang memiliki kode akses Gudang (<code>GDG2026</code>) yang dapat membuka menu Gudang & memposting Good Issue (GI), mengisi <strong>Uniq Sparepart</strong> (barang retur otomatis mengikuti kode barang sebelumnya), dan wajib melampirkan <strong>Foto Bukti Serah Terima</strong>.</li>
+        <li><strong>GI &amp; Serah Terima Gudang (Terkunci Kode Akses Gudang):</strong> Hanya Petugas Gudang yang memiliki kode akses Gudang (<code>GDG2026</code>) yang dapat membuka menu Gudang &amp; memposting Good Issue (GI), mengisi <strong>Uniq Sparepart</strong> (barang retur otomatis mengikuti kode barang sebelumnya), dan wajib melampirkan <strong>Foto Bukti Serah Terima</strong>.</li>
         <li><strong>Confirmasi (Confirmation):</strong> Menginput aktual jam kerja (man-hour) <strong>masing-masing teknisi</strong>. Jika ada penambahan/pengembalian sparepart, tombol <strong>Request Approval Ulang</strong> menjadi aktif dan tombol <strong>Submit Confirmasi Pekerjaan</strong> otomatis terkunci sampai disetujui ulang.</li>
         <li><strong>TECO (Technical Completion):</strong> Penutupan teknis Work Order setelah seluruh pekerjaan dan administrasi material selesai. <em>Fitur Re-Open TECO hanya dapat diproses oleh Planner menggunakan kode akses Planner.</em></li>
       </ol>
@@ -631,7 +631,7 @@
   </div>
 </div>
 
-<!-- MODAL VERIFIKASI KODE AKSES ROLE (APPROVAL MANAGER / GUDANG GI) -->
+<!-- MODAL VERIFIKASI KODE AKSES ROLE (SUPER USER CLOUD / APPROVAL MANAGER / GUDANG GI) -->
 <div class="modal-backdrop" id="roleAuthModal" style="z-index: 75;" onclick="if(event.target===this) closeRoleAuthModal()">
   <div class="modal" style="max-width:440px;">
     <div class="modal-header">
@@ -642,7 +642,7 @@
     <form onsubmit="submitRoleAuthModal(event)">
       <div class="form-group">
         <label id="roleAuthLabel">Masukkan Kode Akses *</label>
-        <input type="password" id="roleAuthInput" placeholder="Masukkan kode akses..." required autocomplete="off">
+        <input type="password" id="roleAuthInput" placeholder="Masukkan password / kode akses..." required autocomplete="off">
       </div>
       <div id="roleAuthError" style="color:#dc2626; font-size:0.8rem; font-weight:600; margin-top:0.4rem; display:none;"></div>
       <div class="action-bar" style="margin-top:1rem;">
@@ -672,16 +672,16 @@
   </div>
 </div>
 
-<!-- MODAL PENGATURAN KONEKSI CLOUD (SUPABASE) -->
+<!-- MODAL PENGATURAN KONEKSI CLOUD (SUPABASE - SUPER USER ONLY) -->
 <div class="modal-backdrop" id="cloudConfigModal" onclick="if(event.target===this) closeCloudConfigModal()">
   <div class="modal" style="max-width:680px;">
     <div class="modal-header">
-      <h3 style="margin:0;">☁️ Pengaturan Database & Storage Cloud (Supabase)</h3>
+      <h3 style="margin:0;">👑 Pengaturan Database & Storage Cloud (Super User)</h3>
       <button class="close-btn" onclick="closeCloudConfigModal()">&times;</button>
     </div>
 
     <div class="alert-box">
-      Aplikasi ini sudah tertanam kredensial default proyek <strong>Supabase AMG</strong> sehingga seluruh perangkat (HP &amp; Laptop) langsung terhubung otomatis secara <strong>Real-Time</strong>.
+      Anda masuk sebagai <strong>Super User</strong>. Aplikasi ini sudah tertanam kredensial proyek <strong>Supabase AMG</strong> sehingga seluruh perangkat (HP &amp; Laptop) langsung terhubung otomatis secara <strong>Real-Time</strong>.
     </div>
 
     <div class="form-grid">
@@ -696,14 +696,15 @@
     </div>
 
     <div style="display:flex; gap:0.5rem; margin-top:1rem; flex-wrap:wrap;">
-      <button type="button" class="btn btn-primary" onclick="saveCloudConfig()">💾 Simpan & Hubungkan Cloud</button>
+      <button type="button" class="btn btn-primary" onclick="saveCloudConfig()">💾 Simpan &amp; Hubungkan Cloud</button>
       <button type="button" class="btn btn-success" onclick="pushLocalOrdersToCloud()">⬆️ Upload Data Lokal ke Cloud</button>
       <button type="button" class="btn btn-secondary btn-sm" onclick="resetToDefaultCloudConfig()">🔄 Reset ke Kredensial Default</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="lockSuperUserAndClose()">🔒 Kunci Pengaturan Cloud</button>
     </div>
 
     <div style="margin-top:1.25rem; border-top:1px solid var(--border); padding-top:0.85rem;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:0.82rem; color:var(--primary);">📋 Skrip SQL Setup Tabel & Storage Bucket (Supabase):</strong>
+        <strong style="font-size:0.82rem; color:var(--primary);">📋 Skrip SQL Setup Tabel &amp; Storage Bucket (Supabase):</strong>
         <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 8px; font-size:0.75rem;" onclick="copySetupSql()">📋 Salin SQL</button>
       </div>
       <div id="setupSqlText" class="sql-code-box">create table if not exists public.cmms_orders (
@@ -757,7 +758,7 @@ create policy "Public photo read" on storage.objects for select using (bucket_id
       <button type="button" class="btn btn-secondary btn-sm" onclick="switchCameraFacing()">🔄 Ganti Kamera (Depan/Belakang)</button>
       <div style="display:flex; gap:0.5rem;">
         <button type="button" class="btn btn-secondary btn-sm" onclick="closeCameraModal()">Batal</button>
-        <button type="button" class="btn btn-purple" onclick="captureCameraPhoto()">📸 Jepret & Gunakan Foto</button>
+        <button type="button" class="btn btn-purple" onclick="captureCameraPhoto()">📸 Jepret &amp; Gunakan Foto</button>
       </div>
     </div>
   </div>
@@ -783,7 +784,7 @@ create policy "Public photo read" on storage.objects for select using (bucket_id
 
 <script>
 // ==========================================
-// KONFIGURASI SUPABASE & KODE AKSES ROLE
+// KONFIGURASI SUPABASE & KODE AKSES ROLE + SUPER USER
 // ==========================================
 const DEFAULT_SUPABASE_URL = "https://lzjjtkgmsoxbtqmjgoyn.supabase.co";
 const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_YnoijNB3N8UEz72rD54jBQ_cITQDbIf";
@@ -791,14 +792,16 @@ const STORAGE_BUCKET_NAME = "cmms-photos";
 const LOCAL_STORAGE_ORDERS_KEY = "cmms_v27_orders_cache";
 const LOCAL_STORAGE_SB_CONFIG_KEY = "cmms_v27_sb_config";
 
-// Kode Akses Otorisasi Peran (Dapat disesuaikan jika diperlukan)
+// Password Otorisasi Peran
+const SUPER_USER_PASSWORD = "Maintenance AMG";
 const PLANNER_PASSWORD = "123";
 const APPROVAL_ACCESS_CODE = "MGR2026";
 const WAREHOUSE_ACCESS_CODE = "GDG2026";
 
+let isSuperUserUnlocked = false;
 let isApprovalUnlocked = false;
 let isWarehouseUnlocked = false;
-let pendingRoleAuthTarget = null; // { role: 'APPROVAL'|'WAREHOUSE', onSuccess: fn }
+let pendingRoleAuthTarget = null; // { role: 'SUPERUSER'|'APPROVAL'|'WAREHOUSE', onSuccess: fn }
 
 let supabaseClient = null;
 let realtimeChannel = null;
@@ -818,14 +821,18 @@ const STEPS = [
 let woSequenceCounter = 40001900;
 
 // ==========================================
-// KONTROL KODE AKSES MENU APPROVAL & GUDANG GI
+// KONTROL KODE AKSES SUPER USER, APPROVAL & GUDANG GI
 // ==========================================
 function updateRoleSessionIndicators() {
   const navApp = document.getElementById('nav-approval');
   const navWh = document.getElementById('nav-warehouse');
+  const btnCloud = document.getElementById('btnCloudSettings');
   const badge = document.getElementById('roleSessionBadge');
   const lockBtn = document.getElementById('btnLockAllRoles');
 
+  if (btnCloud) {
+    btnCloud.innerHTML = `${isSuperUserUnlocked ? '👑⚙️' : '🔒⚙️'} Koneksi Cloud (Supabase)`;
+  }
   if (navApp) {
     const countSpan = `<span class="tab-badge" id="approvalBadge">${orders.filter(o => o.step === 2).length}</span>`;
     navApp.innerHTML = `${isApprovalUnlocked ? '🔓✅' : '🔒✅'} Approval WO (Supervisor / Manager) ${countSpan}`;
@@ -836,6 +843,7 @@ function updateRoleSessionIndicators() {
   }
 
   const activeRoles = [];
+  if (isSuperUserUnlocked) activeRoles.push("Super User");
   if (isApprovalUnlocked) activeRoles.push("Manager/Spv");
   if (isWarehouseUnlocked) activeRoles.push("Gudang");
 
@@ -853,6 +861,10 @@ function updateRoleSessionIndicators() {
 }
 
 function requestRoleAccess(role, onSuccessCallback) {
+  if (role === 'SUPERUSER' && isSuperUserUnlocked) {
+    onSuccessCallback();
+    return;
+  }
   if (role === 'APPROVAL' && isApprovalUnlocked) {
     onSuccessCallback();
     return;
@@ -872,13 +884,17 @@ function requestRoleAccess(role, onSuccessCallback) {
   errEl.style.display = 'none';
   inputEl.value = '';
 
-  if (role === 'APPROVAL') {
+  if (role === 'SUPERUSER') {
+    titleEl.innerText = "👑 Verifikasi Password Super User";
+    descEl.innerHTML = "Pengaturan <strong>Koneksi Cloud (Supabase)</strong> dibatasi khusus untuk <strong>Super User</strong>. Silakan masukkan password Super User untuk membuka pengaturan.";
+    labelEl.innerText = "Password Super User *";
+  } else if (role === 'APPROVAL') {
     titleEl.innerText = "🔐 Kode Akses Approval WO (Supervisor / Manager)";
     descEl.innerHTML = "Menu <strong>Approval WO</strong> dibatasi khusus untuk <strong>Supervisor / Manager</strong>. Silakan masukkan kode akses Approval untuk melanjutkan.";
     labelEl.innerText = "Kode Akses Supervisor / Manager *";
   } else {
     titleEl.innerText = "🔐 Kode Akses Gudang (Serah Terima & GI)";
-    descEl.innerHTML = "Menu <strong>Gudang & Proses Good Issue (GI)</strong> dibatasi khusus untuk <strong>Petugas Gudang</strong>. Silakan masukkan kode akses Gudang untuk melanjutkan.";
+    descEl.innerHTML = "Menu <strong>Gudang &amp; Proses Good Issue (GI)</strong> dibatasi khusus untuk <strong>Petugas Gudang</strong>. Silakan masukkan kode akses Gudang untuk melanjutkan.";
     labelEl.innerText = "Kode Akses Petugas Gudang *";
   }
 
@@ -892,7 +908,15 @@ function submitRoleAuthModal(e) {
   const inputVal = (document.getElementById('roleAuthInput').value || "").trim();
   const errEl = document.getElementById('roleAuthError');
 
-  if (pendingRoleAuthTarget.role === 'APPROVAL') {
+  if (pendingRoleAuthTarget.role === 'SUPERUSER') {
+    if (inputVal !== SUPER_USER_PASSWORD) {
+      errEl.innerText = "❌ Password salah! Hanya Super User yang dapat mengakses pengaturan koneksi cloud.";
+      errEl.style.display = 'block';
+      document.getElementById('roleAuthInput').select();
+      return;
+    }
+    isSuperUserUnlocked = true;
+  } else if (pendingRoleAuthTarget.role === 'APPROVAL') {
     if (inputVal !== APPROVAL_ACCESS_CODE) {
       errEl.innerText = "❌ Kode akses salah! Hanya Supervisor / Manager yang dapat membuka menu Approval WO.";
       errEl.style.display = 'block';
@@ -921,6 +945,12 @@ function closeRoleAuthModal() {
   pendingRoleAuthTarget = null;
 }
 
+function lockSuperUserAndClose() {
+  isSuperUserUnlocked = false;
+  updateRoleSessionIndicators();
+  closeCloudConfigModal();
+}
+
 function lockApprovalAndExit() {
   isApprovalUnlocked = false;
   updateRoleSessionIndicators();
@@ -934,9 +964,11 @@ function lockWarehouseAndExit() {
 }
 
 function lockAllRoleAccess() {
+  isSuperUserUnlocked = false;
   isApprovalUnlocked = false;
   isWarehouseUnlocked = false;
   updateRoleSessionIndicators();
+  closeCloudConfigModal();
   if (document.getElementById('tab-approval').style.display === 'block' || document.getElementById('tab-warehouse').style.display === 'block') {
     backToMonitoring();
   }
@@ -944,7 +976,7 @@ function lockAllRoleAccess() {
     const o = orders.find(x => x.id === currentOrderId);
     if (o) renderStepAction(o);
   }
-  alert("🔒 Akses menu Approval & Gudang telah dikunci kembali.");
+  alert("🔒 Seluruh sesi Super User, Approval & Gudang telah dikunci kembali.");
 }
 
 const SAMPLE_HANDOVER_PHOTO = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
@@ -1391,6 +1423,10 @@ async function pushAllOrdersSilent() {
 }
 
 async function pushLocalOrdersToCloud() {
+  if (!isSuperUserUnlocked) {
+    requestRoleAccess('SUPERUSER', () => pushLocalOrdersToCloud());
+    return;
+  }
   if (!isCloudConnected || !supabaseClient) {
     alert("Harap simpan dan hubungkan URL & Anon Key Supabase terlebih dahulu.");
     return;
@@ -1420,10 +1456,12 @@ async function manualRefreshCloud() {
 }
 
 function openCloudConfigModal() {
-  const cfg = getStoredSupabaseConfig();
-  document.getElementById('sbUrlInput').value = cfg.url || DEFAULT_SUPABASE_URL;
-  document.getElementById('sbAnonKeyInput').value = cfg.anonKey || DEFAULT_SUPABASE_ANON_KEY;
-  document.getElementById('cloudConfigModal').classList.add('open');
+  requestRoleAccess('SUPERUSER', () => {
+    const cfg = getStoredSupabaseConfig();
+    document.getElementById('sbUrlInput').value = cfg.url || DEFAULT_SUPABASE_URL;
+    document.getElementById('sbAnonKeyInput').value = cfg.anonKey || DEFAULT_SUPABASE_ANON_KEY;
+    document.getElementById('cloudConfigModal').classList.add('open');
+  });
 }
 
 function closeCloudConfigModal() {
@@ -1431,6 +1469,10 @@ function closeCloudConfigModal() {
 }
 
 async function saveCloudConfig() {
+  if (!isSuperUserUnlocked) {
+    requestRoleAccess('SUPERUSER', () => saveCloudConfig());
+    return;
+  }
   const url = document.getElementById('sbUrlInput').value.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
   const anonKey = document.getElementById('sbAnonKeyInput').value.trim();
   if (!url || !anonKey) {
@@ -1448,6 +1490,10 @@ async function saveCloudConfig() {
 }
 
 async function resetToDefaultCloudConfig() {
+  if (!isSuperUserUnlocked) {
+    requestRoleAccess('SUPERUSER', () => resetToDefaultCloudConfig());
+    return;
+  }
   localStorage.removeItem(LOCAL_STORAGE_SB_CONFIG_KEY);
   document.getElementById('sbUrlInput').value = DEFAULT_SUPABASE_URL;
   document.getElementById('sbAnonKeyInput').value = DEFAULT_SUPABASE_ANON_KEY;
@@ -2031,7 +2077,7 @@ function renderApprovalTab() {
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('${o.id}')">🔍 Lihat Detail</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="rejectWoFromApprovalTab('${o.id}')">↩️ Reject / Revisi</button>
-            <button type="button" class="btn btn-success btn-sm" onclick="approveWoFromApprovalTab('${o.id}')">✅ Approve & Release WO</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="approveWoFromApprovalTab('${o.id}')">✅ Approve &amp; Release WO</button>
           </div>
         </div>
 
@@ -2072,7 +2118,7 @@ function renderApprovalTab() {
                 <div style="font-size:0.78rem; color:#166534; font-weight:600;">✅ Foto PIC Approver terlampir: ${o.approvalPhotoName}</div>
                 <button type="button" class="btn btn-sm btn-secondary" style="margin-top:4px; padding:2px 8px; font-size:0.74rem;" onclick="openApprovalPhotoLightbox('${o.id}')">🔍 Perbesar Foto</button>
               </div>
-            ` : `<span style="font-size:0.76rem; color:#991b1b; font-weight:600;">⚠️ Wajib mengambil/mengunggah foto PIC yang approve sebelum menekan tombol Approve & Release WO.</span>`}
+            ` : `<span style="font-size:0.76rem; color:#991b1b; font-weight:600;">⚠️ Wajib mengambil/mengunggah foto PIC yang approve sebelum menekan tombol Approve &amp; Release WO.</span>`}
           </div>
         </div>
       </div>
@@ -2171,8 +2217,8 @@ function renderWarehouseTab() {
     container.innerHTML = `
       <div style="text-align:center; padding:2.5rem 1rem; color:#5b21b6; background:#f5f3ff; border:1px dashed #c4b5fd; border-radius:8px;">
         <div style="font-size:2rem; margin-bottom:0.5rem;">🔒</div>
-        <strong>Akses Menu Gudang & GI Terkunci</strong>
-        <p style="font-size:0.85rem; margin-top:0.25rem;">Hanya Petugas Gudang yang memiliki kode akses yang dapat membuka menu serah terima & Good Issue (GI).</p>
+        <strong>Akses Menu Gudang &amp; GI Terkunci</strong>
+        <p style="font-size:0.85rem; margin-top:0.25rem;">Hanya Petugas Gudang yang memiliki kode akses yang dapat membuka menu serah terima &amp; Good Issue (GI).</p>
         <button type="button" class="btn btn-purple btn-sm" style="margin-top:0.5rem;" onclick="switchTab('warehouse')">🔑 Masukkan Kode Akses Gudang</button>
       </div>
     `;
@@ -2314,7 +2360,7 @@ function renderWarehouseTab() {
             </div>
 
             <div style="margin-top:1rem; text-align:right;">
-              <button type="button" class="btn btn-purple" onclick="submitWarehouseHandover('${o.id}')">📤 Konfirmasi Serah Terima & Posting GI ➡️</button>
+              <button type="button" class="btn btn-purple" onclick="submitWarehouseHandover('${o.id}')">📤 Konfirmasi Serah Terima &amp; Posting GI ➡️</button>
             </div>
           </div>
         ` : `
@@ -2812,7 +2858,7 @@ function renderTechniciansEditor(o) {
 
 function renderTechniciansConfirmEditor(o) {
   if (!o.technicians || o.technicians.length === 0) {
-    return `<p style="font-size:0.82rem; color:var(--muted); margin:0.4rem 0;">Belum ada teknisi di-assign. Klik "+ Tambah Nama Teknisi" untuk menambahkan teknisi & jam kerjanya.</p>`;
+    return `<p style="font-size:0.82rem; color:var(--muted); margin:0.4rem 0;">Belum ada teknisi di-assign. Klik "+ Tambah Nama Teknisi" untuk menambahkan teknisi &amp; jam kerjanya.</p>`;
   }
   return `
     <div style="display:grid; grid-template-columns: 2fr 1.3fr 1.1fr auto; gap:0.5rem; font-size:0.75rem; font-weight:700; color:#166534; margin-bottom:0.35rem; padding:0 2px;">
@@ -3081,7 +3127,7 @@ function renderStepAction(o) {
   else if (o.step === 1) {
     area.innerHTML = `
       ${plannerEditSection}
-      <div class="alert-box">Tahap saat ini: <strong>Create Barang yang Diminta & Penugasan Teknisi</strong>. Input kebutuhan sparepart dan daftar teknisi pelaksana (bisa lebih dari 1 teknisi).</div>
+      <div class="alert-box">Tahap saat ini: <strong>Create Barang yang Diminta &amp; Penugasan Teknisi</strong>. Input kebutuhan sparepart dan daftar teknisi pelaksana (bisa lebih dari 1 teknisi).</div>
       
       <strong style="font-size:0.88rem;">📦 Daftar Kebutuhan Sparepart:</strong>
       <div id="partsContainer" style="margin-top:0.5rem;">${renderPartsEditor(o)}</div>
@@ -3103,7 +3149,7 @@ function renderStepAction(o) {
 
       <div class="action-bar">
         <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back (EWO Online)</button>
-        <button type="button" class="btn btn-primary" onclick="savePartsAndAdvance()">Simpan & Lanjutkan Flow ➡️</button>
+        <button type="button" class="btn btn-primary" onclick="savePartsAndAdvance()">Simpan &amp; Lanjutkan Flow ➡️</button>
       </div>
     `;
   }
@@ -3165,13 +3211,13 @@ function renderStepAction(o) {
               <div style="font-size:0.78rem; color:#166534; font-weight:600;">✅ Foto PIC Approver terlampir: ${o.approvalPhotoName}</div>
               <button type="button" class="btn btn-sm btn-secondary" style="margin-top:4px; padding:2px 8px; font-size:0.74rem;" onclick="openApprovalPhotoLightbox('${o.id}')">🔍 Perbesar Foto</button>
             </div>
-          ` : `<span style="font-size:0.76rem; color:#991b1b; font-weight:600;">⚠️ Wajib mengambil/mengunggah foto PIC yang approve sebelum menekan tombol Approve & Release WO.</span>`}
+          ` : `<span style="font-size:0.76rem; color:#991b1b; font-weight:600;">⚠️ Wajib mengambil/mengunggah foto PIC yang approve sebelum menekan tombol Approve &amp; Release WO.</span>`}
         </div>
       </div>
 
       <div class="action-bar">
         <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back (Create Barang Diminta)</button>
-        <button type="button" class="btn btn-success" onclick="approveWoStep()">✅ Approve & Release WO ➡️</button>
+        <button type="button" class="btn btn-success" onclick="approveWoStep()">✅ Approve &amp; Release WO ➡️</button>
       </div>
     `;
   }
@@ -3192,7 +3238,7 @@ function renderStepAction(o) {
         ${plannerEditSection}
         ${renderPartsReadonly(o)}
         <div style="background:#f5f3ff; border:1px solid #c4b5fd; border-left:4px solid #7c3aed; padding:1.1rem; border-radius:8px; margin-top:0.75rem;">
-          <strong style="font-size:0.9rem; color:#5b21b6;">🔒 Tahap Serah Terima & GI Gudang Terkunci (Khusus Petugas Gudang)</strong>
+          <strong style="font-size:0.9rem; color:#5b21b6;">🔒 Tahap Serah Terima &amp; GI Gudang Terkunci (Khusus Petugas Gudang)</strong>
           <p style="font-size:0.84rem; color:#4c1d95; margin:0.4rem 0 0.85rem 0;">
             Hanya Petugas Gudang yang memiliki kode akses Gudang yang dapat mengisi kode Uniq Sparepart, mengambil foto bukti serah terima, dan memposting Good Issue (GI).
           </p>
@@ -3220,7 +3266,7 @@ function renderStepAction(o) {
     area.innerHTML = `
       ${plannerEditSection}
       <div class="alert-box" style="border-left-color:#7c3aed; background:#f5f3ff;">
-        Tahap saat ini: <strong>GI (Good Issue) & Serah Terima Gudang</strong>. Petugas Gudang wajib mengisi <strong>Uniq Sparepart</strong> per item (untuk <strong>barang retur</strong>, kode uniq otomatis terisi mengikuti kode barang sebelumnya) serta mengambil <strong>Foto Bukti Serah Terima</strong>.
+        Tahap saat ini: <strong>GI (Good Issue) &amp; Serah Terima Gudang</strong>. Petugas Gudang wajib mengisi <strong>Uniq Sparepart</strong> per item (untuk <strong>barang retur</strong>, kode uniq otomatis terisi mengikuti kode barang sebelumnya) serta mengambil <strong>Foto Bukti Serah Terima</strong>.
       </div>
       ${o.handover && o.handover.isRehandover ? `
         <div class="alert-reapproval">
@@ -3293,7 +3339,7 @@ function renderStepAction(o) {
 
       <div class="action-bar">
         <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back (Minta Barang)</button>
-        <button type="button" class="btn btn-purple" onclick="submitWarehouseHandover('${o.id}')">📤 Konfirmasi Serah Terima & Posting GI ➡️</button>
+        <button type="button" class="btn btn-purple" onclick="submitWarehouseHandover('${o.id}')">📤 Konfirmasi Serah Terima &amp; Posting GI ➡️</button>
       </div>
     `;
   }
@@ -3434,7 +3480,7 @@ function renderStepAction(o) {
       <p style="font-size:0.85rem;"><strong>Catatan Teknisi:</strong> ${o.techNotes || '-'}</p>
       <div class="action-bar">
         <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back (7. Confirmasi)</button>
-        <button type="button" class="btn btn-primary" onclick="advanceStep('TECO')">🏁 Selesaikan & TECO Work Order</button>
+        <button type="button" class="btn btn-primary" onclick="advanceStep('TECO')">🏁 Selesaikan &amp; TECO Work Order</button>
       </div>
     `;
   }

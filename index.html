@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CMMS Maintenance AMG — PM01 & PM02 (v31 Sparepart Master)</title>
+<title>CMMS Maintenance AMG — PM01 & PM02 (v33 High-Speed MB52)</title>
 <link rel="icon" type="image/png" href="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -182,6 +182,39 @@
   .st-5 { background: #fae8ff; color: #86198f; }
   .st-6 { background: #ccfbf1; color: #115e59; }
   .st-7 { background: #dcfce7; color: #166534; }
+
+  /* Fast Custom Autocomplete Dropdown (Zero Lag for 10,000+ rows) */
+  .ac-wrapper { position: relative; width: 100%; }
+  .ac-dropdown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 2px);
+    background: #ffffff;
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 120;
+    display: none;
+  }
+  .ac-dropdown.open { display: block; }
+  .ac-item {
+    padding: 0.5rem 0.7rem;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    font-size: 0.82rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ac-item:hover { background: #eff6ff; }
+  .ac-item-code { font-family: monospace; font-weight: 700; color: var(--primary); font-size: 0.8rem; }
+  .ac-item-name { color: #1e293b; font-weight: 600; }
+  .ac-item-stock-ok { background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+  .ac-item-stock-zero { background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
 
   /* Approval & Warehouse Card List */
   .approval-card, .warehouse-card {
@@ -427,9 +460,7 @@
   }
 </style>
 </head>
-<body>
-
-<datalist id="sparepartCatalogList"></datalist>
+<body onclick="closeAllAutocompleteDropdowns(event)">
 
 <header>
   <div class="brand-wrap">
@@ -629,11 +660,11 @@
     </div>
   </div>
 
-  <!-- TAB 4: MENU GUDANG (SERAH TERIMA GI & MASTER DATABASE STOK SPAREPART) -->
+  <!-- TAB 4: MENU GUDANG (SERAH TERIMA GI & MASTER DATABASE STOK MB52) -->
   <div id="tab-warehouse" class="tab-content" style="display:none;">
     <div class="card">
       <div class="card-title">
-        <span>🏭 Menu Gudang — Serah Terima GI &amp; Master Database Stok Sparepart</span>
+        <span>🏭 Menu Gudang — Serah Terima GI &amp; Master Database Stok MB52</span>
         <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
           <button type="button" id="btnSubWhGI" class="btn btn-purple btn-sm" onclick="switchWarehouseSubView('GI')">📦 Serah Terima &amp; GI</button>
           <button type="button" id="btnSubWhStock" class="btn btn-secondary btn-sm" onclick="switchWarehouseSubView('STOCK')">🗄️ Master Database Stok (<span id="masterPartCountBadge">0</span>)</button>
@@ -645,7 +676,7 @@
       <div id="warehouseSubGI">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.85rem; flex-wrap:wrap;">
           <div class="alert-box" style="border-left-color:#7c3aed; background:#f5f3ff; margin-bottom:0; flex:1;">
-            Petugas Gudang memproses serah terima sparepart dengan mengisi <strong>Kode Uniq / Serial Number</strong> dan mengambil <strong>Foto Bukti Serah Terima</strong>. <em>Posting GI tidak memotong angka stok pada Master Database karena stok dikelola lewat pembaruan harian.</em>
+            Petugas Gudang memproses serah terima sparepart dengan mengisi <strong>Kode Uniq / Serial Number</strong> dan mengambil <strong>Foto Bukti Serah Terima</strong>. <em>Posting GI tidak memotong angka stok pada Master Database karena stok tersinkron langsung dari Google Sheets MB52.</em>
           </div>
           <select id="warehouseFilter" onchange="renderWarehouseTab()" style="font-size:0.82rem; padding:0.45rem 0.7rem;">
             <option value="PENDING">Antrean Serah Terima (GI)</option>
@@ -657,71 +688,43 @@
         <div id="warehouseListContainer"></div>
       </div>
 
-      <!-- SUB-VIEW B: MASTER DATABASE STOK SPAREPART (UPDATE HARIAN) -->
+      <!-- SUB-VIEW B: MASTER DATABASE STOK MB52 (SINKRON LANGSUNG GOOGLE SHEETS) -->
       <div id="warehouseSubStock" style="display:none;">
-        <div class="alert-box" style="border-left-color:#0ea5e9; background:#f0f9ff;">
-          <strong>🔄 Pembaruan Stok Harian Gudang (Non-Auto-Deduct):</strong><br>
-          Daftar sparepart di bawah ini tampil sebagai pilihan otomatis saat Planner/Teknisi mengisi kebutuhan sparepart WO. Angka stok <strong>tidak berubah saat GI</strong>; cukup perbarui setiap hari via <strong>Copy-Paste dari Excel / Google Sheets (MID AMG-DAM / ZRP18)</strong> atau upload file <strong>CSV</strong>.
+        <div class="alert-box" style="border-left-color:#0ea5e9; background:#f0f9ff; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <div>
+            <strong>🔄 Terhubung Langsung dengan Google Sheets Masterdata CMMS AMG (Sheet MB52):</strong><br>
+            Data kolom <strong>Material</strong>, <strong>Material Description</strong>, dan <strong>Unrestricted</strong> tersinkron otomatis dari Google Sheets ke seluruh perangkat. Klik <em>Muat Ulang dari Cloud</em> jika Anda baru saja menjalankan menu <code>⚙️ Sync CMMS AMG</code> di Google Sheets.
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnReloadMasterStock" onclick="forceReloadMasterSpareparts()">🔄 Muat Ulang Stok MB52 dari Cloud</button>
         </div>
 
         <!-- Form Tambah / Edit 1 Item -->
         <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:1rem; margin-bottom:1rem;">
-          <strong style="font-size:0.86rem; color:var(--primary);">➕ Tambah / Update 1 Item Sparepart Manual</strong>
+          <strong style="font-size:0.86rem; color:var(--primary);">➕ Tambah / Update 1 Item Material Manual</strong>
           <form onsubmit="saveSingleSparepartMaster(event)" style="margin-top:0.65rem;">
             <div class="form-grid">
               <div class="form-group">
-                <label style="font-size:0.78rem;">Kode Material (MID) *</label>
-                <input type="text" id="mpCode" placeholder="Contoh: SP-1104 / 10004521" required>
+                <label style="font-size:0.78rem;">Material (Kode) *</label>
+                <input type="text" id="mpCode" placeholder="Contoh: 11000018" required>
               </div>
               <div class="form-group">
-                <label style="font-size:0.78rem;">Nama &amp; Spesifikasi Sparepart *</label>
-                <input type="text" id="mpName" placeholder="Contoh: Bearing SKF 6308-2RS" required>
+                <label style="font-size:0.78rem;">Material Description *</label>
+                <input type="text" id="mpName" placeholder="Contoh: BEARING 6308-2RS SKF" required>
               </div>
               <div class="form-group">
-                <label style="font-size:0.78rem;">Stok Aktual Gudang *</label>
+                <label style="font-size:0.78rem;">Unrestricted (Stok) *</label>
                 <input type="number" id="mpStock" min="0" value="0" required>
-              </div>
-              <div class="form-group">
-                <label style="font-size:0.78rem;">Satuan (UoM)</label>
-                <input type="text" id="mpUnit" value="PCS" placeholder="PCS / SET / LTR / MTR">
-              </div>
-              <div class="form-group">
-                <label style="font-size:0.78rem;">Lokasi Rak / Bin</label>
-                <input type="text" id="mpLocation" placeholder="Contoh: RAK-A02">
               </div>
             </div>
             <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
-              <button type="submit" class="btn btn-primary btn-sm">💾 Simpan Item ke Master Cloud</button>
+              <button type="submit" class="btn btn-primary btn-sm">💾 Simpan Item ke Cloud</button>
             </div>
           </form>
         </div>
 
-        <!-- Import Harian Massal dari Excel / Google Sheets / CSV -->
-        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:1rem; margin-bottom:1rem;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
-            <strong style="font-size:0.86rem; color:#166534;">📥 Update Harian Massal (Copy-Paste Excel / Google Sheets / Upload CSV)</strong>
-            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="downloadSparepartCsvTemplate()">⬇️ Download Template CSV</button>
-              <button type="button" class="btn btn-info btn-sm" onclick="triggerNativeCaptureInput('csvSparepartFileInput')">📁 Upload File CSV</button>
-              <input type="file" id="csvSparepartFileInput" accept=".csv,.txt" style="display:none;" onchange="handleCsvSparepartFile(this)">
-            </div>
-          </div>
-          <p style="font-size:0.78rem; color:#15803d; margin:0 0 0.5rem 0;">
-            Format kolom (pisahkan dengan Tab dari Excel/Google Sheets atau koma/titik koma): <code>Kode_Material | Nama_Sparepart | Stok | Satuan | Lokasi_Rak</code> (baris header otomatis dilewati).
-          </p>
-          <textarea id="bulkSparepartPasteArea" rows="4" style="width:100%; font-family:monospace; font-size:0.8rem;" placeholder="Contoh tempel langsung dari Excel / Google Sheets:&#10;SP-1104	Bearing SKF 6308-2RS	12	PCS	RAK-B1&#10;SP-9021	Seal Kit Pneumatic 40mm	0	SET	RAK-A3&#10;SP-3310	Oli Gearbox ISO VG 220	45	LTR	GUDANG-OLI"></textarea>
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-top:0.65rem;">
-            <label style="font-size:0.8rem; color:#166534; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-              <input type="checkbox" id="replaceAllMasterCheck">
-              <span>Ganti seluruh daftar stok lama dengan daftar harian baru ini (Replace All)</span>
-            </label>
-            <button type="button" class="btn btn-success btn-sm" id="btnBulkImportSparepart" onclick="processBulkSparepartImport()">🚀 Sinkronkan Update Stok Harian ke Cloud</button>
-          </div>
-        </div>
-
-        <!-- Tabel Master Sparepart -->
+        <!-- Tabel Master Sparepart (Paginated 100 baris/halaman agar tetap super ringan untuk 10.000+ item) -->
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem; flex-wrap:wrap;">
-          <input type="text" id="searchMasterSparepartInput" oninput="renderMasterSparepartTable()" placeholder="🔍 Cari kode material, nama sparepart, atau lokasi rak..." style="flex:1; min-width:240px; font-size:0.84rem;">
+          <input type="text" id="searchMasterSparepartInput" oninput="onSearchMasterSparepartInput()" placeholder="🔍 Cari kode Material atau Material Description (ketik minimal 2 huruf)..." style="flex:1; min-width:260px; font-size:0.84rem;">
           <span id="masterSparepartSummaryText" style="font-size:0.8rem; color:var(--muted); font-weight:600;"></span>
         </div>
 
@@ -729,17 +732,23 @@
           <table>
             <thead>
               <tr>
-                <th>Kode Material (MID)</th>
-                <th>Nama &amp; Spesifikasi Sparepart</th>
-                <th>Stok Harian</th>
-                <th>Satuan</th>
-                <th>Lokasi Rak</th>
+                <th>Material</th>
+                <th>Material Description</th>
+                <th>Unrestricted (Stok)</th>
                 <th>Status Ketersediaan</th>
                 <th>Aksi</th>
               </tr>
             </thead>
             <tbody id="masterSparepartTableBody"></tbody>
           </table>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.65rem; flex-wrap:wrap; gap:0.5rem;">
+          <span id="masterPageInfo" style="font-size:0.8rem; color:var(--muted);"></span>
+          <div style="display:flex; gap:0.4rem;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPrevMasterPage" onclick="changeMasterPage(-1)">⬅️ Sebelumnya</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnNextMasterPage" onclick="changeMasterPage(1)">Berikutnya ➡️</button>
+          </div>
         </div>
       </div>
 
@@ -757,10 +766,10 @@
       <ol style="line-height:1.8; font-size:0.92rem;">
         <li><strong>EWO Online:</strong> User/Produksi membuat Electronic Work Order atas temuan/permintaan pekerjaan.</li>
         <li><strong>Create WO:</strong> Sistem otomatis membuat nomor unik Work Order (terkunci/read-only). Jika ingin mengisi/mengubah nomor WO secara manual, <strong>Planner</strong> harus membuka kunci menggunakan kode akses Planner (<code>123</code>).</li>
-        <li><strong>Create Barang yang Diminta:</strong> Planner/Teknisi memilih daftar kebutuhan sparepart langsung dari <strong>Master Database Stok Gudang</strong> (status <em>Ready Stock</em> atau <em>Butuh Beli PR</em> otomatis terdeteksi dari saldo harian) serta menambahkan <strong>Tim Teknisi</strong>. <em>Jika tidak ada permintaan barang (0 sparepart), tahap Approval WO dan Minta Barang otomatis dilewati dan langsung menuju tahap Confirmasi.</em></li>
+        <li><strong>Create Barang yang Diminta:</strong> Planner/Teknisi mencari dan memilih daftar kebutuhan sparepart langsung dari <strong>Master Database MB52</strong> (kolom <em>Material</em>, <em>Material Description</em>, dan <em>Unrestricted</em>) serta menambahkan <strong>Tim Teknisi</strong>. <em>Jika tidak ada permintaan barang (0 sparepart), tahap Approval WO dan Minta Barang otomatis dilewati dan langsung menuju tahap Confirmasi.</em></li>
         <li><strong>Approval WO (Terkunci Kode Akses Manager/Spv):</strong> Hanya Supervisor/Manager yang memiliki kode akses Approval (<code>MGR2026</code>) yang dapat membuka menu &amp; menyetujui/menolak WO, serta wajib melampirkan foto bukti persetujuan.</li>
         <li><strong>Minta Barang:</strong> Teknisi mengajukan permintaan pengambilan barang ke Gudang berdasarkan nomor Reservasi/WO.</li>
-        <li><strong>GI &amp; Serah Terima Gudang (Terkunci Kode Akses Gudang):</strong> Hanya Petugas Gudang yang memiliki kode akses Gudang (<code>GDG2026</code>) yang dapat membuka menu Gudang, memperbarui <strong>Master Database Stok Harian</strong>, memposting Good Issue (GI) tanpa memotong saldo master, mengisi <strong>Uniq Sparepart</strong>, dan wajib melampirkan <strong>Foto Bukti Serah Terima</strong>.</li>
+        <li><strong>GI &amp; Serah Terima Gudang (Terkunci Kode Akses Gudang):</strong> Hanya Petugas Gudang yang memiliki kode akses Gudang (<code>GDG2026</code>) yang dapat membuka menu Gudang, memposting Good Issue (GI) tanpa memotong saldo master MB52, mengisi <strong>Uniq Sparepart</strong>, dan wajib melampirkan <strong>Foto Bukti Serah Terima</strong>.</li>
         <li><strong>Confirmasi (Confirmation):</strong> Menginput aktual jam kerja (man-hour) <strong>masing-masing teknisi</strong>. Jika ada penambahan/pengembalian sparepart, tombol <strong>Request Approval Ulang</strong> menjadi aktif dan tombol <strong>Submit Confirmasi Pekerjaan</strong> otomatis terkunci sampai disetujui ulang.</li>
         <li><strong>TECO (Technical Completion):</strong> Penutupan teknis Work Order setelah seluruh pekerjaan dan administrasi material selesai. <em>Fitur Re-Open TECO hanya dapat diproses oleh Planner menggunakan kode akses Planner.</em></li>
       </ol>
@@ -869,7 +878,7 @@ alter publication supabase_realtime add table public.cmms_orders;
 create table if not exists public.cmms_spareparts (
   code text primary key,
   name text not null,
-  category text default 'General',
+  category text default 'MB52',
   unit text default 'PCS',
   stock integer default 0,
   min_stock integer default 0,
@@ -935,7 +944,7 @@ const DEFAULT_SUPABASE_URL = "https://lzjjtkgmsoxbtqmjgoyn.supabase.co";
 const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_YnoijNB3N8UEz72rD54jBQ_cITQDbIf";
 const STORAGE_BUCKET_NAME = "cmms-photos";
 const LOCAL_STORAGE_ORDERS_KEY = "cmms_v27_orders_cache";
-const LOCAL_STORAGE_SPAREPARTS_KEY = "cmms_v31_spareparts_cache";
+const LOCAL_STORAGE_SPAREPARTS_KEY = "cmms_v33_spareparts_cache";
 const LOCAL_STORAGE_SB_CONFIG_KEY = "cmms_v27_sb_config";
 
 // Password Otorisasi Peran
@@ -952,7 +961,6 @@ let currentWarehouseSubView = "GI";
 
 let supabaseClient = null;
 let realtimeChannel = null;
-let realtimeSparepartsChannel = null;
 let isCloudConnected = false;
 
 const STEPS = [
@@ -969,16 +977,24 @@ const STEPS = [
 let woSequenceCounter = 40001900;
 
 // ==========================================
-// MASTER DATABASE STOK SPAREPART (NON-AUTO-DEDUCT)
+// MASTER DATABASE STOK MB52 (OPTIMASI 10.000+ BARIS)
 // ==========================================
-const DEFAULT_MASTER_SPAREPARTS = [
-  { code: "SP-1104", name: "Bearing SKF 6308-2RS", category: "Mechanical", unit: "PCS", stock: 12, min_stock: 4, location: "RAK-B01" },
-  { code: "SP-9021", name: "Seal Kit Pneumatic 40mm", category: "Pneumatic", unit: "SET", stock: 6, min_stock: 2, location: "RAK-A03" },
-  { code: "SP-3310", name: "Oli Gearbox ISO VG 220", category: "Lubricant", unit: "LTR", stock: 45, min_stock: 10, location: "GUDANG-OLI" },
-  { code: "SP-4402", name: "V-Belt B-52 Mitsubishi", category: "Transmission", unit: "PCS", stock: 0, min_stock: 3, location: "RAK-C02" }
-];
-
 let sparepartMasterList = loadSparepartsFromLocalCache();
+let sparepartCodeIndex = new Map();
+let masterTablePage = 1;
+const MASTER_PAGE_SIZE = 100;
+
+function rebuildSparepartIndex() {
+  sparepartCodeIndex.clear();
+  for (let i = 0; i < sparepartMasterList.length; i++) {
+    const it = sparepartMasterList[i];
+    if (it && it.code) {
+      sparepartCodeIndex.set(String(it.code).trim().toLowerCase(), it);
+    }
+  }
+  const countBadge = document.getElementById('masterPartCountBadge');
+  if (countBadge) countBadge.innerText = sparepartMasterList.length.toLocaleString('id-ID');
+}
 
 function loadSparepartsFromLocalCache() {
   try {
@@ -988,46 +1004,41 @@ function loadSparepartsFromLocalCache() {
       if (Array.isArray(parsed)) return parsed;
     }
   } catch (e) {}
-  return JSON.parse(JSON.stringify(DEFAULT_MASTER_SPAREPARTS));
+  return [];
 }
 
 function saveSparepartsToLocalCache() {
   try {
     localStorage.setItem(LOCAL_STORAGE_SPAREPARTS_KEY, JSON.stringify(sparepartMasterList));
-  } catch (e) {}
-}
-
-function refreshSparepartDatalist() {
-  const dl = document.getElementById('sparepartCatalogList');
-  const countBadge = document.getElementById('masterPartCountBadge');
-  if (countBadge) countBadge.innerText = sparepartMasterList.length;
-  if (!dl) return;
-
-  dl.innerHTML = sparepartMasterList.map(item => {
-    const label = `${item.code} - ${item.name} [Stok: ${item.stock} ${item.unit || 'PCS'}]`;
-    return `<option value="${label.replace(/"/g, '&quot;')}"></option>`;
-  }).join('');
+  } catch (e) {
+    console.warn("Cache lokal penuh (data tetap tersimpan di Cloud):", e);
+  }
 }
 
 function findMasterSparepartFromInput(rawInput) {
   const val = (rawInput || "").trim();
   if (!val) return null;
 
-  // Format dari datalist: "CODE - NAME [Stok: X UNIT]"
-  const stripped = val.replace(/\s*\[Stok:.*\]$/i, '').trim();
+  const stripped = val.replace(/\s*\[Unrestricted:.*\]$/i, '').replace(/\s*\[Stok:.*\]$/i, '').trim();
   const dashIdx = stripped.indexOf(' - ');
   if (dashIdx > 0) {
     const codePart = stripped.substring(0, dashIdx).trim().toLowerCase();
-    const byCode = sparepartMasterList.find(s => (s.code || "").toLowerCase() === codePart);
-    if (byCode) return byCode;
+    const hit = sparepartCodeIndex.get(codePart);
+    if (hit) return hit;
   }
 
   const lower = stripped.toLowerCase();
-  return sparepartMasterList.find(s =>
-    (s.code || "").toLowerCase() === lower ||
-    (s.name || "").toLowerCase() === lower ||
-    `${s.code} - ${s.name}`.toLowerCase() === lower
-  ) || null;
+  if (sparepartCodeIndex.has(lower)) {
+    return sparepartCodeIndex.get(lower);
+  }
+
+  for (let i = 0; i < sparepartMasterList.length; i++) {
+    const s = sparepartMasterList[i];
+    if ((s.name || "").toLowerCase() === lower || `${s.code} - ${s.name}`.toLowerCase() === lower) {
+      return s;
+    }
+  }
+  return null;
 }
 
 function cleanSparepartDisplayLabel(rawInput) {
@@ -1035,106 +1046,189 @@ function cleanSparepartDisplayLabel(rawInput) {
   if (matched) {
     return `${matched.code} - ${matched.name}`;
   }
-  return (rawInput || "").replace(/\s*\[Stok:.*\]$/i, '').trim();
+  return (rawInput || "").replace(/\s*\[Unrestricted:.*\]$/i, '').replace(/\s*\[Stok:.*\]$/i, '').trim();
 }
 
 function getStockHintHtmlForPart(rawInput, requestedQty = 1) {
   const matched = findMasterSparepartFromInput(rawInput);
   if (!matched) {
     if ((rawInput || "").trim() === "") return "";
-    return `<span class="stock-hint-pill" style="background:#f1f5f9; color:#475569;">📝 Input manual (tidak ada di master)</span>`;
+    return `<span class="stock-hint-pill" style="background:#f1f5f9; color:#475569;">📝 Input manual (tidak ada di MB52)</span>`;
   }
   const qty = Math.max(1, parseInt(requestedQty) || 1);
   if (matched.stock >= qty) {
-    return `<span class="stock-hint-pill stock-hint-ok">✅ Ready Stock Gudang: ${matched.stock} ${matched.unit || 'PCS'} (Rak: ${matched.location || '-'})</span>`;
+    return `<span class="stock-hint-pill stock-hint-ok">✅ Ready Stock (Unrestricted: ${matched.stock})</span>`;
   } else if (matched.stock > 0) {
-    return `<span class="stock-hint-pill stock-hint-zero">⚠️ Stok Gudang Kurang: Tersedia ${matched.stock} ${matched.unit || 'PCS'}, diminta ${qty}</span>`;
+    return `<span class="stock-hint-pill stock-hint-zero">⚠️ Stok Kurang (Unrestricted: ${matched.stock}, diminta ${qty})</span>`;
   } else {
-    return `<span class="stock-hint-pill stock-hint-zero">❌ Stok Gudang Kosong (0 ${matched.unit || 'PCS'}) — Otomatis PR</span>`;
+    return `<span class="stock-hint-pill stock-hint-zero">❌ Stok Kosong (Unrestricted: 0) — Otomatis PR</span>`;
   }
 }
 
+// Tarik seluruh baris cmms_spareparts per 1.000 baris secara paralel/berurutan hingga habis
 async function loadSparepartsFromCloud() {
   if (!isCloudConnected || !supabaseClient) {
-    refreshSparepartDatalist();
+    rebuildSparepartIndex();
     return;
   }
   try {
-    const { data, error } = await supabaseClient
+    const { count, error: countErr } = await supabaseClient
       .from('cmms_spareparts')
-      .select('*')
-      .order('code', { ascending: true });
+      .select('code', { count: 'exact', head: true });
 
-    if (error) {
-      console.warn("Tabel cmms_spareparts belum tersedia atau gagal load:", error.message);
-      refreshSparepartDatalist();
+    if (countErr) {
+      console.warn("Gagal cek jumlah sparepart:", countErr.message);
+      rebuildSparepartIndex();
       return;
     }
 
-    if (data && data.length > 0) {
-      sparepartMasterList = data;
+    const totalRows = count || 0;
+    if (totalRows === 0) {
+      sparepartMasterList = [];
+      rebuildSparepartIndex();
       saveSparepartsToLocalCache();
-    } else if (sparepartMasterList.length > 0) {
-      await upsertSparepartsBatchToCloud(sparepartMasterList, false);
-    }
-    refreshSparepartDatalist();
-    if (isWarehouseUnlocked) renderMasterSparepartTable();
-  } catch (err) {
-    console.warn("Error load master sparepart:", err);
-  }
-}
-
-function subscribeRealtimeSpareparts() {
-  if (!supabaseClient) return;
-  if (realtimeSparepartsChannel) {
-    supabaseClient.removeChannel(realtimeSparepartsChannel);
-  }
-  realtimeSparepartsChannel = supabaseClient
-    .channel('public:cmms_spareparts')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'cmms_spareparts' }, () => {
-      loadSparepartsFromCloud();
-    })
-    .subscribe();
-}
-
-async function upsertSparepartsBatchToCloud(items, replaceAll = false) {
-  saveSparepartsToLocalCache();
-  refreshSparepartDatalist();
-  if (!isCloudConnected || !supabaseClient) return;
-
-  setCloudBadge('cloud-syncing', '🔄 Menyimpan Stok Master...');
-  try {
-    if (replaceAll) {
-      await supabaseClient.from('cmms_spareparts').delete().neq('code', '__NEVER_MATCH__');
+      return;
     }
 
-    if (items.length > 0) {
-      const payloadRows = items.map(it => ({
-        code: String(it.code).trim(),
-        name: String(it.name).trim(),
-        category: String(it.category || 'General').trim(),
-        unit: String(it.unit || 'PCS').trim(),
-        stock: Math.max(0, parseInt(it.stock) || 0),
-        min_stock: Math.max(0, parseInt(it.min_stock) || 0),
-        location: String(it.location || '-').trim(),
-        updated_at: new Date().toISOString()
-      }));
+    const pageSize = 1000;
+    const totalPages = Math.ceil(totalRows / pageSize);
+    const pagePromises = [];
 
-      // Chunk per 200 baris agar aman untuk ratusan/ribuan item
-      for (let i = 0; i < payloadRows.length; i += 200) {
-        const chunk = payloadRows.slice(i, i + 200);
-        const { error } = await supabaseClient
+    for (let p = 0; p < totalPages; p++) {
+      const from = p * pageSize;
+      const to = from + pageSize - 1;
+      pagePromises.push(
+        supabaseClient
           .from('cmms_spareparts')
-          .upsert(chunk, { onConflict: 'code' });
-        if (error) throw error;
+          .select('code,name,stock')
+          .order('code', { ascending: true })
+          .range(from, to)
+      );
+    }
+
+    const results = await Promise.all(pagePromises);
+    const merged = [];
+    for (const res of results) {
+      if (res.error) throw res.error;
+      if (res.data) merged.push(...res.data);
+    }
+
+    sparepartMasterList = merged;
+    rebuildSparepartIndex();
+    saveSparepartsToLocalCache();
+
+    if (isWarehouseUnlocked && currentWarehouseSubView === 'STOCK') {
+      renderMasterSparepartTable();
+    }
+  } catch (err) {
+    console.warn("Error load semua data MB52:", err);
+  }
+}
+
+async function forceReloadMasterSpareparts() {
+  const btn = document.getElementById('btnReloadMasterStock');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = "⏳ Memuat dari Cloud...";
+  }
+  try {
+    await loadSparepartsFromCloud();
+    masterTablePage = 1;
+    renderMasterSparepartTable();
+    alert(`✅ Berhasil memuat ${sparepartMasterList.length.toLocaleString('id-ID')} material dari database MB52!`);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = "🔄 Muat Ulang Stok MB52 dari Cloud";
+    }
+  }
+}
+
+// ==========================================
+// FAST AUTOCOMPLETE DROPDOWN (INSTAN UNTUK 10.861+ BARIS)
+// ==========================================
+function searchSparepartMatches(queryText, limit = 25) {
+  const q = (queryText || "").trim().toLowerCase();
+  if (!q) return [];
+  const tokens = q.split(/\s+/).filter(Boolean);
+  const results = [];
+
+  for (let i = 0; i < sparepartMasterList.length; i++) {
+    const item = sparepartMasterList[i];
+    const haystack = `${item.code} ${item.name}`.toLowerCase();
+    let matchAll = true;
+    for (let t = 0; t < tokens.length; t++) {
+      if (!haystack.includes(tokens[t])) {
+        matchAll = false;
+        break;
       }
     }
-    setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
-  } catch (err) {
-    console.error("Gagal simpan master sparepart:", err);
-    setCloudBadge('cloud-offline', '⚠️ Gagal Sync Master Stok');
-    alert("⚠️ Gagal sinkron ke tabel cmms_spareparts Supabase: " + err.message);
+    if (matchAll) {
+      results.push(item);
+      if (results.length >= limit) break;
+    }
   }
+  return results;
+}
+
+function openPartAutocomplete(mode, idx, queryVal) {
+  const ddId = mode === 'MAIN' ? `partAcDropdown_${idx}` : `extraAcDropdown_${idx}`;
+  const dd = document.getElementById(ddId);
+  if (!dd) return;
+
+  const q = (queryVal || "").trim();
+  if (q.length < 1) {
+    dd.classList.remove('open');
+    dd.innerHTML = '';
+    return;
+  }
+
+  const matches = searchSparepartMatches(q, 25);
+  if (matches.length === 0) {
+    dd.innerHTML = `<div style="padding:0.5rem 0.7rem; font-size:0.78rem; color:var(--muted);">Tidak ditemukan di MB52 (tetap bisa disimpan sebagai input manual).</div>`;
+    dd.classList.add('open');
+    return;
+  }
+
+  dd.innerHTML = matches.map(m => {
+    const isOk = (parseInt(m.stock) || 0) > 0;
+    const safeCode = String(m.code).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    return `
+      <div class="ac-item" onmousedown="selectPartFromAutocomplete('${mode}', ${idx}, '${safeCode}')">
+        <div>
+          <span class="ac-item-code">${m.code}</span>
+          <div class="ac-item-name">${m.name}</div>
+        </div>
+        <span class="${isOk ? 'ac-item-stock-ok' : 'ac-item-stock-zero'}">Unrestricted: ${m.stock}</span>
+      </div>
+    `;
+  }).join('');
+  dd.classList.add('open');
+}
+
+function selectPartFromAutocomplete(mode, idx, code) {
+  const item = sparepartCodeIndex.get(String(code).toLowerCase());
+  if (!item) return;
+
+  const formattedVal = `${item.code} - ${item.name}`;
+  if (mode === 'MAIN') {
+    const inp = document.getElementById(`partNameInput_${idx}`);
+    if (inp) inp.value = formattedVal;
+    updatePart(idx, 'name', formattedVal);
+    const dd = document.getElementById(`partAcDropdown_${idx}`);
+    if (dd) dd.classList.remove('open');
+  } else {
+    const inp = document.getElementById(`extraNameInput_${idx}`);
+    if (inp) inp.value = formattedVal;
+    updateExtraDraft(idx, 'name', formattedVal);
+    const dd = document.getElementById(`extraAcDropdown_${idx}`);
+    if (dd) dd.classList.remove('open');
+  }
+}
+
+function closeAllAutocompleteDropdowns(event) {
+  if (event && event.target && event.target.closest('.ac-wrapper')) return;
+  document.querySelectorAll('.ac-dropdown.open').forEach(el => el.classList.remove('open'));
 }
 
 function switchWarehouseSubView(view) {
@@ -1169,12 +1263,9 @@ async function saveSingleSparepartMaster(e) {
   const code = document.getElementById('mpCode').value.trim();
   const name = document.getElementById('mpName').value.trim();
   const stock = Math.max(0, parseInt(document.getElementById('mpStock').value) || 0);
-  const unit = (document.getElementById('mpUnit').value || 'PCS').trim().toUpperCase();
-  const location = (document.getElementById('mpLocation').value || '-').trim();
-
   if (!code || !name) return;
 
-  const newItem = { code, name, category: 'General', unit, stock, min_stock: 0, location };
+  const newItem = { code, name, stock };
   const idx = sparepartMasterList.findIndex(x => (x.code || '').toLowerCase() === code.toLowerCase());
   if (idx >= 0) {
     sparepartMasterList[idx] = newItem;
@@ -1182,21 +1273,35 @@ async function saveSingleSparepartMaster(e) {
     sparepartMasterList.unshift(newItem);
   }
 
-  await upsertSparepartsBatchToCloud([newItem], false);
+  rebuildSparepartIndex();
+  saveSparepartsToLocalCache();
+
+  if (isCloudConnected && supabaseClient) {
+    await supabaseClient.from('cmms_spareparts').upsert({
+      code,
+      name,
+      category: 'MB52',
+      unit: 'PCS',
+      stock,
+      min_stock: 0,
+      location: '-',
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'code' });
+  }
+
   e.target.reset();
-  document.getElementById('mpUnit').value = 'PCS';
   document.getElementById('mpStock').value = '0';
   renderMasterSparepartTable();
-  alert(`✅ Sparepart "${code} - ${name}" (Stok: ${stock} ${unit}) berhasil disimpan ke Master Database!`);
+  alert(`✅ Material "${code} - ${name}" (Unrestricted: ${stock}) berhasil disimpan!`);
 }
 
 async function deleteSingleSparepartMaster(code) {
   if (!isWarehouseUnlocked) return;
-  if (!confirm(`Hapus material "${code}" dari Master Database Stok Sparepart?`)) return;
+  if (!confirm(`Hapus material "${code}" dari Master Database?`)) return;
 
   sparepartMasterList = sparepartMasterList.filter(x => x.code !== code);
+  rebuildSparepartIndex();
   saveSparepartsToLocalCache();
-  refreshSparepartDatalist();
   renderMasterSparepartTable();
 
   if (isCloudConnected && supabaseClient) {
@@ -1204,147 +1309,65 @@ async function deleteSingleSparepartMaster(code) {
   }
 }
 
-function downloadSparepartCsvTemplate() {
-  const csvContent = [
-    "Kode_Material,Nama_Sparepart,Stok,Satuan,Lokasi_Rak",
-    "SP-1104,Bearing SKF 6308-2RS,12,PCS,RAK-B01",
-    "SP-9021,Seal Kit Pneumatic 40mm,6,SET,RAK-A03",
-    "SP-3310,Oli Gearbox ISO VG 220,45,LTR,GUDANG-OLI",
-    "SP-4402,V-Belt B-52 Mitsubishi,0,PCS,RAK-C02"
-  ].join("\n");
-
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = "template_stok_sparepart_amg.csv";
-  a.click();
-  URL.revokeObjectURL(url);
+function onSearchMasterSparepartInput() {
+  masterTablePage = 1;
+  renderMasterSparepartTable();
 }
 
-function handleCsvSparepartFile(inputEl) {
-  if (!inputEl.files || !inputEl.files[0]) return;
-  const file = inputEl.files[0];
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    document.getElementById('bulkSparepartPasteArea').value = e.target.result;
-    inputEl.value = "";
-    alert(`File "${file.name}" berhasil dimuat ke kotak teks. Periksa data lalu klik "Sinkronkan Update Stok Harian ke Cloud".`);
-  };
-  reader.readAsText(file);
-}
-
-function parseBulkSparepartLines(rawText) {
-  const lines = (rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const parsedMap = new Map();
-
-  lines.forEach((line, index) => {
-    let cols = line.includes('\t') ? line.split('\t') : (line.includes(';') ? line.split(';') : line.split(','));
-    cols = cols.map(c => c.replace(/^"|"$/g, '').trim());
-    if (cols.length < 2) return;
-
-    const firstColLower = cols[0].toLowerCase();
-    const secondColLower = (cols[1] || '').toLowerCase();
-    if (index === 0 && (firstColLower.includes('kode') || firstColLower === 'material' || firstColLower === 'mid' || secondColLower.includes('nama') || secondColLower.includes('desc'))) {
-      return; // Lewati baris header
-    }
-
-    const code = cols[0];
-    const name = cols[1];
-    if (!code || !name) return;
-
-    const stockParsed = cols[2] !== undefined ? parseInt(cols[2].replace(/[^\d-]/g, ''), 10) : 0;
-    const stock = isNaN(stockParsed) ? 0 : Math.max(0, stockParsed);
-    const unit = cols[3] && cols[3] !== '' ? cols[3].toUpperCase() : 'PCS';
-    const location = cols[4] && cols[4] !== '' ? cols[4] : '-';
-
-    parsedMap.set(code.toLowerCase(), {
-      code,
-      name,
-      category: 'General',
-      unit,
-      stock,
-      min_stock: 0,
-      location
-    });
-  });
-
-  return Array.from(parsedMap.values());
-}
-
-async function processBulkSparepartImport() {
-  if (!isWarehouseUnlocked) {
-    requestRoleAccess('WAREHOUSE', () => processBulkSparepartImport());
-    return;
-  }
-
-  const rawText = document.getElementById('bulkSparepartPasteArea').value;
-  const replaceAll = document.getElementById('replaceAllMasterCheck').checked;
-  const importedItems = parseBulkSparepartLines(rawText);
-
-  if (importedItems.length === 0) {
-    alert("❌ Data kosong atau format tidak terbaca. Pastikan minimal berisi kolom: Kode Material dan Nama Sparepart.");
-    return;
-  }
-
-  if (replaceAll && !confirm(`Anda memilih mode REPLACE ALL. Seluruh ${sparepartMasterList.length} data stok lama akan digantikan dengan ${importedItems.length} item baru ini. Lanjutkan?`)) {
-    return;
-  }
-
-  const btn = document.getElementById('btnBulkImportSparepart');
-  btn.disabled = true;
-  btn.innerText = "⏳ Menyinkronkan...";
-
-  try {
-    if (replaceAll) {
-      sparepartMasterList = importedItems;
-    } else {
-      const existingMap = new Map(sparepartMasterList.map(it => [it.code.toLowerCase(), it]));
-      importedItems.forEach(newIt => {
-        existingMap.set(newIt.code.toLowerCase(), newIt);
-      });
-      sparepartMasterList = Array.from(existingMap.values());
-    }
-
-    await upsertSparepartsBatchToCloud(importedItems, replaceAll);
-    document.getElementById('bulkSparepartPasteArea').value = "";
-    renderMasterSparepartTable();
-    alert(`✅ Berhasil menyinkronkan ${importedItems.length} item stok sparepart harian ke Cloud!`);
-  } finally {
-    btn.disabled = false;
-    btn.innerText = "🚀 Sinkronkan Update Stok Harian ke Cloud";
-  }
+function changeMasterPage(delta) {
+  masterTablePage += delta;
+  if (masterTablePage < 1) masterTablePage = 1;
+  renderMasterSparepartTable();
 }
 
 function renderMasterSparepartTable() {
   const tbody = document.getElementById('masterSparepartTableBody');
   const summaryEl = document.getElementById('masterSparepartSummaryText');
+  const pageInfoEl = document.getElementById('masterPageInfo');
+  const btnPrev = document.getElementById('btnPrevMasterPage');
+  const btnNext = document.getElementById('btnNextMasterPage');
   if (!tbody) return;
 
   const q = (document.getElementById('searchMasterSparepartInput')?.value || '').trim().toLowerCase();
-  const filtered = sparepartMasterList.filter(it => {
-    if (!q) return true;
-    return `${it.code} ${it.name} ${it.location}`.toLowerCase().includes(q);
-  });
+  const tokens = q.split(/\s+/).filter(Boolean);
+
+  const filtered = tokens.length === 0
+    ? sparepartMasterList
+    : sparepartMasterList.filter(it => {
+        const hay = `${it.code} ${it.name}`.toLowerCase();
+        return tokens.every(t => hay.includes(t));
+      });
+
+  const totalFiltered = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalFiltered / MASTER_PAGE_SIZE));
+  if (masterTablePage > totalPages) masterTablePage = totalPages;
+
+  const startIdx = (masterTablePage - 1) * MASTER_PAGE_SIZE;
+  const pageSlice = filtered.slice(startIdx, startIdx + MASTER_PAGE_SIZE);
 
   if (summaryEl) {
-    summaryEl.innerText = `Menampilkan ${filtered.length} dari ${sparepartMasterList.length} item material`;
+    summaryEl.innerText = `Ditemukan ${totalFiltered.toLocaleString('id-ID')} dari ${sparepartMasterList.length.toLocaleString('id-ID')} material MB52`;
   }
+  if (pageInfoEl) {
+    pageInfoEl.innerText = totalFiltered > 0
+      ? `Halaman ${masterTablePage} dari ${totalPages} (Baris ${startIdx + 1} – ${startIdx + pageSlice.length})`
+      : '';
+  }
+  if (btnPrev) btnPrev.disabled = masterTablePage <= 1;
+  if (btnNext) btnNext.disabled = masterTablePage >= totalPages;
 
-  if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:1.5rem; color:var(--muted);">Belum ada data sparepart yang cocok.</td></tr>`;
+  if (pageSlice.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--muted);">Tidak ada material yang sesuai atau database belum disinkronkan dari MB52.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = filtered.map(it => {
+  tbody.innerHTML = pageSlice.map(it => {
     const isReady = (parseInt(it.stock) || 0) > 0;
     return `
       <tr>
         <td><span class="uniq-tag">${it.code}</span></td>
         <td><strong>${it.name}</strong></td>
         <td style="font-weight:700; color:${isReady ? '#166534' : '#dc2626'};">${it.stock}</td>
-        <td>${it.unit || 'PCS'}</td>
-        <td>${it.location || '-'}</td>
         <td>
           ${isReady
             ? `<span class="status st-7">Ready Stock</span>`
@@ -1352,7 +1375,7 @@ function renderMasterSparepartTable() {
           }
         </td>
         <td>
-          <button type="button" class="btn btn-danger btn-sm" style="padding:2px 8px; font-size:0.74rem;" onclick="deleteSingleSparepartMaster('${it.code.replace(/'/g, "\\'")}')">✕ Hapus</button>
+          <button type="button" class="btn btn-danger btn-sm" style="padding:2px 8px; font-size:0.74rem;" onclick="deleteSingleSparepartMaster('${String(it.code).replace(/'/g, "\\'")}')">✕ Hapus</button>
         </td>
       </tr>
     `;
@@ -1821,7 +1844,7 @@ async function initSupabaseConnection() {
   if (!cfg || !cfg.url || !cfg.anonKey || !window.supabase) {
     isCloudConnected = false;
     setCloudBadge('cloud-offline', '🟡 Mode Lokal (Offline)');
-    refreshSparepartDatalist();
+    rebuildSparepartIndex();
     return;
   }
 
@@ -1850,13 +1873,12 @@ async function initSupabaseConnection() {
 
     await loadSparepartsFromCloud();
     subscribeRealtimeOrders();
-    subscribeRealtimeSpareparts();
     refreshAllViews();
   } catch (err) {
     console.error("Gagal koneksi Supabase:", err);
     isCloudConnected = false;
     setCloudBadge('cloud-offline', '🔴 Gagal Cloud (Cek Pengaturan)');
-    refreshSparepartDatalist();
+    rebuildSparepartIndex();
   }
 }
 
@@ -3476,8 +3498,9 @@ function removeTechConfirm(idx) {
 function renderExtraDraftRows() {
   return extraDraftItems.map((item, idx) => `
     <div class="part-row">
-      <div>
-        <input type="text" list="sparepartCatalogList" placeholder="Ketik / pilih Kode atau Nama Sparepart ke-${idx+1} *" value="${item.name}" oninput="updateExtraDraft(${idx}, 'name', this.value)" style="width:100%;">
+      <div class="ac-wrapper">
+        <input type="text" id="extraNameInput_${idx}" autocomplete="off" placeholder="Ketik Material / Deskripsi ke-${idx+1} *" value="${item.name}" oninput="updateExtraDraft(${idx}, 'name', this.value); openPartAutocomplete('EXTRA', ${idx}, this.value);" onfocus="openPartAutocomplete('EXTRA', ${idx}, this.value)" style="width:100%;">
+        <div id="extraAcDropdown_${idx}" class="ac-dropdown"></div>
         <div id="extraStockHint_${idx}">${getStockHintHtmlForPart(item.name, item.qty)}</div>
       </div>
       <input type="number" min="1" placeholder="Qty *" value="${item.qty}" oninput="updateExtraDraft(${idx}, 'qty', this.value)">
@@ -3704,9 +3727,9 @@ function renderStepAction(o) {
   else if (o.step === 1) {
     area.innerHTML = `
       ${plannerEditSection}
-      <div class="alert-box">Tahap saat ini: <strong>Create Barang yang Diminta &amp; Penugasan Teknisi</strong>. Ketik atau pilih sparepart langsung dari <strong>Database Stok Gudang (${sparepartMasterList.length} item)</strong> dan tambahkan tim teknisi.</div>
+      <div class="alert-box">Tahap saat ini: <strong>Create Barang yang Diminta &amp; Penugasan Teknisi</strong>. Ketik kode Material atau Material Description dari <strong>Masterdata MB52 (${sparepartMasterList.length.toLocaleString('id-ID')} item)</strong> untuk memilih barang.</div>
       
-      <strong style="font-size:0.88rem;">📦 Daftar Kebutuhan Sparepart (Pilih dari Master Database Gudang):</strong>
+      <strong style="font-size:0.88rem;">📦 Daftar Kebutuhan Sparepart (Pencarian Cepat MB52):</strong>
       <div id="partsContainer" style="margin-top:0.5rem;">${renderPartsEditor(o)}</div>
       <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
         <button type="button" class="btn btn-sm" style="background:#e2e8f0;" onclick="addPartRow()">+ Tambah Sparepart</button>
@@ -3945,7 +3968,7 @@ function renderStepAction(o) {
 
         <div id="extraBox" class="extra-form">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-            <span style="font-size:0.8rem; font-weight:700; color:#854d0e;">Form Permintaan Tambahan Sparepart (Pilih dari Database Stok Gudang):</span>
+            <span style="font-size:0.8rem; font-weight:700; color:#854d0e;">Form Permintaan Tambahan Sparepart (Pencarian Cepat MB52):</span>
             <button type="button" class="btn btn-sm" style="background:#e2e8f0; color:#334155; padding:2px 8px; font-size:0.72rem;" onclick="cancelExtraBox()">Tutup / Batal</button>
           </div>
           <div id="extraDraftContainer">${renderExtraDraftRows()}</div>
@@ -3988,7 +4011,7 @@ function renderStepAction(o) {
       <div class="extra-box">
         <strong style="font-size:0.85rem;">📦 Kebutuhan Sparepart Tambahan di Lapangan (Opsional):</strong>
         <div style="font-size:0.78rem; color:#92400e; margin-top:2px;">
-          Karena tidak ada pengambilan sparepart di awal, Anda dapat menambahkan kebutuhan sparepart dari database stok gudang di sini. Jika ditambahkan, wajib klik <strong>Request Approval Ulang</strong> terlebih dahulu sebelum Submit Confirmasi.
+          Karena tidak ada pengambilan sparepart di awal, Anda dapat mencari dan menambahkan sparepart dari Masterdata MB52 di sini. Jika ditambahkan, wajib klik <strong>Request Approval Ulang</strong> terlebih dahulu sebelum Submit Confirmasi.
         </div>
         <div style="display:flex; gap:0.5rem; margin-top:0.6rem; flex-wrap:wrap;">
           <button type="button" class="btn btn-sm" style="background:#fef3c7; border:1px solid #f59e0b;" onclick="toggleExtraBox()">+ Permintaan Tambahan Sparepart</button>
@@ -3996,7 +4019,7 @@ function renderStepAction(o) {
 
         <div id="extraBox" class="extra-form">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-            <span style="font-size:0.8rem; font-weight:700; color:#854d0e;">Form Permintaan Tambahan Sparepart (Pilih dari Database Stok Gudang):</span>
+            <span style="font-size:0.8rem; font-weight:700; color:#854d0e;">Form Permintaan Tambahan Sparepart (Pencarian Cepat MB52):</span>
             <button type="button" class="btn btn-sm" style="background:#e2e8f0; color:#334155; padding:2px 8px; font-size:0.72rem;" onclick="cancelExtraBox()">Tutup / Batal</button>
           </div>
           <div id="extraDraftContainer">${renderExtraDraftRows()}</div>
@@ -4415,8 +4438,9 @@ function renderPartsEditor(o) {
   }
   return o.parts.map((p, i) => `
     <div class="part-row">
-      <div>
-        <input type="text" list="sparepartCatalogList" placeholder="Ketik / pilih Kode atau Nama Part..." value="${p.name}" oninput="updatePart(${i}, 'name', this.value)" style="width:100%;">
+      <div class="ac-wrapper">
+        <input type="text" id="partNameInput_${i}" autocomplete="off" placeholder="Ketik Material / Description..." value="${p.name}" oninput="updatePart(${i}, 'name', this.value); openPartAutocomplete('MAIN', ${i}, this.value);" onfocus="openPartAutocomplete('MAIN', ${i}, this.value)" style="width:100%;">
+        <div id="partAcDropdown_${i}" class="ac-dropdown"></div>
         <div id="partStockHint_${i}">${getStockHintHtmlForPart(p.name, p.qty)}</div>
       </div>
       <input type="number" placeholder="Qty" value="${p.qty}" min="1" oninput="updatePart(${i}, 'qty', this.value)">
@@ -4615,7 +4639,7 @@ function closeModal() {
 // Init
 document.addEventListener('DOMContentLoaded', async function() {
   syncWoSequenceFromOrders();
-  refreshSparepartDatalist();
+  rebuildSparepartIndex();
   updateRoleSessionIndicators();
   renderTable();
   await initSupabaseConnection();

@@ -8,43 +8,21 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
-    --primary: #1e3a8a;
-    --primary-light: #3b82f6;
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --info: #0ea5e9;
-    --purple: #7c3aed;
+    --primary: #1e3a8a; --primary-light: #3b82f6; --bg: #f8fafc; --card: #ffffff;
+    --text: #1e293b; --muted: #64748b; --border: #e2e8f0; --success: #10b981;
+    --warning: #f59e0b; --danger: #ef4444; --info: #0ea5e9; --purple: #7c3aed;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); }
-  
-  /* Header */
   header {
-    background: var(--primary);
-    color: white;
-    padding: 0.8rem 1.75rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+    background: var(--primary); color: white; padding: 0.8rem 1.75rem;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 0.75rem; box-shadow: 0 2px 4px rgba(0,0,0,0.12);
   }
   .brand-wrap { display: flex; align-items: center; gap: 12px; }
   .brand-logo-box {
-    background: #ffffff;
-    border-radius: 8px;
-    padding: 4px 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 44px;
+    background: #ffffff; border-radius: 8px; padding: 4px 8px;
+    display: flex; align-items: center; justify-content: center; height: 44px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.18);
   }
   .brand-logo-box img { max-height: 36px; max-width: 110px; object-fit: contain; display: block; }
@@ -52,29 +30,17 @@
   .brand-sub { font-size: 0.75rem; color: #dbeafe; margin-top: 2px; font-weight: 500; }
   .badge-sap { background: #f59e0b; color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.74rem; font-weight: bold; }
   .header-right { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
-  .cloud-pill {
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .cloud-pill { padding: 4px 10px; border-radius: 20px; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
   .cloud-online { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
   .cloud-offline { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
   .cloud-syncing { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
 
-  /* Layout */
   .container { max-width: 1240px; margin: 1.5rem auto; padding: 0 1rem; }
-  
-  /* Stats Bar */
   .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.85rem; margin-bottom: 1.5rem; }
   .stat-card { background: var(--card); padding: 0.9rem; border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
   .stat-card .label { font-size: 0.74rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
   .stat-card .val { font-size: 1.45rem; font-weight: bold; margin-top: 0.2rem; color: var(--primary); }
 
-  /* Tabs */
   .tabs { display: flex; gap: 0.45rem; margin-bottom: 1rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; }
   .tab-btn {
     padding: 0.5rem 0.9rem; border: none; background: transparent; cursor: pointer;
@@ -87,24 +53,17 @@
   .tab-badge-purple { background: #7c3aed; color: white; font-size: 0.7rem; padding: 1px 6px; border-radius: 10px; font-weight: 700; }
   .tab-badge-amber { background: #d97706; color: white; font-size: 0.7rem; padding: 1px 6px; border-radius: 10px; font-weight: 700; }
 
-  /* Card & Form */
   .card { background: var(--card); border-radius: 8px; border: 1px solid var(--border); padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
   .card-title { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
 
   .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
   .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
   label { font-size: 0.85rem; font-weight: 600; color: var(--text); }
-  input, select, textarea {
-    padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem;
-  }
+  input, select, textarea { padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
   input[readonly] { background-color: #f1f5f9; color: #334155; font-weight: 700; cursor: not-allowed; border-color: #cbd5e1; }
 
-  /* Buttons */
-  .btn {
-    padding: 0.5rem 1rem; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;
-    font-size: 0.85rem; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px;
-  }
+  .btn { padding: 0.5rem 1rem; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px; }
   .btn-primary { background: var(--primary); color: white; }
   .btn-primary:hover { background: #1e40af; }
   .btn-success { background: var(--success); color: white; }
@@ -117,35 +76,18 @@
   .btn-danger:hover { background: #dc2626; }
   .btn-secondary { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
   .btn-secondary:hover { background: #cbd5e1; }
-  .btn-disabled, .btn:disabled {
-    background: #cbd5e1 !important;
-    color: #64748b !important;
-    cursor: not-allowed !important;
-    opacity: 0.75;
-    box-shadow: none !important;
-  }
+  .btn-disabled, .btn:disabled { background: #cbd5e1 !important; color: #64748b !important; cursor: not-allowed !important; opacity: 0.75; box-shadow: none !important; }
   .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.8rem; }
 
-  .action-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 1.25rem;
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--border);
-    flex-wrap: wrap;
-  }
+  .action-bar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 1.25rem; padding-top: 0.85rem; border-top: 1px solid var(--border); flex-wrap: wrap; }
   .action-right-group { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 
-  /* Table */
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
   th, td { padding: 0.7rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
   th { background: #f1f5f9; font-weight: 600; color: var(--muted); white-space: nowrap; }
   tr:hover { background: #f8fafc; }
 
-  /* Status Pills */
   .status { padding: 3px 8px; border-radius: 12px; font-size: 0.74rem; font-weight: 700; display: inline-block; white-space: nowrap; }
   .st-0 { background: #e2e8f0; color: #334155; }
   .st-1 { background: #dbeafe; color: #1e40af; }
@@ -156,237 +98,66 @@
   .st-6 { background: #ccfbf1; color: #115e59; }
   .st-7 { background: #dcfce7; color: #166534; }
 
-  /* Fast Server-Side Autocomplete Dropdown */
   .ac-wrapper { position: relative; width: 100%; }
   .ac-dropdown {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(100% + 2px);
-    background: #ffffff;
-    border: 1px solid #93c5fd;
-    border-radius: 8px;
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
-    max-height: 250px;
-    overflow-y: auto;
-    z-index: 120;
-    display: none;
+    position: absolute; left: 0; right: 0; top: calc(100% + 2px); background: #ffffff;
+    border: 1px solid #93c5fd; border-radius: 8px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+    max-height: 250px; overflow-y: auto; z-index: 120; display: none;
   }
   .ac-dropdown.open { display: block; }
-  .ac-item {
-    padding: 0.55rem 0.75rem;
-    border-bottom: 1px solid #f1f5f9;
-    cursor: pointer;
-    font-size: 0.82rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.65rem;
-  }
+  .ac-item { padding: 0.55rem 0.75rem; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; }
   .ac-item:hover { background: #eff6ff; }
-  .ac-item-code {
-    display: inline-block;
-    background: #e0e7ff;
-    color: #1e3a8a;
-    padding: 1px 6px;
-    border-radius: 4px;
-    font-family: monospace;
-    font-weight: 700;
-    font-size: 0.78rem;
-  }
+  .ac-item-code { display: inline-block; background: #e0e7ff; color: #1e3a8a; padding: 1px 6px; border-radius: 4px; font-family: monospace; font-weight: 700; font-size: 0.78rem; }
   .ac-item-name { color: #1e293b; font-weight: 600; margin-top: 2px; }
   .ac-item-stock-ok { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 10px; font-size: 0.73rem; font-weight: 700; white-space: nowrap; }
   .ac-item-stock-zero { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 10px; font-size: 0.73rem; font-weight: 700; white-space: nowrap; }
 
-  /* PR Photo Requirement Box inside Part Row */
   .pr-photo-box {
-    grid-column: 1 / -1;
-    background: #fffbeb;
-    border: 1px dashed #f59e0b;
-    border-radius: 6px;
-    padding: 0.55rem 0.75rem;
-    margin-top: 0.25rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    grid-column: 1 / -1; background: #fffbeb; border: 1px dashed #f59e0b; border-radius: 6px;
+    padding: 0.55rem 0.75rem; margin-top: 0.25rem; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 0.5rem;
   }
-
-  /* Approval & Warehouse Card List */
-  .approval-card, .warehouse-card {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1.1rem 1.25rem;
-    margin-bottom: 1rem;
-    background: #ffffff;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-  }
+  .approval-card, .warehouse-card { border: 1px solid var(--border); border-radius: 8px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
   .approval-card.reapproval { border-left: 4px solid #f97316; background: #fffaf5; }
   .warehouse-card { border-left: 4px solid #7c3aed; }
-  .approval-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-    flex-wrap: wrap;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0.65rem;
-    margin-bottom: 0.75rem;
-  }
+  .approval-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 0.75rem; }
 
-  /* Warehouse Handover Box */
-  .handover-box {
-    background: #f5f3ff;
-    border: 1px solid #ddd6fe;
-    border-radius: 8px;
-    padding: 1rem;
-    margin-top: 0.75rem;
-  }
+  .handover-box { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 1rem; margin-top: 0.75rem; }
   .photo-action-group { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
   .photo-preview-wrap { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; flex-wrap: wrap; }
-  .photo-thumb {
-    width: 72px;
-    height: 72px;
-    object-fit: cover;
-    border-radius: 6px;
-    border: 2px solid #cbd5e1;
-    cursor: pointer;
-    transition: 0.15s;
-  }
+  .photo-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; border: 2px solid #cbd5e1; cursor: pointer; transition: 0.15s; }
   .photo-thumb:hover { border-color: var(--purple); transform: scale(1.03); }
-  .uniq-tag {
-    background: #ede9fe;
-    color: #5b21b6;
-    border: 1px solid #c4b5fd;
-    padding: 2px 7px;
-    border-radius: 4px;
-    font-family: monospace;
-    font-size: 0.78rem;
-    font-weight: 700;
-    display: inline-block;
-  }
-  .pr-tag {
-    background: #fef3c7;
-    color: #92400e;
-    border: 1px solid #f59e0b;
-    padding: 2px 7px;
-    border-radius: 4px;
-    font-family: monospace;
-    font-size: 0.76rem;
-    font-weight: 700;
-    display: inline-block;
-  }
-  .uniq-auto-badge {
-    display: inline-block;
-    margin-top: 3px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: #166534;
-    background: #dcfce7;
-    padding: 1px 6px;
-    border-radius: 4px;
-  }
-  .stock-hint-pill {
-    display: inline-block;
-    margin-top: 3px;
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 2px 7px;
-    border-radius: 4px;
-  }
+  .uniq-tag { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; padding: 2px 7px; border-radius: 4px; font-family: monospace; font-size: 0.78rem; font-weight: 700; display: inline-block; }
+  .pr-tag { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 2px 7px; border-radius: 4px; font-family: monospace; font-size: 0.76rem; font-weight: 700; display: inline-block; }
+  .uniq-auto-badge { display: inline-block; margin-top: 3px; font-size: 0.7rem; font-weight: 600; color: #166534; background: #dcfce7; padding: 1px 6px; border-radius: 4px; }
+  .stock-hint-pill { display: inline-block; margin-top: 3px; font-size: 0.72rem; font-weight: 600; padding: 2px 7px; border-radius: 4px; }
   .stock-hint-ok { background: #dcfce7; color: #166534; }
   .stock-hint-zero { background: #fee2e2; color: #991b1b; }
 
-  /* Camera Modal */
-  .camera-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.78);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 80;
-    padding: 1rem;
+  .camera-modal-backdrop, .lightbox-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82); display: none;
+    align-items: center; justify-content: center; z-index: 90; padding: 1rem;
   }
-  .camera-modal-backdrop.open { display: flex; }
-  .camera-modal {
-    background: #ffffff;
-    border-radius: 12px;
-    max-width: 560px;
-    width: 100%;
-    padding: 1.25rem;
-    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35);
-  }
-  .camera-viewport {
-    width: 100%;
-    background: #0f172a;
-    border-radius: 8px;
-    overflow: hidden;
-    position: relative;
-    aspect-ratio: 4 / 3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+  .camera-modal-backdrop.open, .lightbox-backdrop.open { display: flex; }
+  .camera-modal { background: #ffffff; border-radius: 12px; max-width: 560px; width: 100%; padding: 1.25rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); }
+  .camera-viewport { width: 100%; background: #0f172a; border-radius: 8px; overflow: hidden; position: relative; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
   .camera-viewport video { width: 100%; height: 100%; object-fit: cover; }
 
-  /* Photo Lightbox Preview Modal */
-  .lightbox-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.85);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 95;
-    padding: 1rem;
-  }
-  .lightbox-backdrop.open { display: flex; }
-  .lightbox-modal {
-    background: #ffffff;
-    border-radius: 12px;
-    max-width: 760px;
-    width: 100%;
-    max-height: 92vh;
-    overflow-y: auto;
-    padding: 1.25rem;
-    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.45);
-  }
-  .lightbox-img-container {
-    background: #0f172a;
-    border-radius: 8px;
-    padding: 0.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    max-height: 62vh;
-    overflow: hidden;
-  }
+  .lightbox-modal { background: #ffffff; border-radius: 12px; max-width: 760px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 1.25rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.45); }
+  .lightbox-img-container { background: #0f172a; border-radius: 8px; padding: 0.5rem; display: flex; align-items: center; justify-content: center; max-height: 62vh; overflow: hidden; }
   .lightbox-img-container img { max-width: 100%; max-height: 58vh; object-fit: contain; border-radius: 4px; }
 
-  /* Stepper Visual inside Modal */
   .stepper { display: flex; justify-content: space-between; margin-bottom: 1.5rem; position: relative; overflow-x: auto; padding-bottom: 10px; }
   .step-item { flex: 1; text-align: center; min-width: 85px; position: relative; }
-  .step-circle {
-    width: 28px; height: 28px; border-radius: 50%; background: #e2e8f0; color: #64748b;
-    display: flex; align-items: center; justify-content: center; margin: 0 auto 5px; font-size: 0.75rem; font-weight: bold;
-  }
+  .step-circle { width: 28px; height: 28px; border-radius: 50%; background: #e2e8f0; color: #64748b; display: flex; align-items: center; justify-content: center; margin: 0 auto 5px; font-size: 0.75rem; font-weight: bold; }
   .step-item.done .step-circle { background: var(--success); color: white; }
   .step-item.active .step-circle { background: var(--primary); color: white; box-shadow: 0 0 0 3px #bfdbfe; }
   .step-label { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
   .step-item.active .step-label { color: var(--primary); font-weight: 700; }
 
-  /* Modal */
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none;
-    align-items: center; justify-content: center; z-index: 50; padding: 1rem;
-  }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
   .modal-backdrop.open { display: flex; }
-  .modal {
-    background: white; border-radius: 10px; max-width: 880px; width: 100%; max-height: 90vh;
-    overflow-y: auto; padding: 1.5rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);
-  }
+  .modal { background: white; border-radius: 10px; max-width: 880px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 1.5rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); }
   .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; margin-bottom: 1rem; }
   .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); }
 
@@ -396,17 +167,7 @@
   .tech-hour-row { display: grid; grid-template-columns: 2fr 1.3fr 1.1fr auto; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
   .alert-box { background: #eff6ff; border-left: 4px solid var(--primary-light); padding: 0.75rem 1rem; border-radius: 4px; font-size: 0.85rem; margin-bottom: 1rem; }
   .alert-reapproval { background: #fff7ed; border-left: 4px solid #f97316; padding: 0.75rem 1rem; border-radius: 4px; font-size: 0.85rem; margin-bottom: 1rem; color: #9a3412; }
-  .alert-lock-confirm {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    border-left: 4px solid #ef4444;
-    color: #991b1b;
-    padding: 0.75rem 1rem;
-    border-radius: 6px;
-    font-size: 0.84rem;
-    margin-top: 0.85rem;
-    display: none;
-  }
+  .alert-lock-confirm { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #ef4444; color: #991b1b; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.84rem; margin-top: 0.85rem; display: none; }
   .extra-box { background: #fffbeb; border: 1px solid #fde68a; padding: 1rem; border-radius: 6px; margin-top: 1rem; }
   .return-form { background: #fef2f2; border: 1px solid #fecaca; padding: 0.85rem; border-radius: 6px; margin-top: 0.75rem; display: none; }
   .extra-form { background: #fefce8; border: 1px solid #fde047; padding: 0.85rem; border-radius: 6px; margin-top: 0.75rem; display: none; }
@@ -414,30 +175,8 @@
   .planner-unlock-panel { background: #fefce8; border: 1px solid #fde047; padding: 0.75rem; border-radius: 6px; margin-top: 0.65rem; display: none; }
   .tech-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.85rem; border-radius: 6px; margin-top: 1rem; }
   .badge-tech { background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; display: inline-block; margin: 2px 4px 2px 0; }
-  .total-hours-bar {
-    background: #dcfce7;
-    color: #166534;
-    padding: 0.5rem 0.75rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    margin-top: 0.65rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .sql-code-box {
-    background: #0f172a;
-    color: #e2e8f0;
-    font-family: monospace;
-    font-size: 0.75rem;
-    padding: 0.75rem;
-    border-radius: 6px;
-    overflow-x: auto;
-    white-space: pre;
-    margin-top: 0.5rem;
-    max-height: 200px;
-  }
+  .total-hours-bar { background: #dcfce7; color: #166534; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.85rem; font-weight: 700; margin-top: 0.65rem; display: flex; justify-content: space-between; align-items: center; }
+  .sql-code-box { background: #0f172a; color: #e2e8f0; font-family: monospace; font-size: 0.75rem; padding: 0.75rem; border-radius: 6px; overflow-x: auto; white-space: pre; margin-top: 0.5rem; max-height: 200px; }
 </style>
 </head>
 <body onclick="closeAllAutocompleteDropdowns(event)">
@@ -445,11 +184,7 @@
 <header>
   <div class="brand-wrap">
     <div class="brand-logo-box">
-      <img
-        src="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH"
-        alt="Logo PT Aneka Mitra Gemilang (AMG)"
-        onerror="this.onerror=null; this.src='data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;110&quot; height=&quot;38&quot; viewBox=&quot;0 0 110 38&quot;><rect width=&quot;110&quot; height=&quot;38&quot; rx=&quot;6&quot; fill=&quot;#0d9488&quot;/><text x=&quot;55&quot; y=&quot;24&quot; text-anchor=&quot;middle&quot; font-family=&quot;Arial, sans-serif&quot; font-size=&quot;16&quot; font-weight=&quot;bold&quot; fill=&quot;#ffffff&quot;>AMG</text></svg>');"
-      >
+      <img src="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH" alt="Logo PT Aneka Mitra Gemilang (AMG)" onerror="this.onerror=null; this.src='data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;110&quot; height=&quot;38&quot; viewBox=&quot;0 0 110 38&quot;><rect width=&quot;110&quot; height=&quot;38&quot; rx=&quot;6&quot; fill=&quot;#0d9488&quot;/><text x=&quot;55&quot; y=&quot;24&quot; text-anchor=&quot;middle&quot; font-family=&quot;Arial, sans-serif&quot; font-size=&quot;16&quot; font-weight=&quot;bold&quot; fill=&quot;#ffffff&quot;>AMG</text></svg>');">
     </div>
     <div>
       <h1>CMMS Maintenance AMG <span class="badge-sap">PM01 &amp; PM02</span></h1>
@@ -465,10 +200,8 @@
 </header>
 
 <div class="container">
-  <!-- KPI / Summary -->
   <div class="stats-grid" id="statsGrid"></div>
 
-  <!-- Navigation Tabs -->
   <div class="tabs">
     <button class="tab-btn active" id="nav-board" onclick="switchTab('board')">📋 Daftar Work Order (Monitoring)</button>
     <button class="tab-btn" id="nav-create" onclick="switchTab('create')">➕ Buat EWO Online Baru</button>
@@ -504,7 +237,6 @@
         </div>
       </div>
 
-      <!-- Filter Pencarian List EWO -->
       <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:0.85rem; margin-bottom:1rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.55rem; flex-wrap:wrap; gap:0.5rem;">
           <strong style="font-size:0.82rem; color:var(--primary);">🔍 Filter Pencarian List EWO</strong>
@@ -614,7 +346,7 @@
     </div>
   </div>
 
-  <!-- TAB 3: MONITORING PR (PURCHASE REQUISITION) UNTUK PLANNER -->
+  <!-- TAB 3: MONITORING PR (PLANNER) -->
   <div id="tab-pr" class="tab-content" style="display:none;">
     <div class="card">
       <div class="card-title">
@@ -664,7 +396,7 @@
     </div>
   </div>
 
-  <!-- TAB 4: PORTAL APPROVAL WO (KHUSUS SUPERVISOR / MANAGER) -->
+  <!-- TAB 4: PORTAL APPROVAL WO -->
   <div id="tab-approval" class="tab-content" style="display:none;">
     <div class="card">
       <div class="card-title">
@@ -680,7 +412,7 @@
       </div>
 
       <div class="alert-box">
-        Halaman ini menampilkan seluruh Work Order yang berstatus <strong>Approval WO</strong> (baik pengajuan baru maupun <em>Re-Approval</em> atas penambahan/pengembalian sparepart). Supervisor atau Manager dapat langsung meninjau rincian sparepart, tim teknisi, lalu melakukan <strong>Approve &amp; Release</strong> atau <strong>Reject / Kembalikan Revisi</strong>.
+        Halaman ini menampilkan seluruh Work Order yang berstatus <strong>Approval WO</strong>. Supervisor atau Manager dapat langsung meninjau rincian sparepart, tim teknisi, lalu melakukan <strong>Approve &amp; Release</strong> atau <strong>Reject / Kembalikan Revisi</strong>.
       </div>
 
       <div id="approvalListContainer"></div>
@@ -691,7 +423,7 @@
     </div>
   </div>
 
-  <!-- TAB 5: MENU GUDANG (SERAH TERIMA GI & MASTER DATABASE STOK MB52) -->
+  <!-- TAB 5: MENU GUDANG -->
   <div id="tab-warehouse" class="tab-content" style="display:none;">
     <div class="card">
       <div class="card-title">
@@ -703,7 +435,6 @@
         </div>
       </div>
 
-      <!-- SUB-VIEW A: SERAH TERIMA & GI -->
       <div id="warehouseSubGI">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.85rem; flex-wrap:wrap;">
           <div class="alert-box" style="border-left-color:#7c3aed; background:#f5f3ff; margin-bottom:0; flex:1;">
@@ -715,21 +446,18 @@
             <option value="ALL">Semua Transaksi Gudang</option>
           </select>
         </div>
-
         <div id="warehouseListContainer"></div>
       </div>
 
-      <!-- SUB-VIEW B: MASTER DATABASE STOK MB52 (SERVER-SIDE PAGINATION, ANTI LEMOT) -->
       <div id="warehouseSubStock" style="display:none;">
         <div class="alert-box" style="border-left-color:#0ea5e9; background:#f0f9ff; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
           <div>
             <strong>⚡ Pencarian Cepat Server-Side Google Sheets MB52:</strong><br>
-            Menampilkan kolom <strong>Kode MID (Material)</strong>, <strong>Material Description</strong>, dan <strong>Unrestricted (Stok MB52)</strong> langsung dari Supabase tanpa membebani memori browser.
+            Menampilkan kolom <strong>Kode MID (Material)</strong>, <strong>Material Description</strong>, dan <strong>Unrestricted (Stok MB52)</strong> langsung dari Supabase.
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="btnReloadMasterStock" onclick="fetchMasterSparepartsPage(1)">🔄 Refresh Daftar MB52</button>
         </div>
 
-        <!-- Form Tambah / Edit 1 Item -->
         <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:1rem; margin-bottom:1rem;">
           <strong style="font-size:0.86rem; color:var(--primary);">➕ Tambah / Update 1 Item Material Manual</strong>
           <form onsubmit="saveSingleSparepartMaster(event)" style="margin-top:0.65rem;">
@@ -753,7 +481,6 @@
           </form>
         </div>
 
-        <!-- Tabel Master Sparepart (Server-Side Query per 50 baris) -->
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem; flex-wrap:wrap;">
           <input type="text" id="searchMasterSparepartInput" oninput="debouncedSearchMasterTable()" placeholder="🔍 Ketik Kode MID atau Material Description (contoh: 22216 atau BEARING)..." style="flex:1; min-width:260px; font-size:0.84rem;">
           <span id="masterSparepartSummaryText" style="font-size:0.8rem; color:var(--muted); font-weight:600;"></span>
@@ -793,15 +520,13 @@
   <div id="tab-flow" class="tab-content" style="display:none;">
     <div class="card">
       <h3 class="card-title">Standar Alur Digitalisasi WO — CMMS Maintenance AMG (PM01 &amp; PM02)</h3>
-      <p style="font-size:0.9rem; color:var(--muted);">Kedua tipe pekerjaan (PM01 &amp; PM02) mengikuti tahapan terintegrasi berikut:</p>
       <ol style="line-height:1.8; font-size:0.92rem;">
         <li><strong>EWO Online:</strong> User/Produksi membuat Electronic Work Order atas temuan/permintaan pekerjaan.</li>
-        <li><strong>Create WO:</strong> Sistem otomatis membuat nomor unik Work Order (terkunci/read-only). Jika ingin mengisi/mengubah nomor WO secara manual, <strong>Planner</strong> harus membuka kunci menggunakan kode akses Planner (<code>123</code>).</li>
-        <li><strong>Create Barang yang Diminta &amp; Wajib Foto Barang PR:</strong> Planner/Teknisi mencari <strong>Kode MID</strong> / <strong>Material Description</strong> dari Masterdata MB52. Jika item berstatus <strong>Butuh Pembelian (PR)</strong>, <strong>wajib melampirkan foto referensi barang</strong> agar masuk ke daftar <strong>Monitoring PR (Planner)</strong> &amp; sheet <code>PR_Monitoring</code>.</li>
-        <li><strong>Approval WO (Terkunci Kode Akses Manager/Spv):</strong> Hanya Supervisor/Manager yang memiliki kode akses Approval (<code>MGR2026</code>) yang dapat membuka menu &amp; menyetujui/menolak WO, serta wajib melampirkan foto bukti persetujuan.</li>
-        <li><strong>Minta Barang &amp; GI Gudang (Khusus Ready Stock):</strong> Item berstatus <strong>Butuh Pembelian (PR)</strong> tidak perlu konfirmasi Gudang saat GI. Petugas Gudang (<code>GDG2026</code>) hanya mengisi <strong>Uniq Sparepart</strong> dan mengambil <strong>Foto Bukti Serah Terima</strong> untuk barang <strong>Ready Stock</strong>. <em>Jika semua item berstatus PR (0 Ready Stock), tahap Minta Barang &amp; GI otomatis dilewati menuju Confirmasi.</em></li>
-        <li><strong>Confirmasi (Confirmation):</strong> Menginput aktual jam kerja (man-hour) <strong>masing-masing teknisi</strong>. Jika ada penambahan/pengembalian sparepart, tombol <strong>Request Approval Ulang</strong> menjadi aktif dan tombol <strong>Submit Confirmasi Pekerjaan</strong> otomatis terkunci sampai disetujui ulang.</li>
-        <li><strong>TECO (Technical Completion):</strong> Penutupan teknis Work Order setelah seluruh pekerjaan dan administrasi material selesai. <em>Fitur Re-Open TECO hanya dapat diproses oleh Planner menggunakan kode akses Planner.</em></li>
+        <li><strong>Create WO:</strong> Sistem otomatis membuat nomor unik Work Order (terkunci). Ubah manual khusus Planner (<code>123</code>).</li>
+        <li><strong>Create Barang Diminta &amp; Wajib Foto Barang PR:</strong> Cari <strong>Kode MID</strong> / <strong>Material Description</strong> dari Masterdata MB52. Jika item berstatus <strong>Butuh Pembelian (PR)</strong>, <strong>wajib melampirkan foto referensi barang</strong> agar masuk ke <strong>Monitoring PR (Planner)</strong> &amp; sheet <code>PR_Monitoring</code>.</li>
+        <li><strong>Approval WO (<code>MGR2026</code>):</strong> Supervisor/Manager menyetujui/menolak WO dan melampirkan foto bukti persetujuan.</li>
+        <li><strong>Minta Barang &amp; GI Gudang (<code>GDG2026</code>):</strong> Item berstatus <strong>Butuh Pembelian (PR)</strong> tidak perlu konfirmasi Gudang saat GI. Gudang hanya memproses item <strong>Ready Stock</strong>.</li>
+        <li><strong>Confirmasi &amp; TECO:</strong> Input aktual jam kerja teknisi dan tutup WO.</li>
       </ol>
       <div class="action-bar">
         <button type="button" class="btn btn-secondary" onclick="backToMonitoring()">⬅️ Back ke Monitoring</button>
@@ -839,11 +564,9 @@
       <h3 style="margin:0;" id="modalTitle">Detail Work Order</h3>
       <button class="close-btn" onclick="closeModal()">&times;</button>
     </div>
-    
     <div class="stepper" id="modalStepper"></div>
     <div id="modalInfo" style="font-size:0.88rem; margin-bottom:1rem; background:#f8fafc; padding:0.75rem; border-radius:6px; border:1px solid var(--border);"></div>
     <div id="modalActionArea"></div>
-
     <div style="margin-top:1.5rem; border-top:1px solid var(--border); padding-top:0.75rem;">
       <strong style="font-size:0.82rem; color:var(--muted);">LOG AKTIVITAS &amp; AUDIT TRAIL</strong>
       <ul id="modalLogs" style="font-size:0.8rem; color:var(--muted); padding-left:1.2rem; margin-top:0.5rem;"></ul>
@@ -851,18 +574,16 @@
   </div>
 </div>
 
-<!-- MODAL PENGATURAN KONEKSI CLOUD (SUPABASE - SUPER USER ONLY) -->
+<!-- MODAL PENGATURAN KONEKSI CLOUD -->
 <div class="modal-backdrop" id="cloudConfigModal" onclick="if(event.target===this) closeCloudConfigModal()">
   <div class="modal" style="max-width:680px;">
     <div class="modal-header">
       <h3 style="margin:0;">👑 Pengaturan Database &amp; Storage Cloud (Super User)</h3>
       <button class="close-btn" onclick="closeCloudConfigModal()">&times;</button>
     </div>
-
     <div class="alert-box">
       Anda masuk sebagai <strong>Super User</strong>. Aplikasi <strong>CMMS Maintenance AMG</strong> terhubung secara otomatis ke proyek <strong>Supabase AMG</strong> secara <strong>Real-Time</strong>.
     </div>
-
     <div class="form-grid">
       <div class="form-group">
         <label>Supabase Project URL *</label>
@@ -873,14 +594,12 @@
         <input type="text" id="sbAnonKeyInput" placeholder="sb_publishable_...">
       </div>
     </div>
-
     <div style="display:flex; gap:0.5rem; margin-top:1rem; flex-wrap:wrap;">
       <button type="button" class="btn btn-primary" onclick="saveCloudConfig()">💾 Simpan &amp; Hubungkan Cloud</button>
       <button type="button" class="btn btn-success" onclick="pushLocalOrdersToCloud()">⬆️ Upload Data Lokal ke Cloud</button>
       <button type="button" class="btn btn-secondary btn-sm" onclick="resetToDefaultCloudConfig()">🔄 Reset ke Kredensial Default</button>
       <button type="button" class="btn btn-danger btn-sm" onclick="lockSuperUserAndClose()">🔒 Kunci Pengaturan Cloud</button>
     </div>
-
     <div style="margin-top:1.25rem; border-top:1px solid var(--border); padding-top:0.85rem;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <strong style="font-size:0.82rem; color:var(--primary);">📋 Skrip SQL Tabel PR Monitoring:</strong>
@@ -899,7 +618,7 @@
   pr_number text default '',
   pr_status text default 'Menunggu PR SAP',
   photo_url text default '',
-  updated_at timestamptz default now()
+  updated_at timestz default now()
 );
 
 alter table public.cmms_pr_requests enable row level security;
@@ -921,9 +640,7 @@ alter publication supabase_realtime add table public.cmms_pr_requests;</div>
       <video id="cameraVideo" autoplay playsinline></video>
       <canvas id="cameraCanvas" style="display:none;"></canvas>
     </div>
-    <div id="cameraStatusText" style="font-size:0.8rem; color:var(--muted); margin-top:0.5rem; text-align:center;">
-      Menyiapkan akses kamera perangkat...
-    </div>
+    <div id="cameraStatusText" style="font-size:0.8rem; color:var(--muted); margin-top:0.5rem; text-align:center;">Menyiapkan akses kamera perangkat...</div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.85rem; flex-wrap:wrap;">
       <button type="button" class="btn btn-secondary btn-sm" onclick="switchCameraFacing()">🔄 Ganti Kamera (Depan/Belakang)</button>
       <div style="display:flex; gap:0.5rem;">
@@ -953,9 +670,6 @@ alter publication supabase_realtime add table public.cmms_pr_requests;</div>
 </div>
 
 <script>
-// ==========================================
-// KONFIGURASI SUPABASE & KODE AKSES ROLE + SUPER USER
-// ==========================================
 const DEFAULT_SUPABASE_URL = "https://lzjjtkgmsoxbtqmjgoyn.supabase.co";
 const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_YnoijNB3N8UEz72rD54jBQ_cITQDbIf";
 const STORAGE_BUCKET_NAME = "cmms-photos";
@@ -979,19 +693,12 @@ let realtimePrChannel = null;
 let isCloudConnected = false;
 
 const STEPS = [
-  "EWO Online",
-  "Create WO",
-  "Create Barang Diminta",
-  "Approval WO",
-  "Minta Barang",
-  "GI (Good Issue)",
-  "Confirmasi",
-  "TECO"
+  "EWO Online", "Create WO", "Create Barang Diminta", "Approval WO",
+  "Minta Barang", "GI (Good Issue)", "Confirmasi", "TECO"
 ];
 
 let woSequenceCounter = 40001900;
 
-// Helper: Cek apakah item material perlu GI Gudang (Hanya Ready Stock / non-PR)
 function isItemRequiredForWarehouseGI(p) {
   if (!p) return false;
   if (p.stockStatus === "Butuh Pembelian (PR)") return false;
@@ -1059,3 +766,2851 @@ async function syncOrderPrItemsToCloud(orderObj) {
     try {
       const { error } = await supabaseClient
         .from('cmms_pr_requests')
+        .upsert(prRowsToUpsert, { onConflict: 'pr_item_id' });
+      if (error) console.warn("Info sync PR:", error.message);
+    } catch (err) {
+      console.warn("Error sync PR:", err);
+    }
+  }
+}
+
+async function loadPrRequestsFromCloud() {
+  const derivedMap = new Map();
+  orders.forEach(o => {
+    (o.parts || []).forEach((p, idx) => {
+      if (p.stockStatus === "Butuh Pembelian (PR)" && !p.isReturn) {
+        const prItemId = p.prItemId || buildPrItemId(o.id, idx, p.code, p.name);
+        p.prItemId = prItemId;
+        derivedMap.set(prItemId, {
+          pr_item_id: prItemId,
+          ewo_id: o.id,
+          wo_number: o.woNumber || "-",
+          requester: o.requester || "-",
+          equipment: o.equipment || "-",
+          damage_part: o.damagePart || "-",
+          part_code: p.code && p.code !== "NEW" && p.code !== "EXT" ? p.code : "-",
+          part_name: p.baseName || p.name || "-",
+          qty: Math.max(1, parseInt(p.qty) || 1),
+          pr_number: p.prNumber || "",
+          pr_status: p.prNumber ? "PR Terbit" : "Menunggu PR SAP",
+          photo_url: p.prPhotoData || "",
+          updated_at: new Date().toISOString()
+        });
+      }
+    });
+  });
+
+  if (isCloudConnected && supabaseClient) {
+    try {
+      const { data, error } = await supabaseClient
+        .from('cmms_pr_requests')
+        .select('*')
+        .order('updated_at', { ascending: false });
+
+      if (!error && Array.isArray(data)) {
+        data.forEach(row => {
+          derivedMap.set(row.pr_item_id, row);
+          const targetOrder = orders.find(x => x.id === row.ewo_id);
+          if (targetOrder && Array.isArray(targetOrder.parts)) {
+            const targetPart = targetOrder.parts.find((pt, pIdx) => (pt.prItemId || buildPrItemId(targetOrder.id, pIdx, pt.code, pt.name)) === row.pr_item_id);
+            if (targetPart && row.pr_number && targetPart.prNumber !== row.pr_number) {
+              targetPart.prNumber = row.pr_number;
+              saveOrdersToLocalCache();
+            }
+          }
+        });
+      }
+    } catch (e) {}
+  }
+
+  prRequestsList = Array.from(derivedMap.values());
+  updatePrBadgeAndStats();
+  renderPrMonitoringTable();
+}
+
+function subscribeRealtimePrRequests() {
+  if (!supabaseClient) return;
+  if (realtimePrChannel) {
+    supabaseClient.removeChannel(realtimePrChannel);
+  }
+  realtimePrChannel = supabaseClient
+    .channel('public:cmms_pr_requests')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'cmms_pr_requests' }, () => {
+      loadPrRequestsFromCloud();
+    })
+    .subscribe();
+}
+
+function updatePrBadgeAndStats() {
+  const openPrCount = prRequestsList.filter(r => !(r.pr_number || "").trim()).length;
+  const prBadge = document.getElementById('prBadge');
+  if (prBadge) {
+    prBadge.innerText = openPrCount;
+    prBadge.style.display = openPrCount > 0 ? 'inline-block' : 'none';
+  }
+  renderStats();
+}
+
+function exportPrMonitoringCsv() {
+  if (prRequestsList.length === 0) {
+    alert("Belum ada data kebutuhan pembelian (PR) untuk diekspor.");
+    return;
+  }
+  const headers = ["ID_Item_PR", "Nomor_EWO", "Nomor_WO", "Requestor", "Mesin_Area", "Lokasi_Bagian_Kerusakan", "Kode_MID", "Nama_Sparepart", "Qty", "Status_PR", "Nomor_PR_SAP", "Link_Foto_Referensi"];
+  const lines = [headers.join(",")];
+  prRequestsList.forEach(r => {
+    const row = [
+      r.pr_item_id, r.ewo_id, r.wo_number, r.requester, r.equipment, r.damage_part,
+      r.part_code, r.part_name, r.qty, r.pr_number ? "PR Terbit" : "Menunggu PR SAP",
+      r.pr_number || "", r.photo_url || ""
+    ].map(v => `"${String(v || "").replace(/"/g, '""')}"`);
+    lines.push(row.join(","));
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `PR_Monitoring_CMMS_AMG_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function renderPrMonitoringTable() {
+  const tbody = document.getElementById('prMonitoringTableBody');
+  if (!tbody) return;
+
+  const filterStatus = document.getElementById('filterPrStatus')?.value || 'ALL';
+  const q = (document.getElementById('searchPrInput')?.value || '').trim().toLowerCase();
+
+  const filtered = prRequestsList.filter(item => {
+    const hasPrNum = Boolean((item.pr_number || "").trim());
+    if (filterStatus === 'OPEN' && hasPrNum) return false;
+    if (filterStatus === 'DONE' && !hasPrNum) return false;
+    if (q) {
+      const hay = `${item.ewo_id} ${item.wo_number} ${item.requester} ${item.equipment} ${item.damage_part} ${item.part_code} ${item.part_name} ${item.pr_number}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:2rem; color:var(--muted);">Belum ada daftar kebutuhan pembelian barang (PR) yang sesuai filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(item => {
+    const hasPr = Boolean((item.pr_number || "").trim());
+    const safeId = String(item.pr_item_id).replace(/'/g, "\\'");
+    return `
+      <tr>
+        <td><strong>${item.ewo_id}</strong></td>
+        <td>${item.wo_number || '-'}</td>
+        <td><strong>${item.requester || '-'}</strong></td>
+        <td>${item.equipment || '-'}</td>
+        <td>${item.damage_part || '-'}</td>
+        <td>
+          ${item.part_code && item.part_code !== '-' ? `<span class="uniq-tag" style="margin-bottom:3px;">${item.part_code}</span><br>` : ''}
+          <strong>${item.part_name}</strong>
+        </td>
+        <td><strong>${item.qty}</strong></td>
+        <td>
+          ${item.photo_url
+            ? `<img src="${item.photo_url}" class="photo-thumb" style="width:54px; height:54px;" alt="Foto Barang PR" onclick="openPrPhotoLightbox('${safeId}')">
+               <div><button type="button" class="btn btn-sm btn-secondary" style="margin-top:3px; padding:1px 6px; font-size:0.7rem;" onclick="openPrPhotoLightbox('${safeId}')">🔍 Lihat</button></div>`
+            : `<span style="font-size:0.75rem; color:var(--muted);">Tidak ada foto</span>`
+          }
+        </td>
+        <td>
+          <input type="text" id="prInput_${item.pr_item_id}" value="${item.pr_number || ''}" placeholder="Isi No. PR SAP..." style="width:145px; font-family:monospace; font-size:0.82rem; ${hasPr ? 'background:#dcfce7; border-color:#86efac; font-weight:700;' : ''}">
+          <div style="margin-top:3px;">
+            ${hasPr
+              ? `<span class="status st-7">✅ PR Terbit</span>`
+              : `<span class="status st-2">⏳ Menunggu PR</span>`
+            }
+          </div>
+        </td>
+        <td>
+          <button type="button" class="btn btn-primary btn-sm" onclick="savePrNumberByPlanner('${safeId}')">💾 Simpan PR</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function savePrNumberByPlanner(prItemId) {
+  const pwd = prompt("🔒 Otorisasi Planner: Masukkan kode password Planner untuk menyimpan Kode Unik Nomor PR SAP:");
+  if (pwd !== PLANNER_PASSWORD) {
+    alert("❌ Password salah! Hanya Planner yang dapat mengisi atau mengubah Nomor PR SAP.");
+    return;
+  }
+
+  const inputEl = document.getElementById(`prInput_${prItemId}`);
+  const newPrNum = (inputEl ? inputEl.value : "").trim();
+  const item = prRequestsList.find(x => x.pr_item_id === prItemId);
+  if (!item) return;
+
+  item.pr_number = newPrNum;
+  item.pr_status = newPrNum ? "PR Terbit" : "Menunggu PR SAP";
+  item.updated_at = new Date().toISOString();
+
+  const targetOrder = orders.find(o => o.id === item.ewo_id);
+  if (targetOrder && Array.isArray(targetOrder.parts)) {
+    const targetPart = targetOrder.parts.find((p, idx) => (p.prItemId || buildPrItemId(targetOrder.id, idx, p.code, p.name)) === prItemId);
+    if (targetPart) {
+      targetPart.prNumber = newPrNum;
+    }
+    targetOrder.logs.push(`🛒 Planner menginput Kode Unik Nomor PR SAP "${newPrNum || '(Dikosongkan)'}" untuk barang ${item.part_name}`);
+    await syncOrderToCloud(targetOrder);
+  }
+
+  if (isCloudConnected && supabaseClient) {
+    const { error } = await supabaseClient
+      .from('cmms_pr_requests')
+      .upsert(item, { onConflict: 'pr_item_id' });
+    if (error) {
+      alert("❌ Gagal menyimpan Nomor PR ke Cloud: " + error.message);
+      return;
+    }
+  }
+
+  updatePrBadgeAndStats();
+  renderPrMonitoringTable();
+  alert(`✅ Nomor PR SAP "${newPrNum}" berhasil disimpan dan tersinkron ke database PR Monitoring!`);
+}
+
+function openPrPhotoLightbox(prItemId) {
+  const item = prRequestsList.find(x => x.pr_item_id === prItemId);
+  if (!item || !item.photo_url) {
+    alert("Foto referensi barang PR tidak tersedia.");
+    return;
+  }
+  document.getElementById('lightboxTitle').innerText = `🖼️ Foto Referensi Pembelian (PR) — ${item.ewo_id} (WO: ${item.wo_number})`;
+  document.getElementById('lightboxImage').src = item.photo_url;
+  const dlBtn = document.getElementById('lightboxDownloadBtn');
+  dlBtn.href = item.photo_url;
+  dlBtn.download = `foto_pr_${item.ewo_id}_${item.part_code || 'item'}.jpg`;
+  document.getElementById('lightboxCaption').innerHTML = `
+    <strong>Nomor EWO:</strong> ${item.ewo_id} &nbsp;|&nbsp;
+    <strong>Nomor WO:</strong> ${item.wo_number} &nbsp;|&nbsp;
+    <strong>Requestor:</strong> ${item.requester}<br>
+    <strong>Mesin / Area:</strong> ${item.equipment} &nbsp;|&nbsp;
+    <strong>Lokasi / Bagian Kerusakan:</strong> ${item.damage_part}<br>
+    <strong>Barang PR:</strong> ${item.part_code !== '-' ? `[${item.part_code}] ` : ''}${item.part_name} (Qty: ${item.qty})
+    ${item.pr_number ? `<br><strong>Nomor PR SAP:</strong> ${item.pr_number}` : ''}
+  `;
+  document.getElementById('photoLightboxModal').classList.add('open');
+}
+
+// ==========================================
+// SERVER-SIDE HIGH-SPEED SEARCH MB52
+// ==========================================
+let totalMasterSparepartsCount = 0;
+const sparepartCacheMap = new Map();
+const acSearchTimers = {};
+const acLastSearchItems = {};
+
+let masterTablePage = 1;
+const MASTER_PAGE_SIZE = 50;
+let masterTableSearchTimer = null;
+
+async function refreshTotalMasterSparepartsCount() {
+  if (!isCloudConnected || !supabaseClient) return;
+  try {
+    const { count, error } = await supabaseClient
+      .from('cmms_spareparts')
+      .select('code', { count: 'exact', head: true });
+    if (!error && typeof count === 'number') {
+      totalMasterSparepartsCount = count;
+      const badge = document.getElementById('masterPartCountBadge');
+      if (badge) badge.innerText = count.toLocaleString('id-ID');
+      const modalCountEl = document.getElementById('modalMasterCountLabel');
+      if (modalCountEl) modalCountEl.innerText = count.toLocaleString('id-ID');
+    }
+  } catch (e) {}
+}
+
+function getStockHintHtmlForPart(partObjOrText, requestedQty = 1) {
+  let code = "";
+  let stock = null;
+  let labelText = "";
+
+  if (partObjOrText && typeof partObjOrText === "object") {
+    labelText = (partObjOrText.name || "").trim();
+    code = (partObjOrText.code || "").trim();
+    if (typeof partObjOrText.masterStock === "number") {
+      stock = partObjOrText.masterStock;
+    } else if (code && sparepartCacheMap.has(code.toLowerCase())) {
+      stock = sparepartCacheMap.get(code.toLowerCase()).stock;
+    }
+  } else {
+    labelText = String(partObjOrText || "").trim();
+  }
+
+  if (!labelText) return "";
+
+  if (stock !== null && !isNaN(stock)) {
+    const qty = Math.max(1, parseInt(requestedQty) || 1);
+    const midBadge = code && code !== "NEW" && code !== "EXT" ? `MID: <strong>${code}</strong> &nbsp;|&nbsp; ` : "";
+    if (stock >= qty) {
+      return `<span class="stock-hint-pill stock-hint-ok">✅ ${midBadge}Stok MB52: <strong>${stock}</strong> (Ready Stock)</span>`;
+    } else if (stock > 0) {
+      return `<span class="stock-hint-pill stock-hint-zero">⚠️ ${midBadge}Stok MB52: <strong>${stock}</strong> (Kurang dari ${qty})</span>`;
+    } else {
+      return `<span class="stock-hint-pill stock-hint-zero">❌ ${midBadge}Stok MB52: <strong>0</strong> (Otomatis PR — Wajib Foto Barang, Tanpa GI Gudang)</span>`;
+    }
+  }
+
+  return `<span class="stock-hint-pill" style="background:#f1f5f9; color:#475569;">📝 Ketik kode MID / deskripsi lalu klik hasil MB52, atau biarkan sebagai input manual</span>`;
+}
+
+function triggerServerPartSearch(mode, idx, rawQuery) {
+  const timerKey = `${mode}_${idx}`;
+  if (acSearchTimers[timerKey]) clearTimeout(acSearchTimers[timerKey]);
+
+  const ddId = mode === 'MAIN' ? `partAcDropdown_${idx}` : `extraAcDropdown_${idx}`;
+  const dd = document.getElementById(ddId);
+  if (!dd) return;
+
+  const q = (rawQuery || "").trim();
+  if (q.length < 2) {
+    dd.classList.remove('open');
+    dd.innerHTML = '';
+    return;
+  }
+
+  dd.innerHTML = `<div style="padding:0.55rem 0.75rem; font-size:0.78rem; color:#1e40af;">⏳ Mencari MID / Material "${q}" di MB52...</div>`;
+  dd.classList.add('open');
+
+  acSearchTimers[timerKey] = setTimeout(async () => {
+    if (!isCloudConnected || !supabaseClient) {
+      dd.innerHTML = `<div style="padding:0.55rem 0.75rem; font-size:0.78rem; color:#92400e;">Mode offline — pencarian cloud tidak aktif.</div>`;
+      return;
+    }
+
+    try {
+      const tokens = q.split(/\s+/).filter(Boolean);
+      let queryBuilder = supabaseClient
+        .from('cmms_spareparts')
+        .select('code,name,stock')
+        .limit(25);
+
+      if (tokens.length === 1) {
+        const safe = tokens[0].replace(/[%_]/g, '');
+        queryBuilder = queryBuilder.or(`code.ilike.%${safe}%,name.ilike.%${safe}%`);
+      } else {
+        for (const t of tokens) {
+          const safe = t.replace(/[%_]/g, '');
+          queryBuilder = queryBuilder.ilike('name', `%${safe}%`);
+        }
+      }
+
+      const { data, error } = await queryBuilder.order('code', { ascending: true });
+      if (error) throw error;
+
+      const rows = data || [];
+      acLastSearchItems[timerKey] = rows;
+      rows.forEach(r => sparepartCacheMap.set(String(r.code).toLowerCase(), r));
+
+      if (rows.length === 0) {
+        dd.innerHTML = `<div style="padding:0.55rem 0.75rem; font-size:0.78rem; color:var(--muted);">Tidak ditemukan di MB52 untuk "<strong>${q}</strong>" (tetap bisa disimpan sebagai input manual).</div>`;
+        dd.classList.add('open');
+        return;
+      }
+
+      dd.innerHTML = rows.map((m, rIdx) => {
+        const isOk = (parseInt(m.stock) || 0) > 0;
+        return `
+          <div class="ac-item" onmousedown="selectPartFromAutocomplete('${mode}', ${idx}, ${rIdx})">
+            <div>
+              <span class="ac-item-code">MID: ${m.code}</span>
+              <div class="ac-item-name">${m.name}</div>
+            </div>
+            <span class="${isOk ? 'ac-item-stock-ok' : 'ac-item-stock-zero'}">Stok MB52: ${m.stock}</span>
+          </div>
+        `;
+      }).join('');
+      dd.classList.add('open');
+    } catch (err) {
+      dd.innerHTML = `<div style="padding:0.55rem 0.75rem; font-size:0.78rem; color:#dc2626;">Gagal mencari: ${err.message}</div>`;
+    }
+  }, 180);
+}
+
+function selectPartFromAutocomplete(mode, idx, resultIndex) {
+  const timerKey = `${mode}_${idx}`;
+  const list = acLastSearchItems[timerKey] || [];
+  const item = list[resultIndex];
+  if (!item) return;
+
+  const formattedVal = `${item.code} - ${item.name}`;
+  const stockNum = Math.max(0, parseInt(item.stock) || 0);
+
+  if (mode === 'MAIN') {
+    const o = orders.find(x => x.id === currentOrderId);
+    if (o && o.parts[idx]) {
+      o.parts[idx].code = item.code;
+      o.parts[idx].name = formattedVal;
+      o.parts[idx].baseName = formattedVal;
+      o.parts[idx].masterStock = stockNum;
+      const autoStatus = stockNum >= o.parts[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
+      o.parts[idx].stockStatus = autoStatus;
+      document.getElementById('partsContainer').innerHTML = renderPartsEditor(o);
+    }
+  } else {
+    if (extraDraftItems[idx]) {
+      extraDraftItems[idx].code = item.code;
+      extraDraftItems[idx].name = formattedVal;
+      extraDraftItems[idx].masterStock = stockNum;
+      const autoStatus = stockNum >= extraDraftItems[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
+      extraDraftItems[idx].stockStatus = autoStatus;
+      const el = document.getElementById('extraDraftContainer');
+      if (el) el.innerHTML = renderExtraDraftRows();
+      syncConfirmAndReapprovalState();
+    }
+  }
+}
+
+function closeAllAutocompleteDropdowns(event) {
+  if (event && event.target && event.target.closest('.ac-wrapper')) return;
+  document.querySelectorAll('.ac-dropdown.open').forEach(el => el.classList.remove('open'));
+}
+
+function switchWarehouseSubView(view) {
+  currentWarehouseSubView = view;
+  const subGI = document.getElementById('warehouseSubGI');
+  const subStock = document.getElementById('warehouseSubStock');
+  const btnGI = document.getElementById('btnSubWhGI');
+  const btnStock = document.getElementById('btnSubWhStock');
+
+  if (view === 'STOCK') {
+    subGI.style.display = 'none';
+    subStock.style.display = 'block';
+    btnGI.className = 'btn btn-secondary btn-sm';
+    btnStock.className = 'btn btn-purple btn-sm';
+    fetchMasterSparepartsPage(1);
+  } else {
+    subGI.style.display = 'block';
+    subStock.style.display = 'none';
+    btnGI.className = 'btn btn-purple btn-sm';
+    btnStock.className = 'btn btn-secondary btn-sm';
+    renderWarehouseTab();
+  }
+}
+
+function debouncedSearchMasterTable() {
+  if (masterTableSearchTimer) clearTimeout(masterTableSearchTimer);
+  masterTableSearchTimer = setTimeout(() => {
+    fetchMasterSparepartsPage(1);
+  }, 250);
+}
+
+function changeMasterPage(delta) {
+  const next = Math.max(1, masterTablePage + delta);
+  fetchMasterSparepartsPage(next);
+}
+
+async function fetchMasterSparepartsPage(page = 1) {
+  masterTablePage = page;
+  const tbody = document.getElementById('masterSparepartTableBody');
+  const summaryEl = document.getElementById('masterSparepartSummaryText');
+  const pageInfoEl = document.getElementById('masterPageInfo');
+  const btnPrev = document.getElementById('btnPrevMasterPage');
+  const btnNext = document.getElementById('btnNextMasterPage');
+  if (!tbody) return;
+
+  if (!isCloudConnected || !supabaseClient) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--muted);">Mode offline — sambungkan ke Cloud untuk melihat database MB52.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:#1e40af;">⏳ Memuat data MB52 dari server...</td></tr>`;
+
+  const q = (document.getElementById('searchMasterSparepartInput')?.value || '').trim();
+  const from = (page - 1) * MASTER_PAGE_SIZE;
+  const to = from + MASTER_PAGE_SIZE - 1;
+
+  try {
+    let queryBuilder = supabaseClient
+      .from('cmms_spareparts')
+      .select('code,name,stock', { count: 'exact' });
+
+    if (q) {
+      const tokens = q.split(/\s+/).filter(Boolean);
+      if (tokens.length === 1) {
+        const safe = tokens[0].replace(/[%_]/g, '');
+        queryBuilder = queryBuilder.or(`code.ilike.%${safe}%,name.ilike.%${safe}%`);
+      } else {
+        for (const t of tokens) {
+          const safe = t.replace(/[%_]/g, '');
+          queryBuilder = queryBuilder.ilike('name', `%${safe}%`);
+        }
+      }
+    }
+
+    const { data, count, error } = await queryBuilder
+      .order('code', { ascending: true })
+      .range(from, to);
+
+    if (error) throw error;
+
+    const rows = data || [];
+    const totalFiltered = count || 0;
+    const totalPages = Math.max(1, Math.ceil(totalFiltered / MASTER_PAGE_SIZE));
+
+    if (!q) {
+      totalMasterSparepartsCount = totalFiltered;
+      const badge = document.getElementById('masterPartCountBadge');
+      if (badge) badge.innerText = totalFiltered.toLocaleString('id-ID');
+    }
+
+    if (summaryEl) {
+      summaryEl.innerText = q
+        ? `Ditemukan ${totalFiltered.toLocaleString('id-ID')} hasil pencarian`
+        : `Total ${totalFiltered.toLocaleString('id-ID')} item material MB52`;
+    }
+    if (pageInfoEl) {
+      pageInfoEl.innerText = totalFiltered > 0
+        ? `Halaman ${page} dari ${totalPages} (Baris ${from + 1} – ${from + rows.length})`
+        : '';
+    }
+    if (btnPrev) btnPrev.disabled = page <= 1;
+    if (btnNext) btnNext.disabled = page >= totalPages;
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--muted);">Tidak ada material MB52 yang sesuai.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(it => {
+      const isReady = (parseInt(it.stock) || 0) > 0;
+      return `
+        <tr>
+          <td><span class="uniq-tag">${it.code}</span></td>
+          <td><strong>${it.name}</strong></td>
+          <td style="font-weight:700; color:${isReady ? '#166534' : '#dc2626'};">${it.stock}</td>
+          <td>
+            ${isReady
+              ? `<span class="status st-7">Ready Stock</span>`
+              : `<span class="status" style="background:#fee2e2; color:#991b1b;">Stok 0 (PR)</span>`
+            }
+          </td>
+          <td>
+            <button type="button" class="btn btn-danger btn-sm" style="padding:2px 8px; font-size:0.74rem;" onclick="deleteSingleSparepartMaster('${String(it.code).replace(/'/g, "\\'")}')">✕ Hapus</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:#dc2626;">Gagal memuat data: ${err.message}</td></tr>`;
+  }
+}
+
+async function saveSingleSparepartMaster(e) {
+  e.preventDefault();
+  if (!isWarehouseUnlocked) {
+    requestRoleAccess('WAREHOUSE', () => saveSingleSparepartMaster(e));
+    return;
+  }
+
+  const code = document.getElementById('mpCode').value.trim();
+  const name = document.getElementById('mpName').value.trim();
+  const stock = Math.max(0, parseInt(document.getElementById('mpStock').value) || 0);
+  if (!code || !name) return;
+
+  if (isCloudConnected && supabaseClient) {
+    const { error } = await supabaseClient.from('cmms_spareparts').upsert({
+      code, name, category: 'MB52', unit: 'PCS', stock, min_stock: 0, location: '-',
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'code' });
+
+    if (error) {
+      alert("❌ Gagal menyimpan ke Cloud: " + error.message);
+      return;
+    }
+  }
+
+  sparepartCacheMap.set(code.toLowerCase(), { code, name, stock });
+  e.target.reset();
+  document.getElementById('mpStock').value = '0';
+  await refreshTotalMasterSparepartsCount();
+  await fetchMasterSparepartsPage(masterTablePage);
+  alert(`✅ Material MID "${code} - ${name}" (Stok MB52: ${stock}) berhasil disimpan!`);
+}
+
+async function deleteSingleSparepartMaster(code) {
+  if (!isWarehouseUnlocked) return;
+  if (!confirm(`Hapus material MID "${code}" dari Master Database?`)) return;
+
+  sparepartCacheMap.delete(code.toLowerCase());
+  if (isCloudConnected && supabaseClient) {
+    await supabaseClient.from('cmms_spareparts').delete().eq('code', code);
+  }
+  await refreshTotalMasterSparepartsCount();
+  await fetchMasterSparepartsPage(masterTablePage);
+}
+
+// ==========================================
+// KONTROL KODE AKSES ROLE
+// ==========================================
+function updateRoleSessionIndicators() {
+  const navApp = document.getElementById('nav-approval');
+  const navWh = document.getElementById('nav-warehouse');
+  const btnCloud = document.getElementById('btnCloudSettings');
+  const badge = document.getElementById('roleSessionBadge');
+  const lockBtn = document.getElementById('btnLockAllRoles');
+
+  if (btnCloud) {
+    btnCloud.innerHTML = `${isSuperUserUnlocked ? '👑⚙️' : '🔒⚙️'} Koneksi Cloud (Supabase)`;
+  }
+  if (navApp) {
+    const countSpan = `<span class="tab-badge" id="approvalBadge">${orders.filter(o => o.step === 2).length}</span>`;
+    navApp.innerHTML = `${isApprovalUnlocked ? '🔓✅' : '🔒✅'} Approval WO (Supervisor / Manager) ${countSpan}`;
+  }
+  if (navWh) {
+    const countSpan = `<span class="tab-badge-purple" id="warehouseBadge">${orders.filter(o => o.step === 4 && orderHasWarehouseGIItems(o)).length}</span>`;
+    navWh.innerHTML = `${isWarehouseUnlocked ? '🔓🏭' : '🔒🏭'} Gudang (Serah Terima, GI &amp; Master Stok) ${countSpan}`;
+  }
+
+  const activeRoles = [];
+  if (isSuperUserUnlocked) activeRoles.push("Super User");
+  if (isApprovalUnlocked) activeRoles.push("Manager/Spv");
+  if (isWarehouseUnlocked) activeRoles.push("Gudang");
+
+  if (badge && lockBtn) {
+    if (activeRoles.length > 0) {
+      badge.style.display = 'inline-flex';
+      badge.innerText = `🔓 Akses Aktif: ${activeRoles.join(' & ')}`;
+      lockBtn.style.display = 'inline-flex';
+    } else {
+      badge.style.display = 'none';
+      lockBtn.style.display = 'none';
+    }
+  }
+  renderStats();
+}
+
+function requestRoleAccess(role, onSuccessCallback) {
+  if (role === 'SUPERUSER' && isSuperUserUnlocked) { onSuccessCallback(); return; }
+  if (role === 'APPROVAL' && isApprovalUnlocked) { onSuccessCallback(); return; }
+  if (role === 'WAREHOUSE' && isWarehouseUnlocked) { onSuccessCallback(); return; }
+
+  pendingRoleAuthTarget = { role, onSuccess: onSuccessCallback };
+  const titleEl = document.getElementById('roleAuthTitle');
+  const descEl = document.getElementById('roleAuthDesc');
+  const labelEl = document.getElementById('roleAuthLabel');
+  const inputEl = document.getElementById('roleAuthInput');
+  const errEl = document.getElementById('roleAuthError');
+
+  errEl.style.display = 'none';
+  inputEl.value = '';
+
+  if (role === 'SUPERUSER') {
+    titleEl.innerText = "👑 Verifikasi Password Super User";
+    descEl.innerHTML = "Pengaturan <strong>Koneksi Cloud (Supabase)</strong> dibatasi khusus untuk <strong>Super User</strong>. Silakan masukkan password Super User untuk membuka pengaturan.";
+    labelEl.innerText = "Password Super User *";
+  } else if (role === 'APPROVAL') {
+    titleEl.innerText = "🔐 Kode Akses Approval WO (Supervisor / Manager)";
+    descEl.innerHTML = "Menu <strong>Approval WO</strong> dibatasi khusus untuk <strong>Supervisor / Manager</strong>. Silakan masukkan kode akses Approval untuk melanjutkan.";
+    labelEl.innerText = "Kode Akses Supervisor / Manager *";
+  } else {
+    titleEl.innerText = "🔐 Kode Akses Gudang (Serah Terima, GI & Master Stok)";
+    descEl.innerHTML = "Menu <strong>Gudang, Proses Good Issue (GI) &amp; Master Stok</strong> dibatasi khusus untuk <strong>Petugas Gudang</strong>. Silakan masukkan kode akses Gudang untuk melanjutkan.";
+    labelEl.innerText = "Kode Akses Petugas Gudang *";
+  }
+
+  document.getElementById('roleAuthModal').classList.add('open');
+  setTimeout(() => inputEl.focus(), 50);
+}
+
+function submitRoleAuthModal(e) {
+  e.preventDefault();
+  if (!pendingRoleAuthTarget) return;
+  const inputVal = (document.getElementById('roleAuthInput').value || "").trim();
+  const errEl = document.getElementById('roleAuthError');
+
+  if (pendingRoleAuthTarget.role === 'SUPERUSER') {
+    if (inputVal !== SUPER_USER_PASSWORD) {
+      errEl.innerText = "❌ Password salah! Hanya Super User yang dapat mengakses pengaturan koneksi cloud.";
+      errEl.style.display = 'block';
+      document.getElementById('roleAuthInput').select();
+      return;
+    }
+    isSuperUserUnlocked = true;
+  } else if (pendingRoleAuthTarget.role === 'APPROVAL') {
+    if (inputVal !== APPROVAL_ACCESS_CODE) {
+      errEl.innerText = "❌ Kode akses salah! Hanya Supervisor / Manager yang dapat membuka menu Approval WO.";
+      errEl.style.display = 'block';
+      document.getElementById('roleAuthInput').select();
+      return;
+    }
+    isApprovalUnlocked = true;
+  } else if (pendingRoleAuthTarget.role === 'WAREHOUSE') {
+    if (inputVal !== WAREHOUSE_ACCESS_CODE) {
+      errEl.innerText = "❌ Kode akses salah! Hanya Petugas Gudang yang dapat membuka menu Gudang & GI.";
+      errEl.style.display = 'block';
+      document.getElementById('roleAuthInput').select();
+      return;
+    }
+    isWarehouseUnlocked = true;
+  }
+
+  const cb = pendingRoleAuthTarget.onSuccess;
+  closeRoleAuthModal();
+  updateRoleSessionIndicators();
+  if (typeof cb === 'function') cb();
+}
+
+function closeRoleAuthModal() {
+  document.getElementById('roleAuthModal').classList.remove('open');
+  pendingRoleAuthTarget = null;
+}
+
+function lockSuperUserAndClose() { isSuperUserUnlocked = false; updateRoleSessionIndicators(); closeCloudConfigModal(); }
+function lockApprovalAndExit() { isApprovalUnlocked = false; updateRoleSessionIndicators(); backToMonitoring(); }
+function lockWarehouseAndExit() { isWarehouseUnlocked = false; updateRoleSessionIndicators(); backToMonitoring(); }
+
+function lockAllRoleAccess() {
+  isSuperUserUnlocked = false;
+  isApprovalUnlocked = false;
+  isWarehouseUnlocked = false;
+  updateRoleSessionIndicators();
+  closeCloudConfigModal();
+  if (document.getElementById('tab-approval').style.display === 'block' || document.getElementById('tab-warehouse').style.display === 'block') {
+    backToMonitoring();
+  }
+  if (currentOrderId && document.getElementById('detailModal').classList.contains('open')) {
+    const o = orders.find(x => x.id === currentOrderId);
+    if (o) renderStepAction(o);
+  }
+  alert("🔒 Seluruh sesi Super User, Approval & Gudang telah dikunci kembali.");
+}
+
+const SAMPLE_HANDOVER_PHOTO = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="540" viewBox="0 0 800 540">
+  <rect width="800" height="540" fill="#1e293b"/>
+  <rect x="28" y="28" width="744" height="484" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="28" y="28" width="744" height="68" rx="14" fill="#1e3a8a"/>
+  <rect x="28" y="76" width="744" height="20" fill="#1e3a8a"/>
+  <text x="54" y="69" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" fill="#ffffff">BUKTI SERAH TERIMA SPAREPART GUDANG (GI)</text>
+  <text x="54" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a">No. WO: 40001895  |  Tiket: EWO-2026-002 (PM02)</text>
+  <text x="54" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#475569">Equipment: CONVEYOR-PACK-01  |  Waktu: 24/11/2026 14:20 WIB</text>
+  <rect x="54" y="185" width="330" height="215" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+  <rect x="135" y="218" width="168" height="110" rx="8" fill="#7c3aed"/>
+  <path d="M135 252 L303 252" stroke="#ddd6fe" stroke-width="4"/>
+  <circle cx="219" cy="252" r="14" fill="#f59e0b"/>
+  <text x="219" y="358" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#4c1d95">2x Bearing SKF 6308-2RS</text>
+  <text x="219" y="380" text-anchor="middle" font-family="monospace" font-size="12" fill="#5b21b6">UNQ-SKF-6308-01, 02</text>
+  <rect x="416" y="185" width="330" height="215" rx="10" fill="#dcfce7" stroke="#10b981" stroke-width="2"/>
+  <rect x="526" y="212" width="110" height="122" rx="12" fill="#059669"/>
+  <rect x="556" y="198" width="50" height="18" rx="4" fill="#065f46"/>
+  <rect x="542" y="246" width="78" height="44" rx="4" fill="#ffffff"/>
+  <text x="581" y="273" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#065f46">ISO VG 220</text>
+  <text x="581" y="358" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14532d">5L Oli Gearbox ISO VG 220</text>
+  <text x="581" y="380" text-anchor="middle" font-family="monospace" font-size="12" fill="#166534">BATCH-VG220-884</text>
+  <rect x="54" y="422" width="692" height="66" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="74" y="450" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Diserahkan Oleh: Hendra (Admin Gudang)</text>
+  <text x="74" y="472" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Diterima Oleh: Eko Prasetyo (Lead Teknisi)</text>
+  <rect x="575" y="435" width="150" height="38" rx="6" fill="#10b981"/>
+  <text x="650" y="459" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff">VERIFIED GI</text>
+</svg>
+`);
+
+const DEFAULT_SAMPLE_ORDERS = [
+  {
+    id: "EWO-2026-001", woNumber: "40001892", type: "PM01", equipment: "FILLER-LINE-02",
+    damagePart: "Pneumatic Cylinder Capping", ewoPhotoData: "", ewoPhotoName: "",
+    approvalHistory: [], approvalPhotoData: "", approvalPhotoName: "", approvalPicName: "",
+    requester: "Budi Santoso", priority: "High", desc: "Kebocoran seal pada pneumatic cylinder capping",
+    step: 4, reapprovalReason: "",
+    technicians: [{ name: "Dedi Kurniawan", role: "Lead Teknisi Mekanik", hours: 0 }],
+    parts: [{ code: "SP-9021", baseName: "SP-9021 - Seal Kit Pneumatic 40mm", name: "SP-9021 - Seal Kit Pneumatic 40mm", qty: 2, status: "Diminta", stockStatus: "Ready Stock", isReturn: false, uniqCode: "" }],
+    handoverHistory: [],
+    handover: { picGudang: "", receiverName: "Dedi Kurniawan", photoData: "", photoName: "", handoverTime: "", notes: "", isRehandover: false, rehandoverReason: "" },
+    workHours: 0, techNotes: "",
+    logs: [
+      "EWO dibuat oleh Budi Santoso", "WO 40001892 diterbitkan oleh Planner",
+      "Create Barang Diminta (1 item sparepart, 1 teknisi)",
+      "Tahap Approval WO disetujui oleh Maintenance Supervisor",
+      "Tahap Minta Barang selesai diproses -> Menunggu Serah Terima Gudang"
+    ]
+  },
+  {
+    id: "EWO-2026-002", woNumber: "40001895", type: "PM02", equipment: "CONVEYOR-PACK-01",
+    damagePart: "Motor Gearbox & Bearing", ewoPhotoData: "", ewoPhotoName: "",
+    approvalHistory: [], approvalPhotoData: "", approvalPhotoName: "", approvalPicName: "",
+    requester: "Andi Wijaya", priority: "Emergency", desc: "Motor gearbox macet total, bearing pecah",
+    step: 5, reapprovalReason: "",
+    technicians: [
+      { name: "Eko Prasetyo", role: "Lead Teknisi", hours: 2 },
+      { name: "Fajar Nugroho", role: "Helper Mekanik", hours: 2 }
+    ],
+    parts: [
+      { code: "SP-1104", baseName: "SP-1104 - Bearing SKF 6308-2RS", name: "SP-1104 - Bearing SKF 6308-2RS", qty: 2, status: "GI Done", stockStatus: "Ready Stock", isReturn: false, uniqCode: "UNQ-SKF-6308-01, UNQ-SKF-6308-02" },
+      { code: "SP-3310", baseName: "SP-3310 - Oli Gearbox ISO VG 220", name: "SP-3310 - Oli Gearbox ISO VG 220", qty: 5, status: "GI Done", stockStatus: "Ready Stock", isReturn: false, uniqCode: "BATCH-VG220-884" }
+    ],
+    handoverHistory: [{
+      batchNo: 1, label: "GI Awal", picGudang: "Hendra (Admin Gudang)", receiverName: "Eko Prasetyo",
+      photoData: SAMPLE_HANDOVER_PHOTO, photoName: "bukti_serah_terima_40001895.svg", handoverTime: "24/11/2026 14:20",
+      notes: "Barang diserahkan lengkap & segel utuh",
+      itemsSummary: "Bearing SKF 6308-2RS (2 pcs) [Uniq: UNQ-SKF-6308-01, UNQ-SKF-6308-02], Oli Gearbox ISO VG 220 (5 pcs) [Uniq: BATCH-VG220-884]"
+    }],
+    handover: {
+      picGudang: "Hendra (Admin Gudang)", receiverName: "Eko Prasetyo", photoData: SAMPLE_HANDOVER_PHOTO,
+      photoName: "bukti_serah_terima_40001895.svg", handoverTime: "24/11/2026 14:20",
+      notes: "Barang diserahkan lengkap & segel utuh", isRehandover: false, rehandoverReason: ""
+    },
+    workHours: 4, techNotes: "",
+    logs: [
+      "EWO Breakdown dibuat oleh Andi Wijaya", "WO 40001895 diterbitkan",
+      "Sparepart diinput (Bearing & Oli) & Tim Teknisi (2 orang)", "WO di-Approve oleh Maintenance Spv",
+      "Teknisi mengajukan Minta Barang ke Gudang",
+      "Serah Terima Gudang & Good Issue (GI) diposting oleh Hendra (Admin Gudang)"
+    ]
+  },
+  {
+    id: "EWO-2026-003", woNumber: "-", type: "PM01", equipment: "CHILLER-PLANT-A",
+    damagePart: "Fan Condenser Unit 2", ewoPhotoData: "", ewoPhotoName: "",
+    approvalHistory: [], approvalPhotoData: "", approvalPhotoName: "", approvalPicName: "",
+    requester: "Rina Marlina", priority: "Normal", desc: "Suara abnormal pada fan condenser unit 2",
+    step: 0, reapprovalReason: "", technicians: [], parts: [], handoverHistory: [],
+    handover: { picGudang: "", receiverName: "", photoData: "", photoName: "", handoverTime: "", notes: "", isRehandover: false, rehandoverReason: "" },
+    workHours: 0, techNotes: "", logs: ["EWO dibuat oleh Rina Marlina"]
+  }
+];
+
+let orders = loadOrdersFromLocalCache();
+
+function loadOrdersFromLocalCache() {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_ORDERS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_SAMPLE_ORDERS));
+}
+
+function saveOrdersToLocalCache() {
+  try {
+    localStorage.setItem(LOCAL_STORAGE_ORDERS_KEY, JSON.stringify(orders));
+  } catch (e) {
+    console.warn("Local cache storage penuh:", e);
+  }
+}
+
+function compressImageDataUrl(dataUrl, maxWidth = 1024, quality = 0.78) {
+  return new Promise((resolve) => {
+    if (!dataUrl || !dataUrl.startsWith("data:image/") || dataUrl.startsWith("data:image/svg")) {
+      resolve(dataUrl);
+      return;
+    }
+    const img = new Image();
+    img.onload = function() {
+      let width = img.width;
+      let height = img.height;
+      if (width > maxWidth) {
+        height = Math.round((height * maxWidth) / width);
+        width = maxWidth;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = function() { resolve(dataUrl); };
+    img.src = dataUrl;
+  });
+}
+
+function dataUrlToBlob(dataUrl) {
+  const parts = dataUrl.split(',');
+  const mime = parts[0].match(/:(.*?);/)[1];
+  const bstr = atob(parts[1]);
+  let n = bstr.length;
+  const u8arr = new Uint8Array(n);
+  while (n--) u8arr[n] = bstr.charCodeAt(n);
+  return new Blob([u8arr], { type: mime });
+}
+
+async function uploadPhotoToStorageIfCloud(dataUrl, folderPrefix) {
+  if (!dataUrl) return "";
+  const compressed = await compressImageDataUrl(dataUrl, 1024, 0.78);
+  if (!isCloudConnected || !supabaseClient || !compressed.startsWith("data:image/")) return compressed;
+
+  try {
+    const blob = dataUrlToBlob(compressed);
+    const ext = blob.type.includes("svg") ? "svg" : "jpg";
+    const filePath = `${folderPrefix}/${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${ext}`;
+
+    const { error: uploadErr } = await supabaseClient.storage
+      .from(STORAGE_BUCKET_NAME)
+      .upload(filePath, blob, { contentType: blob.type, upsert: true });
+
+    if (uploadErr) return compressed;
+
+    const { data: pubData } = supabaseClient.storage
+      .from(STORAGE_BUCKET_NAME)
+      .getPublicUrl(filePath);
+
+    return pubData && pubData.publicUrl ? pubData.publicUrl : compressed;
+  } catch (err) {
+    return compressed;
+  }
+}
+
+function setCloudBadge(state, text) {
+  const badge = document.getElementById('cloudStatusBadge');
+  if (!badge) return;
+  badge.className = 'cloud-pill ' + state;
+  badge.innerText = text;
+}
+
+function getStoredSupabaseConfig() {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_SB_CONFIG_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.url && parsed.anonKey) {
+        return {
+          url: parsed.url.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, ''),
+          anonKey: parsed.anonKey.trim()
+        };
+      }
+    }
+  } catch (e) {}
+  return { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY };
+}
+
+async function initSupabaseConnection() {
+  const cfg = getStoredSupabaseConfig();
+  if (!cfg || !cfg.url || !cfg.anonKey || !window.supabase) {
+    isCloudConnected = false;
+    setCloudBadge('cloud-offline', '🟡 Mode Lokal (Offline)');
+    await loadPrRequestsFromCloud();
+    return;
+  }
+
+  setCloudBadge('cloud-syncing', '🔵 Menghubungkan Cloud...');
+  try {
+    supabaseClient = window.supabase.createClient(cfg.url.trim(), cfg.anonKey.trim());
+    const { data, error } = await supabaseClient
+      .from('cmms_orders')
+      .select('*')
+      .order('updated_at', { ascending: false });
+
+    if (error) throw error;
+
+    isCloudConnected = true;
+    setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
+
+    if (data && data.length > 0) {
+      orders = data.map(row => row.payload);
+      syncWoSequenceFromOrders();
+      saveOrdersToLocalCache();
+    } else {
+      await pushAllOrdersSilent();
+    }
+
+    await loadPrRequestsFromCloud();
+    refreshTotalMasterSparepartsCount();
+    subscribeRealtimeOrders();
+    subscribeRealtimePrRequests();
+    refreshAllViews();
+  } catch (err) {
+    console.error("Gagal koneksi Supabase:", err);
+    isCloudConnected = false;
+    setCloudBadge('cloud-offline', '🔴 Gagal Cloud (Cek Pengaturan)');
+    await loadPrRequestsFromCloud();
+  }
+}
+
+function syncWoSequenceFromOrders() {
+  orders.forEach(o => {
+    const num = parseInt(o.woNumber, 10);
+    if (!isNaN(num) && num >= woSequenceCounter) woSequenceCounter = num + 1;
+  });
+}
+
+function subscribeRealtimeOrders() {
+  if (!supabaseClient) return;
+  if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
+
+  realtimeChannel = supabaseClient
+    .channel('public:cmms_orders')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'cmms_orders' }, (payload) => {
+      if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+        const incomingOrder = payload.new.payload;
+        if (!incomingOrder || !incomingOrder.id) return;
+        const idx = orders.findIndex(x => x.id === incomingOrder.id);
+        if (idx >= 0) orders[idx] = incomingOrder;
+        else orders.unshift(incomingOrder);
+        syncWoSequenceFromOrders();
+        saveOrdersToLocalCache();
+        loadPrRequestsFromCloud();
+        refreshAllViews();
+      } else if (payload.eventType === 'DELETE') {
+        const oldId = payload.old.id;
+        orders = orders.filter(x => x.id !== oldId);
+        saveOrdersToLocalCache();
+        refreshAllViews();
+      }
+    })
+    .subscribe();
+}
+
+async function syncOrderToCloud(orderObj) {
+  saveOrdersToLocalCache();
+  await syncOrderPrItemsToCloud(orderObj);
+  if (!isCloudConnected || !supabaseClient || !orderObj) return;
+
+  setCloudBadge('cloud-syncing', '🔄 Menyimpan ke Cloud...');
+  try {
+    if (orderObj.ewoPhotoData && orderObj.ewoPhotoData.startsWith("data:image/")) {
+      orderObj.ewoPhotoData = await uploadPhotoToStorageIfCloud(orderObj.ewoPhotoData, `ewo/${orderObj.id}`);
+    }
+    if (orderObj.approvalPhotoData && orderObj.approvalPhotoData.startsWith("data:image/")) {
+      orderObj.approvalPhotoData = await uploadPhotoToStorageIfCloud(orderObj.approvalPhotoData, `approval/${orderObj.id}`);
+    }
+    if (orderObj.handover && orderObj.handover.photoData && orderObj.handover.photoData.startsWith("data:image/")) {
+      orderObj.handover.photoData = await uploadPhotoToStorageIfCloud(orderObj.handover.photoData, `gi/${orderObj.id}`);
+    }
+    if (Array.isArray(orderObj.parts)) {
+      for (const p of orderObj.parts) {
+        if (p.prPhotoData && p.prPhotoData.startsWith("data:image/")) {
+          p.prPhotoData = await uploadPhotoToStorageIfCloud(p.prPhotoData, `pr/${orderObj.id}`);
+        }
+      }
+    }
+    if (Array.isArray(orderObj.approvalHistory)) {
+      for (const h of orderObj.approvalHistory) {
+        if (h.photoData && h.photoData.startsWith("data:image/")) {
+          h.photoData = await uploadPhotoToStorageIfCloud(h.photoData, `approval/${orderObj.id}`);
+        }
+      }
+    }
+    if (Array.isArray(orderObj.handoverHistory)) {
+      for (const h of orderObj.handoverHistory) {
+        if (h.photoData && h.photoData.startsWith("data:image/")) {
+          h.photoData = await uploadPhotoToStorageIfCloud(h.photoData, `gi/${orderObj.id}`);
+        }
+      }
+    }
+
+    saveOrdersToLocalCache();
+
+    const rowPayload = {
+      id: orderObj.id,
+      wo_number: orderObj.woNumber || "-",
+      type: orderObj.type || "PM01",
+      equipment: orderObj.equipment || "",
+      damage_part: orderObj.damagePart || "",
+      requester: orderObj.requester || "",
+      priority: orderObj.priority || "Normal",
+      description: orderObj.desc || "",
+      step: orderObj.step || 0,
+      payload: orderObj,
+      updated_at: new Date().toISOString()
+    };
+
+    const { error } = await supabaseClient
+      .from('cmms_orders')
+      .upsert(rowPayload, { onConflict: 'id' });
+
+    if (error) throw error;
+    setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
+  } catch (err) {
+    console.error("Gagal sinkronisasi order:", err);
+    setCloudBadge('cloud-offline', '⚠️ Gagal Sync Cloud');
+  }
+}
+
+async function pushAllOrdersSilent() {
+  if (!isCloudConnected || !supabaseClient) return;
+  for (const o of orders) await syncOrderToCloud(o);
+}
+
+async function pushLocalOrdersToCloud() {
+  if (!isSuperUserUnlocked) {
+    requestRoleAccess('SUPERUSER', () => pushLocalOrdersToCloud());
+    return;
+  }
+  if (!isCloudConnected || !supabaseClient) {
+    alert("Harap simpan dan hubungkan URL & Anon Key Supabase terlebih dahulu.");
+    return;
+  }
+  await pushAllOrdersSilent();
+  alert(`Berhasil mengunggah ${orders.length} tiket ke database cloud Supabase!`);
+}
+
+async function manualRefreshCloud() {
+  if (!isCloudConnected || !supabaseClient) {
+    await initSupabaseConnection();
+    return;
+  }
+  setCloudBadge('cloud-syncing', '🔄 Memuat Data Cloud...');
+  const { data, error } = await supabaseClient
+    .from('cmms_orders')
+    .select('*')
+    .order('updated_at', { ascending: false });
+
+  if (!error && data) {
+    orders = data.map(r => r.payload);
+    syncWoSequenceFromOrders();
+    saveOrdersToLocalCache();
+    refreshAllViews();
+  }
+  await loadPrRequestsFromCloud();
+  await refreshTotalMasterSparepartsCount();
+  setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
+}
+
+function openCloudConfigModal() {
+  requestRoleAccess('SUPERUSER', () => {
+    const cfg = getStoredSupabaseConfig();
+    document.getElementById('sbUrlInput').value = cfg.url || DEFAULT_SUPABASE_URL;
+    document.getElementById('sbAnonKeyInput').value = cfg.anonKey || DEFAULT_SUPABASE_ANON_KEY;
+    document.getElementById('cloudConfigModal').classList.add('open');
+  });
+}
+
+function closeCloudConfigModal() { document.getElementById('cloudConfigModal').classList.remove('open'); }
+
+async function saveCloudConfig() {
+  if (!isSuperUserUnlocked) { requestRoleAccess('SUPERUSER', () => saveCloudConfig()); return; }
+  const url = document.getElementById('sbUrlInput').value.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+  const anonKey = document.getElementById('sbAnonKeyInput').value.trim();
+  if (!url || !anonKey) { alert("Harap isi Supabase Project URL dan Anon Key."); return; }
+  localStorage.setItem(LOCAL_STORAGE_SB_CONFIG_KEY, JSON.stringify({ url, anonKey }));
+  closeCloudConfigModal();
+  await initSupabaseConnection();
+  alert(isCloudConnected ? "✅ Berhasil terhubung ke Supabase Cloud Real-Time!" : "❌ Koneksi gagal.");
+}
+
+async function resetToDefaultCloudConfig() {
+  if (!isSuperUserUnlocked) { requestRoleAccess('SUPERUSER', () => resetToDefaultCloudConfig()); return; }
+  localStorage.removeItem(LOCAL_STORAGE_SB_CONFIG_KEY);
+  document.getElementById('sbUrlInput').value = DEFAULT_SUPABASE_URL;
+  document.getElementById('sbAnonKeyInput').value = DEFAULT_SUPABASE_ANON_KEY;
+  await initSupabaseConnection();
+  alert("Koneksi dikembalikan ke kredensial default proyek Supabase AMG.");
+}
+
+function copySetupSql() {
+  const sqlText = document.getElementById('setupSqlText').innerText;
+  navigator.clipboard.writeText(sqlText).then(() => {
+    alert("Skrip SQL berhasil disalin! Silakan tempel (Paste) dan Run di SQL Editor Supabase.");
+  });
+}
+
+function refreshAllViews() {
+  renderTable();
+  renderPrMonitoringTable();
+  if (isApprovalUnlocked) renderApprovalTab();
+  if (isWarehouseUnlocked) {
+    if (currentWarehouseSubView === 'STOCK') fetchMasterSparepartsPage(masterTablePage);
+    else renderWarehouseTab();
+  }
+  if (currentOrderId && document.getElementById('detailModal').classList.contains('open')) {
+    const activeOrder = orders.find(x => x.id === currentOrderId);
+    if (activeOrder) {
+      document.getElementById('modalTitle').innerText = `${activeOrder.id} | WO: ${activeOrder.woNumber} (${activeOrder.type})`;
+      renderModalStepperAndInfo(activeOrder);
+      renderStepAction(activeOrder);
+      document.getElementById('modalLogs').innerHTML = activeOrder.logs.map(l => `<li>${l}</li>`).join('');
+    }
+  }
+}
+
+let currentOrderId = null;
+let isPlannerUnlocked = false;
+let isExtraFormOpen = false;
+let isReturnFormOpen = false;
+let extraDraftItems = [];
+let returnDraftItems = [];
+
+let newEwoDraftPhotoData = "";
+let newEwoDraftPhotoName = "";
+
+let activeCameraOrderId = null;
+let activeCameraMode = "HANDOVER";
+let activeCameraPartIdx = -1;
+let activeCameraStream = null;
+let currentFacingMode = "environment";
+
+async function openCameraForPrPart(mode, idx) {
+  activeCameraMode = mode === 'MAIN' ? 'PR_MAIN' : 'PR_EXTRA';
+  activeCameraPartIdx = idx;
+  document.getElementById('cameraModalTitle').innerText = "📷 Ambil Foto Referensi Barang PR";
+  const modal = document.getElementById('cameraModal');
+  const statusEl = document.getElementById('cameraStatusText');
+  modal.classList.add('open');
+  statusEl.innerText = "Meminta izin akses kamera perangkat...";
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    statusEl.innerText = "Browser tidak mendukung akses kamera langsung. Gunakan tombol Kamera HP atau Pilih File.";
+    return;
+  }
+  await startCameraStream();
+}
+
+function handlePrPartPhotoUpload(mode, idx, inputEl) {
+  if (!inputEl.files || !inputEl.files[0]) return;
+  const file = inputEl.files[0];
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    const compressed = await compressImageDataUrl(e.target.result, 1024, 0.78);
+    if (mode === 'MAIN') {
+      const o = orders.find(x => x.id === currentOrderId);
+      if (o && o.parts[idx]) {
+        o.parts[idx].prPhotoData = compressed;
+        o.parts[idx].prPhotoName = file.name;
+        document.getElementById('partsContainer').innerHTML = renderPartsEditor(o);
+      }
+    } else {
+      if (extraDraftItems[idx]) {
+        extraDraftItems[idx].prPhotoData = compressed;
+        extraDraftItems[idx].prPhotoName = file.name;
+        const el = document.getElementById('extraDraftContainer');
+        if (el) el.innerHTML = renderExtraDraftRows();
+        syncConfirmAndReapprovalState();
+      }
+    }
+    inputEl.value = "";
+  };
+  reader.readAsDataURL(file);
+}
+
+function openDraftPrPhotoLightbox(mode, idx) {
+  let photoUrl = "";
+  let titleText = "🖼️ Preview Foto Referensi Barang PR";
+  if (mode === 'MAIN') {
+    const o = orders.find(x => x.id === currentOrderId);
+    if (o && o.parts[idx]) {
+      photoUrl = o.parts[idx].prPhotoData || "";
+      titleText = `🖼️ Foto Referensi Barang PR — ${o.parts[idx].name || 'Item'}`;
+    }
+  } else {
+    if (extraDraftItems[idx]) {
+      photoUrl = extraDraftItems[idx].prPhotoData || "";
+      titleText = `🖼️ Foto Referensi Barang PR Tambahan — ${extraDraftItems[idx].name || 'Item'}`;
+    }
+  }
+  if (!photoUrl) return;
+  document.getElementById('lightboxTitle').innerText = titleText;
+  document.getElementById('lightboxImage').src = photoUrl;
+  const dlBtn = document.getElementById('lightboxDownloadBtn');
+  dlBtn.href = photoUrl;
+  dlBtn.download = "foto_referensi_pr.jpg";
+  document.getElementById('lightboxCaption').innerHTML = `<strong>Referensi Pembelian (PR) untuk Planner</strong>`;
+  document.getElementById('photoLightboxModal').classList.add('open');
+}
+
+function renderNewEwoPhotoPreview() {
+  const wrap = document.getElementById('newEwoPhotoPreview');
+  if (!wrap) return;
+  if (newEwoDraftPhotoData) {
+    wrap.innerHTML = `
+      <img src="${newEwoDraftPhotoData}" class="photo-thumb" alt="Bukti Foto Kerusakan" onclick="openNewEwoDraftLightbox()">
+      <div>
+        <div style="font-size:0.8rem; color:#166534; font-weight:600;">✅ Foto bukti terlampir: ${newEwoDraftPhotoName}</div>
+        <div style="display:flex; gap:0.4rem; margin-top:4px;">
+          <button type="button" class="btn btn-sm btn-secondary" style="padding:2px 8px; font-size:0.74rem;" onclick="openNewEwoDraftLightbox()">🔍 Perbesar</button>
+          <button type="button" class="btn btn-sm btn-danger" style="padding:2px 8px; font-size:0.74rem;" onclick="clearNewEwoPhoto()">✕ Hapus Foto</button>
+        </div>
+      </div>
+    `;
+  } else {
+    wrap.innerHTML = `<span style="font-size:0.78rem; color:var(--muted);">Wajib melampirkan foto bukti kerusakan sebelum Submit EWO Online.</span>`;
+  }
+}
+
+function handleNewEwoPhotoUpload(inputEl) {
+  if (!inputEl.files || !inputEl.files[0]) return;
+  const file = inputEl.files[0];
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    newEwoDraftPhotoData = await compressImageDataUrl(e.target.result, 1024, 0.78);
+    newEwoDraftPhotoName = file.name;
+    inputEl.value = "";
+    renderNewEwoPhotoPreview();
+  };
+  reader.onerror = function() { alert("❌ Gagal membaca file gambar. Silakan coba file lain."); };
+  reader.readAsDataURL(file);
+}
+
+function clearNewEwoPhoto() { newEwoDraftPhotoData = ""; newEwoDraftPhotoName = ""; renderNewEwoPhotoPreview(); }
+
+function openNewEwoDraftLightbox() {
+  if (!newEwoDraftPhotoData) return;
+  document.getElementById('lightboxTitle').innerText = "🖼️ Preview Bukti Foto Kerusakan (EWO Baru)";
+  document.getElementById('lightboxImage').src = newEwoDraftPhotoData;
+  const dlBtn = document.getElementById('lightboxDownloadBtn');
+  dlBtn.href = newEwoDraftPhotoData;
+  dlBtn.download = newEwoDraftPhotoName || "bukti_kerusakan_ewo.jpg";
+  document.getElementById('lightboxCaption').innerHTML = `<strong>File:</strong> ${newEwoDraftPhotoName}`;
+  document.getElementById('photoLightboxModal').classList.add('open');
+}
+
+function openEwoDamagePhotoLightbox(orderId) {
+  const o = orders.find(x => x.id === orderId);
+  if (!o || !o.ewoPhotoData) { alert("Foto bukti kerusakan tidak tersedia."); return; }
+  document.getElementById('lightboxTitle').innerText = `🖼️ Bukti Foto Kerusakan — ${o.id} (${o.equipment})`;
+  document.getElementById('lightboxImage').src = o.ewoPhotoData;
+  const dlBtn = document.getElementById('lightboxDownloadBtn');
+  dlBtn.href = o.ewoPhotoData;
+  dlBtn.download = o.ewoPhotoName || `bukti_ewo_${o.id}.jpg`;
+  document.getElementById('lightboxCaption').innerHTML = `
+    <strong>Mesin / Area:</strong> ${o.equipment} &nbsp;|&nbsp;
+    <strong>Bagian Kerusakan:</strong> ${o.damagePart || '-'}<br>
+    <strong>Pelapor:</strong> ${o.requester} &nbsp;|&nbsp;
+    <strong>File:</strong> ${o.ewoPhotoName || 'Foto Kerusakan'}<br>
+    <strong>Deskripsi:</strong> ${o.desc}
+  `;
+  document.getElementById('photoLightboxModal').classList.add('open');
+}
+
+function getPreviousUniqCode(o, baseName) {
+  if (!o || !o.parts) return "";
+  const targetName = (baseName || "").trim().toLowerCase();
+  for (let i = o.parts.length - 1; i >= 0; i--) {
+    const p = o.parts[i];
+    if (!p.isReturn && p.uniqCode && p.uniqCode.trim() !== "") {
+      const pBase = (p.baseName || p.name || "").trim().toLowerCase();
+      if (pBase === targetName) return p.uniqCode.trim();
+    }
+  }
+  return "";
+}
+
+function openPhotoLightbox(orderId, historyIdx = -1) {
+  const o = orders.find(x => x.id === orderId);
+  if (!o) return;
+  let record = null;
+  if (historyIdx >= 0 && o.handoverHistory && o.handoverHistory[historyIdx]) {
+    record = o.handoverHistory[historyIdx];
+  } else if (o.handover && o.handover.photoData) {
+    record = {
+      label: "Preview Foto Aktif", picGudang: o.handover.picGudang, receiverName: o.handover.receiverName,
+      photoData: o.handover.photoData, photoName: o.handover.photoName, handoverTime: o.handover.handoverTime,
+      notes: o.handover.notes, itemsSummary: ""
+    };
+  }
+  if (!record || !record.photoData) { alert("Foto bukti serah terima tidak tersedia."); return; }
+
+  document.getElementById('lightboxTitle').innerText = `🖼️ Bukti Serah Terima (${record.label || 'GI'}) — ${o.id} (WO: ${o.woNumber})`;
+  document.getElementById('lightboxImage').src = record.photoData;
+  const dlBtn = document.getElementById('lightboxDownloadBtn');
+  dlBtn.href = record.photoData;
+  dlBtn.download = record.photoName || `bukti_serah_terima_${o.woNumber || o.id}.jpg`;
+
+  document.getElementById('lightboxCaption').innerHTML = `
+    <strong>Tahap:</strong> ${record.label || 'Serah Terima'} &nbsp;|&nbsp;
+    <strong>File:</strong> ${record.photoName || 'Foto Kamera'} &nbsp;|&nbsp;
+    <strong>Waktu:</strong> ${record.handoverTime || 'Belum diposting'}<br>
+    <strong>Diserahkan Oleh:</strong> ${record.picGudang || '-'} &nbsp;|&nbsp;
+    <strong>Diterima Oleh:</strong> ${record.receiverName || '-'}
+    ${record.itemsSummary ? `<br><strong>Material:</strong> ${record.itemsSummary}` : ''}
+    ${record.notes ? `<br><strong>Catatan:</strong> ${record.notes}` : ''}
+  `;
+  document.getElementById('photoLightboxModal').classList.add('open');
+}
+
+function closePhotoLightbox() { document.getElementById('photoLightboxModal').classList.remove('open'); document.getElementById('lightboxImage').src = ""; }
+
+function generateUniqueWoNumber() {
+  let candidate;
+  do {
+    woSequenceCounter++;
+    candidate = String(woSequenceCounter);
+  } while (orders.some(o => o.woNumber === candidate));
+  return candidate;
+}
+
+function activateTabDom(tab) {
+  document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).style.display = 'block';
+  const navBtn = document.getElementById('nav-' + tab);
+  if (navBtn) navBtn.classList.add('active');
+
+  if (tab === 'pr') loadPrRequestsFromCloud();
+  else if (tab === 'approval') renderApprovalTab();
+  else if (tab === 'warehouse') switchWarehouseSubView(currentWarehouseSubView);
+}
+
+function switchTab(tab) {
+  if (tab === 'approval') { requestRoleAccess('APPROVAL', () => activateTabDom('approval')); return; }
+  if (tab === 'warehouse') { requestRoleAccess('WAREHOUSE', () => activateTabDom('warehouse')); return; }
+  activateTabDom(tab);
+}
+
+function backToMonitoring() { activateTabDom('board'); }
+
+function calculateTotalManHours(o) {
+  if (!o.technicians || o.technicians.length === 0) return 0;
+  return o.technicians.reduce((sum, t) => sum + (parseFloat(t.hours) || 0), 0);
+}
+
+function renderStats() {
+  const total = orders.length;
+  const openEwo = orders.filter(o => o.step === 0).length;
+  const openPr = prRequestsList.filter(r => !(r.pr_number || "").trim()).length;
+  const pendingApproval = orders.filter(o => o.step === 2).length;
+  const pendingWarehouse = orders.filter(o => o.step === 4 && orderHasWarehouseGIItems(o)).length;
+  const teco = orders.filter(o => o.step >= 8).length;
+
+  const badgeApp = document.getElementById('approvalBadge');
+  if (badgeApp) { badgeApp.innerText = pendingApproval; badgeApp.style.display = pendingApproval > 0 ? 'inline-block' : 'none'; }
+
+  const badgeWh = document.getElementById('warehouseBadge');
+  if (badgeWh) { badgeWh.innerText = pendingWarehouse; badgeWh.style.display = pendingWarehouse > 0 ? 'inline-block' : 'none'; }
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="label">Total Tiket (PM01/PM02)</div><div class="val">${total}</div></div>
+    <div class="stat-card"><div class="label">Menunggu Create WO</div><div class="val" style="color:#0ea5e9">${openEwo}</div></div>
+    <div class="stat-card" style="cursor:pointer;" onclick="switchTab('pr')"><div class="label">🛒 Antrean PR (Planner)</div><div class="val" style="color:#d97706">${openPr}</div></div>
+    <div class="stat-card" style="cursor:pointer;" onclick="switchTab('approval')"><div class="label">${isApprovalUnlocked ? '🔓' : '🔒'} Approval WO</div><div class="val" style="color:#ea580c">${pendingApproval}</div></div>
+    <div class="stat-card" style="cursor:pointer;" onclick="switchTab('warehouse')"><div class="label">${isWarehouseUnlocked ? '🔓' : '🔒'} Antrean Gudang (GI)</div><div class="val" style="color:#7c3aed">${pendingWarehouse}</div></div>
+    <div class="stat-card"><div class="label">Selesai (TECO)</div><div class="val" style="color:#10b981">${teco}</div></div>
+  `;
+}
+
+async function openCameraForEwoCreate() {
+  activeCameraMode = "EWO_NEW"; activeCameraOrderId = null;
+  document.getElementById('cameraModalTitle').innerText = "📷 Ambil Foto Bukti Kerusakan (EWO)";
+  const modal = document.getElementById('cameraModal'); const statusEl = document.getElementById('cameraStatusText');
+  modal.classList.add('open'); statusEl.innerText = "Meminta izin akses kamera perangkat...";
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    statusEl.innerText = "Browser tidak mendukung akses kamera langsung. Gunakan tombol Kamera HP atau Pilih File.";
+    return;
+  }
+  await startCameraStream();
+}
+
+async function openCameraForApproval(orderId) {
+  activeCameraMode = "APPROVAL"; activeCameraOrderId = orderId;
+  document.getElementById('cameraModalTitle').innerText = "📷 Foto PIC Approval Work Order";
+  const modal = document.getElementById('cameraModal'); const statusEl = document.getElementById('cameraStatusText');
+  modal.classList.add('open'); statusEl.innerText = "Meminta izin akses kamera perangkat...";
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    statusEl.innerText = "Browser tidak mendukung akses kamera langsung. Gunakan tombol Kamera HP atau Pilih File.";
+    return;
+  }
+  await startCameraStream();
+}
+
+function handleApprovalPhotoUpload(orderId, inputEl) {
+  const o = orders.find(x => x.id === orderId);
+  if (!o || !inputEl.files || !inputEl.files[0]) return;
+  const file = inputEl.files[0];
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    o.approvalPhotoData = await compressImageDataUrl(e.target.result, 1024, 0.78);
+    o.approvalPhotoName = file.name;
+    inputEl.value = "";
+    renderApprovalTab();
+    if (currentOrderId === orderId) openModal(orderId);
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateApprovalPicName(orderId, val) {
+  const o = orders.find(x => x.id === orderId);
+  if (o) o.approvalPicName = val;
+}
+
+function openApprovalPhotoLightbox(orderId, historyIdx = -1) {
+  const o = orders.find(x => x.id === orderId);
+  if (!o) return;
+  let record = null;
+  if (historyIdx >= 0 && o.approvalHistory && o.approvalHistory[historyIdx]) {
+    record = o.approvalHistory[historyIdx];
+  } else if (o.approvalPhotoData) {
+    record = { label: "Preview Foto PIC Approval", approver: o.approvalPicName || "PIC Approver", photoData: o.approvalPhotoData, photoName: o.approvalPhotoName, approvedTime: "Belum diposting", note: "" };
+  }
+  if (!record || !record.photoData) { alert("Foto bukti approval tidak tersedia."); return; }
+  document.getElementById('lightboxTitle').innerText = `🖼️ Bukti Foto PIC Approval — ${o.id} (WO: ${o.woNumber})`;
+  document.getElementById('lightboxImage').src = record.photoData;
+  const dlBtn = document.getElementById('lightboxDownloadBtn');
+  dlBtn.href = record.photoData;
+  dlBtn.download = record.photoName || `bukti_approval_${o.woNumber || o.id}.jpg`;
+  document.getElementById('lightboxCaption').innerHTML = `
+    <strong>Tahap:</strong> ${record.label || 'Approval WO'} &nbsp;|&nbsp;
+    <strong>PIC Approver:</strong> ${record.approver || '-'} &nbsp;|&nbsp;
+    <strong>Waktu:</strong> ${record.approvedTime || '-'}<br>
+    <strong>File:</strong> ${record.photoName || 'Foto Kamera'}
+    ${record.note ? `<br><strong>Keterangan:</strong> ${record.note}` : ''}
+  `;
+  document.getElementById('photoLightboxModal').classList.add('open');
+}
+
+function renderApprovalHistoryBadges(o) {
+  if (!o.approvalHistory || o.approvalHistory.length === 0) return '';
+  return o.approvalHistory.map((h, idx) => `
+    <div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:0.5rem 0.75rem; border-radius:6px; font-size:0.8rem; margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+      <div>
+        <strong>✅ Bukti ${h.label}:</strong> Disetujui oleh <strong>${h.approver}</strong> (${h.approvedTime})
+        ${h.note ? `<div style="font-size:0.75rem; color:#065f46; margin-top:2px;">📝 ${h.note}</div>` : ''}
+      </div>
+      ${h.photoData ? `<button type="button" class="btn btn-sm btn-success" style="padding:3px 10px; font-size:0.76rem;" onclick="openApprovalPhotoLightbox('${o.id}', ${idx})">🖼️ Lihat Foto PIC Approval #${idx + 1}</button>` : ''}
+    </div>
+  `).join('');
+}
+
+async function openCameraForOrder(orderId) {
+  activeCameraMode = "HANDOVER"; activeCameraOrderId = orderId;
+  document.getElementById('cameraModalTitle').innerText = "📷 Ambil Foto Bukti Serah Terima";
+  const modal = document.getElementById('cameraModal'); const statusEl = document.getElementById('cameraStatusText');
+  modal.classList.add('open'); statusEl.innerText = "Meminta izin akses kamera perangkat...";
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    statusEl.innerText = "Browser tidak mendukung akses kamera langsung. Gunakan tombol Kamera HP atau Pilih File.";
+    return;
+  }
+  await startCameraStream();
+}
+
+async function startCameraStream() {
+  const videoEl = document.getElementById('cameraVideo');
+  const statusEl = document.getElementById('cameraStatusText');
+  stopCameraStream();
+  try {
+    activeCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: currentFacingMode } }, audio: false });
+  } catch (err1) {
+    try {
+      activeCameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    } catch (err2) {
+      statusEl.innerHTML = `<span style="color:#dc2626;">❌ Tidak dapat mengakses kamera (${err2.message}). Gunakan tombol <strong>📱 Kamera HP / Upload File</strong>.</span>`;
+      return;
+    }
+  }
+  videoEl.srcObject = activeCameraStream;
+  statusEl.innerText = "Kamera aktif. Arahkan ke objek lalu klik 'Jepret & Gunakan Foto'.";
+}
+
+function stopCameraStream() {
+  if (activeCameraStream) { activeCameraStream.getTracks().forEach(track => track.stop()); activeCameraStream = null; }
+  const videoEl = document.getElementById('cameraVideo');
+  if (videoEl) videoEl.srcObject = null;
+}
+
+async function switchCameraFacing() {
+  currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
+  await startCameraStream();
+}
+
+function captureCameraPhoto() {
+  const videoEl = document.getElementById('cameraVideo');
+  const canvasEl = document.getElementById('cameraCanvas');
+  if (!videoEl || !videoEl.videoWidth) { alert("Kamera belum siap."); return; }
+
+  let w = videoEl.videoWidth; let h = videoEl.videoHeight;
+  if (w > 1024) { h = Math.round((h * 1024) / w); w = 1024; }
+  canvasEl.width = w; canvasEl.height = h;
+  const ctx = canvasEl.getContext('2d');
+  ctx.drawImage(videoEl, 0, 0, w, h);
+
+  const nowStr = new Date().toLocaleString('id-ID');
+  const watermarkPrefix = activeCameraMode === "EWO_NEW" ? "CMMS AMG EWO" : (activeCameraMode === "APPROVAL" ? "CMMS AMG APPROVE" : (activeCameraMode.startsWith("PR_") ? "CMMS AMG PR" : "CMMS AMG GI"));
+  ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+  ctx.fillRect(10, h - 36, 310, 26);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "14px sans-serif";
+  ctx.fillText(`${watermarkPrefix}: ${nowStr}`, 18, h - 18);
+
+  const dataUrl = canvasEl.toDataURL("image/jpeg", 0.78);
+
+  if (activeCameraMode === "EWO_NEW") {
+    newEwoDraftPhotoData = dataUrl; newEwoDraftPhotoName = `bukti_ewo_${Date.now()}.jpg`;
+    closeCameraModal(); renderNewEwoPhotoPreview(); return;
+  }
+  if (activeCameraMode === "PR_MAIN") {
+    const oPr = orders.find(x => x.id === currentOrderId);
+    if (oPr && oPr.parts[activeCameraPartIdx]) {
+      oPr.parts[activeCameraPartIdx].prPhotoData = dataUrl;
+      oPr.parts[activeCameraPartIdx].prPhotoName = `foto_pr_${Date.now()}.jpg`;
+      document.getElementById('partsContainer').innerHTML = renderPartsEditor(oPr);
+    }
+    closeCameraModal(); return;
+  }
+  if (activeCameraMode === "PR_EXTRA") {
+    if (extraDraftItems[activeCameraPartIdx]) {
+      extraDraftItems[activeCameraPartIdx].prPhotoData = dataUrl;
+      extraDraftItems[activeCameraPartIdx].prPhotoName = `foto_pr_ext_${Date.now()}.jpg`;
+      const el = document.getElementById('extraDraftContainer');
+      if (el) el.innerHTML = renderExtraDraftRows();
+      syncConfirmAndReapprovalState();
+    }
+    closeCameraModal(); return;
+  }
+  if (activeCameraMode === "APPROVAL") {
+    const oApp = orders.find(x => x.id === activeCameraOrderId);
+    if (oApp) { oApp.approvalPhotoData = dataUrl; oApp.approvalPhotoName = `foto_pic_approve_${oApp.woNumber || oApp.id}_${Date.now()}.jpg`; }
+    const targetAppId = activeCameraOrderId;
+    closeCameraModal(); renderApprovalTab();
+    if (currentOrderId === targetAppId) openModal(targetAppId);
+    return;
+  }
+
+  const o = orders.find(x => x.id === activeCameraOrderId);
+  if (o) {
+    if (!o.handover) o.handover = {};
+    o.handover.photoData = dataUrl;
+    o.handover.photoName = `kamera_gi_${o.woNumber || o.id}_${Date.now()}.jpg`;
+  }
+  const targetId = activeCameraOrderId;
+  closeCameraModal(); renderWarehouseTab();
+  if (currentOrderId === targetId) openModal(targetId);
+}
+
+function closeCameraModal() { stopCameraStream(); document.getElementById('cameraModal').classList.remove('open'); activeCameraOrderId = null; }
+function triggerNativeCaptureInput(inputId) { const el = document.getElementById(inputId); if (el) el.click(); }
+
+function renderApprovalTab() {
+  const container = document.getElementById('approvalListContainer');
+  if (!container) return;
+  if (!isApprovalUnlocked) {
+    container.innerHTML = `<div style="text-align:center; padding:2.5rem 1rem; color:#9a3412; background:#fff7ed; border:1px dashed #fdba74; border-radius:8px;"><strong>🔒 Akses Portal Approval WO Terkunci</strong><br><button type="button" class="btn btn-warning btn-sm" style="margin-top:0.5rem;" onclick="switchTab('approval')">🔑 Masukkan Kode Akses Manager</button></div>`;
+    return;
+  }
+  const pendingList = orders.filter(o => o.step === 2);
+  if (pendingList.length === 0) {
+    container.innerHTML = `<div style="text-align:center; padding:2.5rem 1rem; color:var(--muted); border:1px dashed var(--border); border-radius:8px;"><strong>🎉 Tidak ada Work Order yang menunggu Approval saat ini.</strong></div>`;
+    return;
+  }
+
+  container.innerHTML = pendingList.map(o => {
+    const techList = o.technicians && o.technicians.length > 0 ? o.technicians.map(t => `<span class="badge-tech">👷 ${t.name}${t.role ? ' ('+t.role+')' : ''}</span>`).join('') : `<span style="color:var(--muted); font-style:italic;">Belum di-assign</span>`;
+    const partsTable = o.parts.length > 0 ? `
+      <table style="margin:0.5rem 0; font-size:0.82rem;">
+        <thead><tr><th>Sparepart</th><th>Qty</th><th>Ketersediaan</th><th>Uniq Code</th><th>Status Material</th></tr></thead>
+        <tbody>
+          ${o.parts.map(p => `<tr><td>${p.name}</td><td>${p.qty}</td><td>${p.stockStatus}${p.prNumber ? ` <span class="pr-tag">PR: ${p.prNumber}</span>` : ''}</td><td>${p.uniqCode ? `<span class="uniq-tag">${p.uniqCode}</span>` : '-'}</td><td><strong>${p.status}</strong></td></tr>`).join('')}
+        </tbody>
+      </table>` : `<p style="font-size:0.82rem; color:var(--muted);"><em>Tanpa kebutuhan sparepart.</em></p>`;
+
+    return `
+      <div class="approval-card ${o.reapprovalReason ? 'reapproval' : ''}">
+        <div class="approval-card-header">
+          <div>
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <strong style="font-size:1rem; color:var(--primary);">${o.id}</strong>
+              <span style="background:#e2e8f0; padding:2px 8px; border-radius:4px; font-size:0.8rem; font-weight:700;">WO: ${o.woNumber}</span>
+              <span style="font-weight:bold; color:${o.type==='PM02'?'#dc2626':'#1e3a8a'}; font-size:0.85rem;">${o.type}</span>
+              <span class="status st-2">4. Approval WO</span>
+            </div>
+            <div style="font-size:0.85rem; margin-top:0.35rem;"><strong>Mesin / Area:</strong> ${o.equipment} | <strong>Bagian:</strong> ${o.damagePart || '-'} | <strong>Pelapor:</strong> ${o.requester}</div>
+            <div style="font-size:0.85rem; color:#334155; margin-top:0.2rem;"><strong>Deskripsi:</strong> ${o.desc}</div>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('${o.id}')">🔍 Detail</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="rejectWoFromApprovalTab('${o.id}')">↩️ Reject</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="approveWoFromApprovalTab('${o.id}')">✅ Approve &amp; Release WO</button>
+          </div>
+        </div>
+        <div style="font-size:0.82rem; margin-bottom:0.4rem;"><strong>Tim Teknisi:</strong> ${techList}</div>
+        ${partsTable}
+        ${renderApprovalHistoryBadges(o)}
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:0.85rem; margin-top:0.65rem;">
+          <strong style="font-size:0.84rem; color:#166534;">📸 Verifikasi Foto PIC yang Approve (Wajib Sebelum Approve WO) *</strong>
+          <div class="form-grid" style="margin-top:0.5rem;">
+            <div class="form-group">
+              <label style="font-size:0.78rem;">Nama PIC yang Approve *</label>
+              <input type="text" placeholder="Nama Supervisor / Manager..." value="${o.approvalPicName || ''}" oninput="updateApprovalPicName('${o.id}', this.value)">
+            </div>
+            <div class="form-group">
+              <label style="font-size:0.78rem;">Foto PIC Approver *</label>
+              <div class="photo-action-group">
+                <button type="button" class="btn btn-purple btn-sm" onclick="openCameraForApproval('${o.id}')">📷 Kamera</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="triggerNativeCaptureInput('fileUploadAppTab_${o.id}')">📁 Pilih File</button>
+                <input type="file" id="fileUploadAppTab_${o.id}" accept="image/*" style="display:none;" onchange="handleApprovalPhotoUpload('${o.id}', this)">
+              </div>
+            </div>
+          </div>
+          <div class="photo-preview-wrap">
+            ${o.approvalPhotoData ? `<img src="${o.approvalPhotoData}" class="photo-thumb" onclick="openApprovalPhotoLightbox('${o.id}')"><span style="font-size:0.78rem; color:#166534; font-weight:600;">✅ Foto terlampir: ${o.approvalPhotoName}</span>` : `<span style="font-size:0.76rem; color:#991b1b; font-weight:600;">⚠️ Wajib foto PIC sebelum Approve.</span>`}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function approveWoFromApprovalTab(id) {
+  if (!isApprovalUnlocked) { requestRoleAccess('APPROVAL', () => approveWoFromApprovalTab(id)); return; }
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  const roleLabel = document.getElementById('approverRoleSelect') ? document.getElementById('approverRoleSelect').value : "Maintenance Manager";
+  const picName = (o.approvalPicName || "").trim();
+  if (!picName) { alert("❌ Harap isi Nama PIC yang Approve terlebih dahulu."); return; }
+  if (!o.approvalPhotoData) { alert("❌ PIC yang approve wajib foto!"); return; }
+
+  const approverFull = `${picName} (${roleLabel})`;
+  const now = new Date();
+  const timeStr = now.toLocaleDateString('id-ID') + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+  o.parts.forEach(p => {
+    if (p.status === "Menunggu Approval Tambahan") p.status = "Approved (Tambahan)";
+    if (p.status === "Menunggu Approval Retur") p.status = "Approved (Retur)";
+    if (p.isReturn && (!p.uniqCode || p.uniqCode.trim() === "")) p.uniqCode = getPreviousUniqCode(o, p.baseName);
+  });
+
+  const uploadedPhotoUrl = await uploadPhotoToStorageIfCloud(o.approvalPhotoData, `approval/${o.id}`);
+  if (!o.approvalHistory) o.approvalHistory = [];
+  const isReapp = Boolean(o.reapprovalReason);
+  const appLabel = isReapp ? `Re-Approval WO #${o.approvalHistory.length}` : "Approval WO Awal";
+  o.approvalHistory.push({ label: appLabel, approver: approverFull, approvedTime: timeStr, photoData: uploadedPhotoUrl, photoName: o.approvalPhotoName, note: o.reapprovalReason || "" });
+
+  const note = o.reapprovalReason ? ` (Re-Approval: ${o.reapprovalReason})` : "";
+  o.reapprovalReason = ""; o.approvalPhotoData = ""; o.approvalPhotoName = "";
+
+  if (!orderHasWarehouseGIItems(o)) {
+    o.parts.forEach(p => { if (p.stockStatus === "Butuh Pembelian (PR)") p.status = "Menunggu PR / Pembelian"; });
+    o.step = 6;
+    o.logs.push(`✅ Tahap "${appLabel}" disetujui oleh ${approverFull}${note} + Foto Bukti PIC -> Seluruh item berstatus PR (tanpa GI Gudang), langsung menuju tahap Confirmasi`);
+  } else {
+    o.step = 3;
+    o.logs.push(`✅ Tahap "${appLabel}" disetujui oleh ${approverFull}${note} + Foto Bukti PIC`);
+  }
+
+  await syncOrderToCloud(o);
+  renderTable(); renderApprovalTab(); renderWarehouseTab();
+}
+
+async function rejectWoFromApprovalTab(id) {
+  if (!isApprovalUnlocked) { requestRoleAccess('APPROVAL', () => rejectWoFromApprovalTab(id)); return; }
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  const reason = prompt(`Masukkan catatan penolakan untuk WO ${o.woNumber}:`, "Periksa kembali kebutuhan sparepart");
+  if (reason === null) return;
+  const approver = document.getElementById('approverRoleSelect').value || "Maintenance Manager";
+  o.step = 1;
+  o.logs.push(`❌ Approval WO ditolak oleh ${approver} (Alasan: ${reason || '-'}) -> Dikembalikan ke Create Barang Diminta`);
+  await syncOrderToCloud(o);
+  renderTable(); renderApprovalTab(); renderWarehouseTab();
+}
+
+function renderWarehouseTab() {
+  const container = document.getElementById('warehouseListContainer');
+  if (!container) return;
+  if (!isWarehouseUnlocked) {
+    container.innerHTML = `<div style="text-align:center; padding:2.5rem 1rem; color:#5b21b6; background:#f5f3ff; border:1px dashed #c4b5fd; border-radius:8px;"><strong>🔒 Akses Menu Gudang &amp; GI Terkunci</strong><br><button type="button" class="btn btn-purple btn-sm" style="margin-top:0.5rem;" onclick="switchTab('warehouse')">🔑 Masukkan Kode Akses Gudang</button></div>`;
+    return;
+  }
+
+  const filterVal = document.getElementById('warehouseFilter') ? document.getElementById('warehouseFilter').value : 'PENDING';
+  let list = [];
+  if (filterVal === 'PENDING') list = orders.filter(o => o.step === 4 && orderHasWarehouseGIItems(o));
+  else if (filterVal === 'COMPLETED') list = orders.filter(o => o.step >= 5 && orderHasWarehouseGIItems(o));
+  else list = orders.filter(o => o.step >= 4 && orderHasWarehouseGIItems(o));
+
+  if (list.length === 0) {
+    container.innerHTML = `<div style="text-align:center; padding:2.5rem 1rem; color:var(--muted); border:1px dashed var(--border); border-radius:8px;"><strong>📦 Tidak ada antrean serah terima barang Ready Stock pada filter ini.</strong><p style="font-size:0.84rem;">Barang berstatus <em>Butuh Pembelian (PR)</em> otomatis dipantau Planner dan tidak memerlukan konfirmasi Gudang.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(o => {
+    const isPending = o.step === 4;
+    const defaultReceiver = (o.handover && o.handover.receiverName) || (o.technicians && o.technicians[0] ? o.technicians[0].name : "");
+    const picGudang = (o.handover && o.handover.picGudang) || "";
+    const photoData = (o.handover && o.handover.photoData) || "";
+    const photoName = (o.handover && o.handover.photoName) || "";
+    const handoverNotes = (o.handover && o.handover.notes) || "";
+
+    o.parts.forEach(p => { if (p.isReturn && (!p.uniqCode || p.uniqCode.trim() === "")) p.uniqCode = getPreviousUniqCode(o, p.baseName); });
+
+    const partsRowsHtml = o.parts.length > 0 ? `
+      <table style="margin:0.5rem 0; font-size:0.82rem;">
+        <thead><tr><th>Sparepart</th><th>Qty</th><th>Status Material</th><th>Uniq Sparepart / Serial ID</th></tr></thead>
+        <tbody>
+          ${o.parts.map((p, idx) => {
+            if (p.stockStatus === "Butuh Pembelian (PR)") {
+              return `<tr style="background:#fffbeb;"><td><strong>${p.name}</strong><div style="font-size:0.74rem; color:#92400e;">🛒 Butuh Pembelian (PR)</div></td><td>${p.qty}</td><td><span class="pr-tag">Non-GI (PR)</span></td><td style="font-size:0.78rem; color:#92400e;"><em>Tidak perlu GI Gudang</em></td></tr>`;
+            }
+            const autoFilledFromPrev = p.isReturn && p.uniqCode;
+            return `
+              <tr>
+                <td><strong>${p.name}</strong><div style="font-size:0.74rem; color:var(--muted);">${p.stockStatus}</div></td>
+                <td>${p.qty}</td>
+                <td><strong>${p.status}</strong></td>
+                <td>${isPending ? `<input type="text" placeholder="Isi Uniq / Serial ID *" value="${p.uniqCode || ''}" oninput="updatePartUniqCode('${o.id}', ${idx}, this.value)" style="width:100%; font-family:monospace; font-size:0.82rem;">` : `<span class="uniq-tag">${p.uniqCode || '-'}</span>`}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>` : '';
+
+    return `
+      <div class="warehouse-card">
+        <div class="approval-card-header">
+          <div>
+            <strong style="font-size:1rem; color:var(--purple);">${o.id}</strong> | <strong>WO: ${o.woNumber}</strong> (${o.type})
+            <div style="font-size:0.85rem; margin-top:0.25rem;"><strong>Mesin / Area:</strong> ${o.equipment} | <strong>Bagian:</strong> ${o.damagePart || '-'}</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('${o.id}')">🔍 Detail WO</button>
+        </div>
+        ${partsRowsHtml}
+        ${renderHandoverHistoryBadges(o)}
+        ${isPending ? `
+          <div class="handover-box">
+            <strong style="font-size:0.86rem; color:#5b21b6;">📸 Form Berita Acara Serah Terima Barang Ready Stock</strong>
+            <div class="form-grid" style="margin-top:0.65rem;">
+              <div class="form-group"><label style="font-size:0.8rem;">Petugas Gudang *</label><input type="text" value="${picGudang}" oninput="updateHandoverField('${o.id}', 'picGudang', this.value)"></div>
+              <div class="form-group"><label style="font-size:0.8rem;">Nama Penerima *</label><input type="text" value="${defaultReceiver}" oninput="updateHandoverField('${o.id}', 'receiverName', this.value)"></div>
+            </div>
+            <div class="form-group" style="margin-top:0.75rem;">
+              <label style="font-size:0.8rem;">Foto Bukti Serah Terima *</label>
+              <div class="photo-action-group">
+                <button type="button" class="btn btn-purple btn-sm" onclick="openCameraForOrder('${o.id}')">📷 Kamera</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="triggerNativeCaptureInput('fileUploadWh_${o.id}')">📁 Pilih File</button>
+                <input type="file" id="fileUploadWh_${o.id}" accept="image/*" style="display:none;" onchange="handleHandoverPhotoUpload('${o.id}', this)">
+              </div>
+            </div>
+            <div class="photo-preview-wrap">
+              ${photoData ? `<img src="${photoData}" class="photo-thumb" onclick="openPhotoLightbox('${o.id}')"><span style="font-size:0.8rem; color:#166534; font-weight:600;">✅ Foto terlampir: ${photoName}</span>` : `<span style="font-size:0.78rem; color:var(--muted);">Belum ada foto serah terima.</span>`}
+            </div>
+            <div class="form-group" style="margin-top:0.65rem;"><label style="font-size:0.8rem;">Catatan Gudang</label><input type="text" value="${handoverNotes}" oninput="updateHandoverField('${o.id}', 'notes', this.value)"></div>
+            <div style="margin-top:1rem; text-align:right;"><button type="button" class="btn btn-purple" onclick="submitWarehouseHandover('${o.id}')">📤 Konfirmasi Serah Terima &amp; Posting GI ➡️</button></div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function updatePartUniqCode(orderId, partIdx, val) {
+  const o = orders.find(x => x.id === orderId);
+  if (o && o.parts[partIdx]) o.parts[partIdx].uniqCode = val;
+}
+
+function updateHandoverField(orderId, field, val) {
+  const o = orders.find(x => x.id === orderId);
+  if (!o) return;
+  if (!o.handover) o.handover = {};
+  o.handover[field] = val;
+}
+
+function handleHandoverPhotoUpload(orderId, inputEl) {
+  const o = orders.find(x => x.id === orderId);
+  if (!o || !inputEl.files || !inputEl.files[0]) return;
+  const file = inputEl.files[0];
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    if (!o.handover) o.handover = {};
+    o.handover.photoData = await compressImageDataUrl(e.target.result, 1024, 0.78);
+    o.handover.photoName = file.name;
+    inputEl.value = "";
+    renderWarehouseTab();
+    if (currentOrderId === orderId) openModal(orderId);
+  };
+  reader.readAsDataURL(file);
+}
+
+async function submitWarehouseHandover(orderId) {
+  if (!isWarehouseUnlocked) { requestRoleAccess('WAREHOUSE', () => submitWarehouseHandover(orderId)); return; }
+  const o = orders.find(x => x.id === orderId);
+  if (!o) return;
+  if (!o.handover) o.handover = {};
+  if (!o.handover.receiverName && o.technicians && o.technicians[0]) o.handover.receiverName = o.technicians[0].name;
+
+  for (const p of o.parts) {
+    if (!isItemRequiredForWarehouseGI(p)) continue;
+    if (!p.uniqCode || p.uniqCode.trim() === "") {
+      alert(`Harap isi kode Uniq Sparepart untuk barang Ready Stock "${p.name}".`);
+      return;
+    }
+  }
+  if (!o.handover.picGudang || !o.handover.picGudang.trim()) { alert("Harap isi Nama Petugas Gudang."); return; }
+  if (!o.handover.receiverName || !o.handover.receiverName.trim()) { alert("Harap isi Nama Penerima."); return; }
+  if (!o.handover.photoData) { alert("Harap lampirkan Foto Bukti Serah Terima Barang."); return; }
+
+  const now = new Date();
+  const timeStr = now.toLocaleDateString('id-ID') + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  o.handover.handoverTime = timeStr;
+  const uploadedGiPhotoUrl = await uploadPhotoToStorageIfCloud(o.handover.photoData, `gi/${o.id}`);
+  o.handover.photoData = uploadedGiPhotoUrl;
+
+  const batchItemsSummary = [];
+  o.parts.forEach(p => {
+    if (!isItemRequiredForWarehouseGI(p)) {
+      if (p.stockStatus === "Butuh Pembelian (PR)") p.status = "Menunggu PR / Pembelian";
+      return;
+    }
+    batchItemsSummary.push(`${p.name} (${Math.abs(p.qty)} pcs) [Uniq: ${p.uniqCode.trim()}]`);
+    p.status = p.isReturn ? "Returned to Store" : (p.code === "EXT" ? "GI Tambahan" : "GI Done");
+  });
+
+  if (!o.handoverHistory) o.handoverHistory = [];
+  const batchNo = o.handoverHistory.length + 1;
+  const batchLabel = batchNo === 1 ? "GI Awal" : `GI Tambahan / Retur #${batchNo - 1}`;
+  const finalSummaryText = batchItemsSummary.join('; ');
+
+  o.handoverHistory.push({
+    batchNo, label: batchLabel, picGudang: o.handover.picGudang.trim(), receiverName: o.handover.receiverName.trim(),
+    photoData: uploadedGiPhotoUrl, photoName: o.handover.photoName, handoverTime: timeStr,
+    notes: (o.handover.notes || "").trim(), itemsSummary: finalSummaryText
+  });
+
+  o.handover.isRehandover = false; o.handover.rehandoverReason = "";
+  o.step = 5;
+  o.logs.push(`🏭 ${batchLabel} & Serah Terima Gudang diposting oleh ${o.handover.picGudang} kepada ${o.handover.receiverName} (${finalSummaryText})`);
+
+  await syncOrderToCloud(o);
+  alert(`Serah terima barang Ready Stock & Good Issue (GI) untuk WO ${o.woNumber} berhasil diposting!`);
+  renderTable(); renderWarehouseTab();
+  if (currentOrderId === orderId) openModal(orderId);
+}
+
+function resetBoardFilters() {
+  document.getElementById('filterType').value = 'ALL';
+  document.getElementById('filterStep').value = 'ALL';
+  document.getElementById('filterEquipDamage').value = '';
+  document.getElementById('filterRequester').value = '';
+  document.getElementById('filterEwoNum').value = '';
+  document.getElementById('filterWoNum').value = '';
+  renderTable();
+}
+
+function renderTable() {
+  const fType = document.getElementById('filterType').value;
+  const fStep = document.getElementById('filterStep').value;
+  const fEquipDamage = (document.getElementById('filterEquipDamage')?.value || '').trim().toLowerCase();
+  const fRequester = (document.getElementById('filterRequester')?.value || '').trim().toLowerCase();
+  const fEwoNum = (document.getElementById('filterEwoNum')?.value || '').trim().toLowerCase();
+  const fWoNum = (document.getElementById('filterWoNum')?.value || '').trim().toLowerCase();
+
+  const tbody = document.getElementById('woTableBody');
+  tbody.innerHTML = '';
+
+  const filteredOrders = orders.filter(o => {
+    if (fType !== 'ALL' && o.type !== fType) return false;
+    if (fStep !== 'ALL') {
+      if (fStep === '7') { if (o.step < 7) return false; }
+      else if (o.step.toString() !== fStep) return false;
+    }
+    if (fEquipDamage && !`${o.equipment || ''} ${o.damagePart || ''} ${o.desc || ''}`.toLowerCase().includes(fEquipDamage)) return false;
+    if (fRequester && !(o.requester || '').toLowerCase().includes(fRequester)) return false;
+    if (fEwoNum && !(o.id || '').toLowerCase().includes(fEwoNum)) return false;
+    if (fWoNum && !(o.woNumber || '').toLowerCase().includes(fWoNum)) return false;
+    return true;
+  });
+
+  const countBadge = document.getElementById('filterResultCount');
+  if (countBadge) countBadge.innerText = `Menampilkan ${filteredOrders.length} dari ${orders.length} tiket`;
+
+  if (filteredOrders.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:2rem; color:var(--muted);">Tidak ditemukan data EWO / WO yang sesuai dengan kriteria pencarian filter.</td></tr>`;
+    renderStats();
+    return;
+  }
+
+  filteredOrders.forEach(o => {
+    const isCompleted = o.step >= 8;
+    const stepIdxDisplay = Math.min(o.step, 7);
+    const lockPrefix = (o.step === 2 && !isApprovalUnlocked) || (o.step === 4 && !isWarehouseUnlocked) ? "🔒 " : "";
+    const actionLabel = isCompleted ? "Lihat Riwayat" : `${lockPrefix}Proses: ${STEPS[stepIdxDisplay]}`;
+    const btnClass = isCompleted ? "btn-sm" : "btn-primary btn-sm";
+    const totalHrs = calculateTotalManHours(o);
+    const techSummary = o.technicians && o.technicians.length > 0
+      ? `${o.technicians.length} Teknisi (${o.technicians.map(t => t.hours > 0 ? `${t.name}: ${t.hours}j` : t.name).join(', ')})` +
+        (totalHrs > 0 ? `<div style="font-size:0.75rem; color:#15803d; font-weight:700;">Total: ${totalHrs} Jam</div>` : '')
+      : `<span style="color:var(--muted); font-style:italic;">Belum ditentukan</span>`;
+
+    tbody.innerHTML += `
+      <tr>
+        <td><strong>${o.id}</strong></td>
+        <td>${o.woNumber}</td>
+        <td><span style="font-weight:bold; color:${o.type==='PM02'?'#dc2626':'#1e3a8a'}">${o.type}</span></td>
+        <td>
+          <strong>${o.equipment}</strong>
+          <div style="font-size:0.78rem; color:#1e40af; font-weight:600;">Bagian: ${o.damagePart || '-'}</div>
+          <div style="font-size:0.76rem; color:var(--muted);">${o.desc}</div>
+          ${o.ewoPhotoData ? `<button type="button" class="btn btn-sm btn-secondary" style="margin-top:4px; padding:2px 7px; font-size:0.72rem;" onclick="openEwoDamagePhotoLightbox('${o.id}')">🖼️ Foto Temuan EWO</button>` : ''}
+        </td>
+        <td style="font-size:0.84rem; font-weight:600;">${o.requester || '-'}</td>
+        <td style="font-size:0.82rem;">${techSummary}</td>
+        <td><span class="status st-${stepIdxDisplay}">${isCompleted ? "8. TECO (Selesai)" : (stepIdxDisplay + 1) + ". " + STEPS[stepIdxDisplay]}</span></td>
+        <td><button class="btn ${btnClass}" onclick="openModal('${o.id}')">${actionLabel}</button></td>
+      </tr>
+    `;
+  });
+  renderStats();
+}
+
+async function createEWO(e) {
+  e.preventDefault();
+  if (!newEwoDraftPhotoData) { alert("❌ Bukti foto kerusakan wajib diisi!"); return; }
+  const submitBtn = document.getElementById('btnSubmitEwo');
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.innerText = "Mengunggah & Menyimpan..."; }
+
+  try {
+    let maxNum = orders.length;
+    orders.forEach(item => {
+      const m = (item.id || "").match(/EWO-\d+-(\d+)/);
+      if (m) { const parsed = parseInt(m[1], 10); if (!isNaN(parsed) && parsed > maxNum) maxNum = parsed; }
+    });
+    const num = String(maxNum + 1).padStart(3, '0');
+    const newId = `EWO-2026-${num}`;
+    const equipVal = document.getElementById('ewoEquip').value.trim();
+    const damageVal = document.getElementById('ewoDamagePart').value.trim();
+    const reqVal = document.getElementById('ewoRequester').value.trim();
+    const uploadedEwoPhoto = await uploadPhotoToStorageIfCloud(newEwoDraftPhotoData, `ewo/${newId}`);
+
+    const newOrder = {
+      id: newId, woNumber: "-", type: document.getElementById('ewoType').value,
+      equipment: equipVal, damagePart: damageVal, ewoPhotoData: uploadedEwoPhoto, ewoPhotoName: newEwoDraftPhotoName,
+      approvalHistory: [], approvalPhotoData: "", approvalPhotoName: "", approvalPicName: "",
+      requester: reqVal, priority: document.getElementById('ewoPriority').value, desc: document.getElementById('ewoDesc').value.trim(),
+      step: 0, reapprovalReason: "", technicians: [], parts: [], handoverHistory: [],
+      handover: { picGudang: "", receiverName: "", photoData: "", photoName: "", handoverTime: "", notes: "", isRehandover: false, rehandoverReason: "" },
+      workHours: 0, techNotes: "",
+      logs: [`EWO Online dibuat oleh ${reqVal} (Mesin/Area: ${equipVal} | Bagian Kerusakan: ${damageVal} + Bukti Foto Kerusakan)`]
+    };
+    orders.unshift(newOrder);
+    await syncOrderToCloud(newOrder);
+    e.target.reset(); clearNewEwoPhoto();
+    alert(`Berhasil membuat ${newOrder.id}!`);
+    backToMonitoring(); renderTable();
+  } finally {
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = "Submit EWO Online 🚀"; }
+  }
+}
+
+function renderModalStepperAndInfo(o) {
+  let stepperHtml = '';
+  const isNoPartsSkipped = o.parts.length === 0 && o.step >= 6;
+  const isAllPrSkipped = o.parts.length > 0 && !orderHasWarehouseGIItems(o) && o.step >= 6;
+  STEPS.forEach((s, idx) => {
+    const isSkippedStep = (isNoPartsSkipped && (idx === 3 || idx === 4 || idx === 5)) || (isAllPrSkipped && (idx === 4 || idx === 5));
+    let cls = idx < o.step ? 'done' : (idx === o.step ? 'active' : '');
+    let circleContent = idx < o.step ? (isSkippedStep ? '—' : '✓') : (idx + 1);
+    let circleStyle = isSkippedStep ? 'background:#94a3b8; color:#ffffff;' : '';
+    let labelText = isSkippedStep ? `${s} (Lewati)` : s;
+    stepperHtml += `<div class="step-item ${cls}"><div class="step-circle" style="${circleStyle}">${circleContent}</div><div class="step-label">${labelText}</div></div>`;
+  });
+  document.getElementById('modalStepper').innerHTML = stepperHtml;
+
+  const techBadges = o.technicians && o.technicians.length > 0
+    ? o.technicians.map(t => `<span class="badge-tech">👷 ${t.name}${t.role ? ' ('+t.role+')' : ''}${t.hours > 0 ? ' — ' + t.hours + ' Jam' : ''}</span>`).join('')
+    : `<span style="color:var(--muted); font-style:italic;">Belum ada teknisi yang di-assign</span>`;
+
+  document.getElementById('modalInfo').innerHTML = `
+    <strong>Mesin / Area:</strong> ${o.equipment} &nbsp;|&nbsp;
+    <strong>Bagian Kerusakan:</strong> ${o.damagePart || '-'} &nbsp;|&nbsp;
+    <strong>Pelapor:</strong> ${o.requester} &nbsp;|&nbsp;
+    <strong>Prioritas:</strong> ${o.priority}<br>
+    <strong>Deskripsi:</strong> ${o.desc}
+    ${o.ewoPhotoData ? `&nbsp; <button type="button" class="btn btn-sm btn-secondary" style="padding:2px 8px; font-size:0.74rem;" onclick="openEwoDamagePhotoLightbox('${o.id}')">🖼️ Lihat Foto Kerusakan EWO</button>` : ''}<br>
+    <div style="margin-top:6px;"><strong>Tim Teknisi (${o.technicians.length} Orang):</strong> ${techBadges}</div>
+    ${o.approvalHistory && o.approvalHistory.length > 0 ? `<div style="margin-top:6px;">${renderApprovalHistoryBadges(o)}</div>` : ''}
+  `;
+}
+
+function openModal(id) {
+  currentOrderId = id; isPlannerUnlocked = false; isExtraFormOpen = false; isReturnFormOpen = false;
+  const o = orders.find(x => x.id === id);
+  extraDraftItems = [{ code: "EXT", name: "", qty: 1, stockStatus: "Ready Stock", masterStock: null, prPhotoData: "", prPhotoName: "" }];
+  const eligible = getEligibleReturnItems(o);
+  returnDraftItems = eligible.length > 0 ? [{ name: eligible[0].name, qty: 1 }] : [];
+  document.getElementById('detailModal').classList.add('open');
+  document.getElementById('modalTitle').innerText = `${o.id} | WO: ${o.woNumber} (${o.type})`;
+  renderModalStepperAndInfo(o);
+  renderStepAction(o);
+  document.getElementById('modalLogs').innerHTML = o.logs.map(l => `<li>${l}</li>`).join('');
+}
+
+async function goPreviousStep() {
+  const o = orders.find(x => x.id === currentOrderId);
+  if (!o || o.step <= 0) { closeModal(); return; }
+  if (o.step >= 8) {
+    const pwd = prompt("🔒 Otorisasi Planner: Masukkan kode password Planner untuk melakukan Re-Open TECO:");
+    if (pwd !== PLANNER_PASSWORD) { alert("❌ Password salah!"); return; }
+  }
+  const fromStepName = o.step >= 8 ? "TECO (Selesai)" : STEPS[o.step];
+  let prevStepIdx = o.step - 1;
+  if (o.step === 6 && o.parts.length === 0) prevStepIdx = 1;
+  else if (o.step === 6 && !orderHasWarehouseGIItems(o)) prevStepIdx = 2;
+  const toStepName = STEPS[prevStepIdx];
+  if (!confirm(`Kembalikan status WO dari tahap "${fromStepName}" ke tahap sebelumnya "${toStepName}"?`)) return;
+
+  if (o.step === 1) o.woNumber = "-";
+  else if (o.step === 5) o.parts.forEach(p => { if (p.status === "GI Done") p.status = "Diminta"; });
+  else if (o.step === 7) o.workHours = 0;
+
+  o.step = prevStepIdx;
+  o.logs.push(`⬅️ Flow dikembalikan (Back) dari "${fromStepName}" ke "${toStepName}"`);
+  await syncOrderToCloud(o);
+  openModal(o.id); renderTable(); renderApprovalTab(); renderWarehouseTab();
+}
+
+function getEligibleReturnItems(o) {
+  const issuedMap = {};
+  o.parts.forEach(p => {
+    if (!p.isReturn && (p.status === "GI Done" || p.status === "GI Tambahan" || p.status === "Menunggu Approval Tambahan")) {
+      const baseName = p.baseName || p.name;
+      issuedMap[baseName] = (issuedMap[baseName] || 0) + Number(p.qty);
+    } else if (p.isReturn) {
+      const baseName = p.baseName;
+      issuedMap[baseName] = (issuedMap[baseName] || 0) - Math.abs(Number(p.qty));
+    }
+  });
+  return Object.entries(issuedMap).filter(([_, netQty]) => netQty > 0).map(([name, maxQty]) => ({ name, maxQty }));
+}
+
+function hasSparepartModification() {
+  const hasAddedParts = isExtraFormOpen && extraDraftItems.some(item => item.name && item.name.trim() !== "");
+  const hasReturnedParts = isReturnFormOpen && returnDraftItems.some(row => row.name && (parseInt(row.qty) || 0) > 0);
+  return hasAddedParts || hasReturnedParts;
+}
+
+function syncConfirmAndReapprovalState() {
+  const btnRequestReapproval = document.getElementById('btnRequestReapproval');
+  const btnSubmitConfirm = document.getElementById('btnSubmitConfirm');
+  const lockBanner = document.getElementById('confirmLockWarning');
+  if (!btnRequestReapproval || !btnSubmitConfirm || !lockBanner) return;
+
+  if (hasSparepartModification()) {
+    btnRequestReapproval.disabled = false; btnRequestReapproval.classList.remove('btn-disabled');
+    btnSubmitConfirm.disabled = true; btnSubmitConfirm.classList.add('btn-disabled');
+    lockBanner.style.display = 'block';
+  } else {
+    btnRequestReapproval.disabled = true; btnRequestReapproval.classList.add('btn-disabled');
+    btnSubmitConfirm.disabled = false; btnSubmitConfirm.classList.remove('btn-disabled');
+    lockBanner.style.display = 'none';
+  }
+}
+
+function renderTechniciansEditor(o) {
+  if (!o.technicians || o.technicians.length === 0) return `<p style="font-size:0.82rem; color:var(--muted); margin:0.4rem 0;">Belum ada nama teknisi.</p>`;
+  return o.technicians.map((t, i) => `
+    <div class="tech-row">
+      <input type="text" placeholder="Nama Teknisi ke-${i+1} *" value="${t.name}" onchange="updateTech(${i}, 'name', this.value)">
+      <input type="text" placeholder="Peran (Mekanik / Elektrik / Helper)" value="${t.role || ''}" onchange="updateTech(${i}, 'role', this.value)">
+      <button type="button" class="btn btn-danger btn-sm" onclick="removeTech(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function renderTechniciansConfirmEditor(o) {
+  if (!o.technicians || o.technicians.length === 0) return `<p style="font-size:0.82rem; color:var(--muted);">Belum ada teknisi di-assign.</p>`;
+  return o.technicians.map((t, i) => `
+    <div class="tech-hour-row">
+      <input type="text" placeholder="Nama Teknisi *" value="${t.name}" onchange="updateTech(${i}, 'name', this.value)">
+      <input type="text" placeholder="Peran" value="${t.role || ''}" onchange="updateTech(${i}, 'role', this.value)">
+      <input type="number" step="0.5" min="0.5" placeholder="Jam" value="${t.hours || ''}" oninput="updateTechHours(${i}, this.value)">
+      <button type="button" class="btn btn-danger btn-sm" onclick="removeTechConfirm(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function addTechRow() { const o = orders.find(x => x.id === currentOrderId); o.technicians.push({ name: "", role: "", hours: 0 }); document.getElementById('techContainer').innerHTML = renderTechniciansEditor(o); }
+function addTechConfirmRow() { const o = orders.find(x => x.id === currentOrderId); o.technicians.push({ name: "", role: "", hours: 1 }); document.getElementById('techConfirmContainer').innerHTML = renderTechniciansConfirmEditor(o); refreshTotalHoursBadge(o); }
+function updateTech(idx, field, val) { orders.find(x => x.id === currentOrderId).technicians[idx][field] = val; }
+function updateTechHours(idx, val) { const o = orders.find(x => x.id === currentOrderId); o.technicians[idx].hours = parseFloat(val) || 0; refreshTotalHoursBadge(o); }
+function refreshTotalHoursBadge(o) { const badge = document.getElementById('totalManHoursDisplay'); if (badge) badge.innerText = `${calculateTotalManHours(o)} Jam (${o.technicians.length} Teknisi)`; }
+function removeTech(idx) { const o = orders.find(x => x.id === currentOrderId); o.technicians.splice(idx, 1); document.getElementById('techContainer').innerHTML = renderTechniciansEditor(o); }
+function removeTechConfirm(idx) { const o = orders.find(x => x.id === currentOrderId); o.technicians.splice(idx, 1); document.getElementById('techConfirmContainer').innerHTML = renderTechniciansConfirmEditor(o); refreshTotalHoursBadge(o); }
+
+function renderExtraDraftRows() {
+  return extraDraftItems.map((item, idx) => {
+    const isPr = item.stockStatus === "Butuh Pembelian (PR)";
+    const prPhotoBlock = isPr ? `
+      <div class="pr-photo-box">
+        <div>
+          <strong style="font-size:0.78rem; color:#92400e;">📸 Wajib Foto Barang untuk Referensi PR Planner (Tanpa GI Gudang) *</strong>
+          <div style="font-size:0.74rem; color:#78350f;">${item.prPhotoData ? `✅ Foto terlampir: ${item.prPhotoName || 'foto_pr.jpg'}` : `⚠️ Belum ada foto barang PR (wajib dilampirkan).`}</div>
+        </div>
+        <div class="photo-action-group">
+          ${item.prPhotoData ? `<img src="${item.prPhotoData}" class="photo-thumb" style="width:44px; height:44px;" onclick="openDraftPrPhotoLightbox('EXTRA', ${idx})">` : ''}
+          <button type="button" class="btn btn-purple btn-sm" style="padding:3px 8px; font-size:0.74rem;" onclick="openCameraForPrPart('EXTRA', ${idx})">📷 Kamera</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:0.74rem;" onclick="triggerNativeCaptureInput('filePrExtra_${idx}')">📁 Upload</button>
+          <input type="file" id="filePrExtra_${idx}" accept="image/*" style="display:none;" onchange="handlePrPartPhotoUpload('EXTRA', ${idx}, this)">
+        </div>
+      </div>` : '';
+
+    return `
+      <div class="part-row">
+        <div class="ac-wrapper">
+          <input type="text" id="extraNameInput_${idx}" autocomplete="off" placeholder="Ketik Kode MID / Material Description ke-${idx+1} *" value="${item.name}" oninput="updateExtraDraft(${idx}, 'name', this.value); triggerServerPartSearch('EXTRA', ${idx}, this.value);" onfocus="triggerServerPartSearch('EXTRA', ${idx}, this.value)" style="width:100%;">
+          <div id="extraAcDropdown_${idx}" class="ac-dropdown"></div>
+          <div id="extraStockHint_${idx}">${getStockHintHtmlForPart(item, item.qty)}</div>
+        </div>
+        <input type="number" min="1" placeholder="Qty *" value="${item.qty}" oninput="updateExtraDraft(${idx}, 'qty', this.value)">
+        <select id="extraStockSelect_${idx}" onchange="updateExtraDraft(${idx}, 'stockStatus', this.value)">
+          <option value="Ready Stock" ${item.stockStatus==='Ready Stock'?'selected':''}>Ready Stock</option>
+          <option value="Butuh Pembelian (PR)" ${item.stockStatus==='Butuh Pembelian (PR)'?'selected':''}>Butuh Beli (PR)</option>
+        </select>
+        ${extraDraftItems.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeExtraDraftRow(${idx})">✕</button>` : `<span style="width:28px; display:inline-block;"></span>`}
+        ${prPhotoBlock}
+      </div>
+    `;
+  }).join('');
+}
+
+function addExtraDraftRow() { extraDraftItems.push({ code: "EXT", name: "", qty: 1, stockStatus: "Ready Stock", masterStock: null, prPhotoData: "", prPhotoName: "" }); const el = document.getElementById('extraDraftContainer'); if (el) el.innerHTML = renderExtraDraftRows(); syncConfirmAndReapprovalState(); }
+
+function updateExtraDraft(idx, field, val) {
+  if (!extraDraftItems[idx]) return;
+  if (field === 'qty') {
+    extraDraftItems[idx].qty = Math.max(1, parseInt(val) || 1);
+    if (typeof extraDraftItems[idx].masterStock === 'number') {
+      extraDraftItems[idx].stockStatus = extraDraftItems[idx].masterStock >= extraDraftItems[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
+    }
+    const el = document.getElementById('extraDraftContainer'); if (el) el.innerHTML = renderExtraDraftRows();
+  } else if (field === 'name') {
+    extraDraftItems[idx].name = val; extraDraftItems[idx].code = "EXT"; extraDraftItems[idx].masterStock = null;
+    const hintEl = document.getElementById(`extraStockHint_${idx}`); if (hintEl) hintEl.innerHTML = getStockHintHtmlForPart(extraDraftItems[idx], extraDraftItems[idx].qty);
+  } else {
+    extraDraftItems[idx][field] = val;
+    const el = document.getElementById('extraDraftContainer'); if (el) el.innerHTML = renderExtraDraftRows();
+  }
+  syncConfirmAndReapprovalState();
+}
+
+function removeExtraDraftRow(idx) { extraDraftItems.splice(idx, 1); const el = document.getElementById('extraDraftContainer'); if (el) el.innerHTML = renderExtraDraftRows(); syncConfirmAndReapprovalState(); }
+
+function renderReturnDraftRows(o) {
+  const eligible = getEligibleReturnItems(o);
+  if (eligible.length === 0) return "";
+  const chosenSoFar = new Set();
+  return returnDraftItems.map((row, idx) => {
+    const availableForThisRow = eligible.filter(item => !chosenSoFar.has(item.name));
+    if (availableForThisRow.length === 0) return "";
+    let selectedObj = availableForThisRow.find(e => e.name === row.name);
+    if (!selectedObj) { selectedObj = availableForThisRow[0]; row.name = selectedObj.name; if (row.qty > selectedObj.maxQty) row.qty = 1; }
+    chosenSoFar.add(selectedObj.name);
+    const optionsHtml = availableForThisRow.map(item => `<option value="${item.name}" ${item.name === selectedObj.name ? 'selected' : ''}>${item.name} (Maks. Retur: ${item.maxQty} pcs)</option>`).join('');
+    return `
+      <div class="return-row">
+        <select onchange="updateReturnDraftName(${idx}, this.value)">${optionsHtml}</select>
+        <input type="number" min="1" max="${selectedObj.maxQty}" value="${row.qty}" oninput="updateReturnDraftQty(${idx}, this.value)">
+        ${returnDraftItems.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeReturnDraftRow(${idx})">✕</button>` : `<span style="width:28px; display:inline-block;"></span>`}
+      </div>
+    `;
+  }).join('');
+}
+
+function addReturnDraftRow() {
+  const o = orders.find(x => x.id === currentOrderId);
+  const eligible = getEligibleReturnItems(o);
+  if (eligible.length === 0) return;
+  const usedNames = new Set(returnDraftItems.map(r => r.name));
+  const nextItem = eligible.find(e => !usedNames.has(e.name));
+  if (!nextItem) { alert("Semua sparepart sudah dipilih."); return; }
+  returnDraftItems.push({ name: nextItem.name, qty: 1 });
+  const el = document.getElementById('returnDraftContainer'); if (el) el.innerHTML = renderReturnDraftRows(o);
+  updateAddReturnButtonVisibility(o); syncConfirmAndReapprovalState();
+}
+
+function updateAddReturnButtonVisibility(o) {
+  const btn = document.getElementById('btnAddReturnDraftRow');
+  if (!btn) return;
+  const eligible = getEligibleReturnItems(o);
+  const allSelected = returnDraftItems.length >= eligible.length;
+  btn.disabled = allSelected;
+  btn.classList.toggle('btn-disabled', allSelected);
+}
+
+function updateReturnDraftName(idx, val) { const o = orders.find(x => x.id === currentOrderId); returnDraftItems[idx].name = val; returnDraftItems[idx].qty = 1; const el = document.getElementById('returnDraftContainer'); if (el) el.innerHTML = renderReturnDraftRows(o); updateAddReturnButtonVisibility(o); syncConfirmAndReapprovalState(); }
+function updateReturnDraftQty(idx, val) { returnDraftItems[idx].qty = parseInt(val) || 1; syncConfirmAndReapprovalState(); }
+function removeReturnDraftRow(idx) { const o = orders.find(x => x.id === currentOrderId); returnDraftItems.splice(idx, 1); const el = document.getElementById('returnDraftContainer'); if (el) el.innerHTML = renderReturnDraftRows(o); updateAddReturnButtonVisibility(o); syncConfirmAndReapprovalState(); }
+
+function renderStepAction(o) {
+  const area = document.getElementById('modalActionArea');
+  const plannerEditSection = o.step >= 1 && o.step < 7 ? `
+    <div class="planner-box" style="margin-bottom:1rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <span style="font-size:0.82rem;">🔒 <strong>Nomor WO Terkunci:</strong> <code>${o.woNumber}</code></span>
+        <button type="button" class="btn btn-sm" style="background:#e2e8f0; color:#1e293b;" onclick="togglePlannerUnlockBox()">🔑 Ubah No. WO (Planner)</button>
+      </div>
+      <div id="plannerUnlockPanel" class="planner-unlock-panel">
+        <div style="display:grid; grid-template-columns: 1fr 1.5fr auto; gap:0.5rem; align-items:end;">
+          <div class="form-group"><label style="font-size:0.75rem;">Password Admin *</label><input type="password" id="plannerPwdInputExisting"></div>
+          <div class="form-group"><label style="font-size:0.75rem;">Nomor WO Baru *</label><input type="text" id="plannerNewWoInput" value="${o.woNumber}"></div>
+          <button type="button" class="btn btn-warning btn-sm" style="height:36px;" onclick="updateExistingWoByPlanner()">Simpan No. WO</button>
+        </div>
+      </div>
+    </div>` : '';
+
+  if (o.step === 0) {
+    const autoUniqueWo = generateUniqueWoNumber();
+    area.innerHTML = `
+      <div class="alert-box">Tahap saat ini: <strong>EWO Online</strong>. Nomor unik Work Order dibuat otomatis oleh sistem.</div>
+      <div class="form-group"><label>Nomor Unik Work Order (Otomatis - Terkunci 🔒)</label><input type="text" id="inputWoNum" value="${autoUniqueWo}" readonly></div>
+      <div class="planner-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <span style="font-size:0.82rem; color:var(--muted);">Butuh input nomor WO SAP secara manual?</span>
+          <button type="button" class="btn btn-sm" style="background:#fef3c7; border:1px solid #f59e0b; color:#92400e;" onclick="togglePlannerUnlockBox()">🔑 Input WO Manual (Khusus Planner)</button>
+        </div>
+        <div id="plannerUnlockPanel" class="planner-unlock-panel">
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <input type="password" id="plannerPwdInputCreate" placeholder="Password admin" style="flex:1;">
+            <button type="button" class="btn btn-warning btn-sm" onclick="unlockManualWoCreate()">Buka Kunci</button>
+          </div>
+        </div>
+      </div>
+      <div class="action-bar">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">⬅️ Back ke Daftar WO</button>
+        <button type="button" class="btn btn-primary" onclick="advanceStep('Create WO')">Terbitkan Work Order (Create WO) ➡️</button>
+      </div>`;
+  } else if (o.step === 1) {
+    area.innerHTML = `
+      ${plannerEditSection}
+      <div class="alert-box">Tahap saat ini: <strong>Create Barang yang Diminta &amp; Penugasan Teknisi</strong>. Ketik <strong>Kode MID</strong> atau <strong>Material Description</strong> dari Masterdata MB52 (<span id="modalMasterCountLabel">${totalMasterSparepartsCount.toLocaleString('id-ID')}</span> item). <em>Jika item berstatus <strong>Butuh Pembelian (PR)</strong>, wajib melampirkan foto referensi barang dan tidak perlu konfirmasi Gudang saat GI.</em></div>
+      <strong style="font-size:0.88rem;">📦 Daftar Kebutuhan Sparepart (Kode MID &amp; Stok MB52):</strong>
+      <div id="partsContainer" style="margin-top:0.5rem;">${renderPartsEditor(o)}</div>
+      <div style="display:flex; gap:0.5rem; margin-top:0.5rem;"><button type="button" class="btn btn-sm" style="background:#e2e8f0;" onclick="addPartRow()">+ Tambah Sparepart</button></div>
+      <div class="tech-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+          <strong style="font-size:0.88rem; color:#166534;">👷 List Nama Teknisi:</strong>
+          <button type="button" class="btn btn-sm" style="background:#bbf7d0; color:#14532d;" onclick="addTechRow()">+ Tambah Teknisi</button>
+        </div>
+        <div id="techContainer">${renderTechniciansEditor(o)}</div>
+      </div>
+      <div class="action-bar">
+        <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back (EWO Online)</button>
+        <button type="button" class="btn btn-primary" onclick="savePartsAndAdvance()">Simpan &amp; Lanjutkan Flow ➡️</button>
+      </div>`;
+  } else if (o.step === 2) {
+    if (!isApprovalUnlocked) {
+      area.innerHTML = `${plannerEditSection}${renderPartsReadonly(o)}<div style="background:#fff7ed; border:1px solid #fdba74; border-left:4px solid #ea580c; padding:1.1rem; border-radius:8px; margin-top:0.75rem;"><strong>🔒 Tahap Approval WO Terkunci (Khusus Supervisor / Manager)</strong><br><button type="button" class="btn btn-warning" style="margin-top:0.5rem;" onclick="requestRoleAccess('APPROVAL', () => { renderStepAction(orders.find(x => x.id === '${o.id}')); })">🔑 Masukkan Kode Akses Approval</button></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button></div>`;
+      return;
+    }
+    area.innerHTML = `
+      ${plannerEditSection}
+      <div class="alert-box">Tahap saat ini: <strong>Approval WO</strong>. <strong>PIC yang approve wajib melampirkan foto bukti persetujuan.</strong></div>
+      ${renderPartsReadonly(o)}
+      ${renderApprovalHistoryBadges(o)}
+      <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:0.85rem; margin-top:0.65rem;">
+        <strong style="font-size:0.84rem; color:#166534;">📸 Verifikasi Foto PIC yang Approve *</strong>
+        <div class="form-grid" style="margin-top:0.5rem;">
+          <div class="form-group"><label style="font-size:0.78rem;">Nama PIC yang Approve *</label><input type="text" value="${o.approvalPicName || ''}" oninput="updateApprovalPicName('${o.id}', this.value)"></div>
+          <div class="form-group">
+            <label style="font-size:0.78rem;">Foto PIC Approver *</label>
+            <div class="photo-action-group">
+              <button type="button" class="btn btn-purple btn-sm" onclick="openCameraForApproval('${o.id}')">📷 Kamera</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="triggerNativeCaptureInput('fileUploadAppModal_${o.id}')">📁 Pilih File</button>
+              <input type="file" id="fileUploadAppModal_${o.id}" accept="image/*" style="display:none;" onchange="handleApprovalPhotoUpload('${o.id}', this)">
+            </div>
+          </div>
+        </div>
+        <div class="photo-preview-wrap">${o.approvalPhotoData ? `<img src="${o.approvalPhotoData}" class="photo-thumb" onclick="openApprovalPhotoLightbox('${o.id}')"><span style="font-size:0.78rem; color:#166534; font-weight:600;">✅ Foto terlampir: ${o.approvalPhotoName}</span>` : `<span style="font-size:0.76rem; color:#991b1b; font-weight:600;">⚠️ Wajib foto PIC sebelum Approve.</span>`}</div>
+      </div>
+      <div class="action-bar">
+        <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button>
+        <button type="button" class="btn btn-success" onclick="approveWoStep()">✅ Approve &amp; Release WO ➡️</button>
+      </div>`;
+  } else if (o.step === 3) {
+    area.innerHTML = `
+      ${plannerEditSection}
+      <div class="alert-box">Tahap saat ini: <strong>Minta Barang</strong>. Teknisi mengajukan bon permintaan barang Ready Stock ke Gudang (item <em>Butuh Pembelian PR</em> otomatis dipantau Planner tanpa melalui Gudang).</div>
+      ${renderPartsReadonly(o)}
+      <div class="action-bar">
+        <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button>
+        <button type="button" class="btn btn-info" onclick="advanceStep('Minta Barang')">📦 Ajukan Permintaan Material Ready Stock ke Gudang ➡️</button>
+      </div>`;
+  } else if (o.step === 4) {
+    if (!isWarehouseUnlocked) {
+      area.innerHTML = `${plannerEditSection}${renderPartsReadonly(o)}<div style="background:#f5f3ff; border:1px solid #c4b5fd; border-left:4px solid #7c3aed; padding:1.1rem; border-radius:8px; margin-top:0.75rem;"><strong>🔒 Tahap Serah Terima &amp; GI Gudang Terkunci</strong><br><button type="button" class="btn btn-purple" style="margin-top:0.5rem;" onclick="requestRoleAccess('WAREHOUSE', () => { renderStepAction(orders.find(x => x.id === '${o.id}')); })">🔑 Masukkan Kode Akses Gudang</button></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button></div>`;
+      return;
+    }
+    const defaultReceiver = (o.handover && o.handover.receiverName) || (o.technicians && o.technicians[0] ? o.technicians[0].name : "");
+    const picGudang = (o.handover && o.handover.picGudang) || "";
+    const photoData = (o.handover && o.handover.photoData) || "";
+    const photoName = (o.handover && o.handover.photoName) || "";
+    const handoverNotes = (o.handover && o.handover.notes) || "";
+
+    area.innerHTML = `
+      ${plannerEditSection}
+      <div class="alert-box" style="border-left-color:#7c3aed; background:#f5f3ff;">Tahap saat ini: <strong>GI (Good Issue) &amp; Serah Terima Gudang</strong>. Petugas Gudang hanya mengisi <strong>Uniq Sparepart</strong> untuk barang <strong>Ready Stock</strong> (barang <em>Butuh Pembelian PR</em> otomatis dilewati dari GI Gudang).</div>
+      ${renderHandoverHistoryBadges(o)}
+      <table style="margin-bottom:0.75rem; font-size:0.82rem;">
+        <thead><tr><th>Kode MID &amp; Sparepart</th><th>Qty</th><th>Status Material</th><th>Uniq Sparepart / Serial ID</th></tr></thead>
+        <tbody>
+          ${o.parts.map((p, idx) => {
+            if (p.stockStatus === "Butuh Pembelian (PR)") {
+              return `<tr style="background:#fffbeb;"><td><strong>${p.name}</strong><div style="font-size:0.72rem; color:#92400e;">🛒 Butuh Pembelian (PR)</div></td><td>${p.qty}</td><td><span class="pr-tag">Non-GI (PR)</span></td><td style="font-size:0.78rem; color:#92400e;"><em>Tidak perlu GI Gudang</em></td></tr>`;
+            }
+            return `<tr><td><strong>${p.name}</strong></td><td>${p.qty}</td><td><strong>${p.status}</strong></td><td><input type="text" placeholder="Isi Uniq / Serial ID *" value="${p.uniqCode || ''}" oninput="updatePartUniqCode('${o.id}', ${idx}, this.value)" style="width:100%; font-family:monospace; font-size:0.8rem;"></td></tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      <div class="handover-box">
+        <strong style="font-size:0.85rem; color:#5b21b6;">📸 Form Berita Acara Serah Terima Barang Ready Stock</strong>
+        <div class="form-grid" style="margin-top:0.5rem;">
+          <div class="form-group"><label style="font-size:0.78rem;">Petugas Gudang *</label><input type="text" value="${picGudang}" oninput="updateHandoverField('${o.id}', 'picGudang', this.value)"></div>
+          <div class="form-group"><label style="font-size:0.78rem;">Penerima Barang *</label><input type="text" value="${defaultReceiver}" oninput="updateHandoverField('${o.id}', 'receiverName', this.value)"></div>
+        </div>
+        <div class="form-group" style="margin-top:0.65rem;">
+          <label style="font-size:0.78rem;">Foto Bukti Serah Terima *</label>
+          <div class="photo-action-group">
+            <button type="button" class="btn btn-purple btn-sm" onclick="openCameraForOrder('${o.id}')">📷 Kamera</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="triggerNativeCaptureInput('fileUploadModal_${o.id}')">📁 Pilih File</button>
+            <input type="file" id="fileUploadModal_${o.id}" accept="image/*" style="display:none;" onchange="handleHandoverPhotoUpload('${o.id}', this)">
+          </div>
+        </div>
+        <div class="photo-preview-wrap">${photoData ? `<img src="${photoData}" class="photo-thumb" onclick="openPhotoLightbox('${o.id}')"><span style="font-size:0.78rem; color:#166534; font-weight:600;">✅ Foto terlampir: ${photoName}</span>` : `<span style="font-size:0.76rem; color:var(--muted);">Belum ada foto diunggah.</span>`}</div>
+        <div class="form-group" style="margin-top:0.5rem;"><label style="font-size:0.78rem;">Catatan Gudang</label><input type="text" value="${handoverNotes}" oninput="updateHandoverField('${o.id}', 'notes', this.value)"></div>
+      </div>
+      <div class="action-bar">
+        <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button>
+        <button type="button" class="btn btn-purple" onclick="submitWarehouseHandover('${o.id}')">📤 Konfirmasi Serah Terima &amp; Posting GI ➡️</button>
+      </div>`;
+  } else if (o.step === 5) {
+    const eligibleItems = getEligibleReturnItems(o);
+    const hasEligible = eligibleItems.length > 0;
+    const disableAddReturnInitial = returnDraftItems.length >= eligibleItems.length;
+    area.innerHTML = `
+      ${plannerEditSection}
+      <div class="alert-box">Tahap saat ini: <strong>6. GI (Good Issue) Selesai</strong>. Barang Ready Stock telah diserahkan oleh Gudang.</div>
+      ${renderPartsReadonly(o)}
+      <div class="extra-box">
+        <strong style="font-size:0.85rem;">⚠️ Perubahan Sparepart Lapangan (Opsional):</strong>
+        <div style="display:flex; gap:0.5rem; margin-top:0.6rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" style="background:#fef3c7; border:1px solid #f59e0b;" onclick="toggleExtraBox()">+ Permintaan Tambahan Sparepart</button>
+          <button type="button" class="btn btn-sm" style="background:#fee2e2; border:1px solid #ef4444; ${!hasEligible ? 'opacity:0.5; cursor:not-allowed;' : ''}" onclick="${hasEligible ? 'toggleReturnBox()' : "alert('Tidak ada barang Ready Stock untuk diretur.')"}">↩️ Pengembalian Sparepart Berlebih</button>
+        </div>
+        <div id="extraBox" class="extra-form">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <span style="font-size:0.8rem; font-weight:700; color:#854d0e;">Form Tambahan Sparepart:</span>
+            <button type="button" class="btn btn-sm" style="background:#e2e8f0;" onclick="cancelExtraBox()">Tutup / Batal</button>
+          </div>
+          <div id="extraDraftContainer">${renderExtraDraftRows()}</div>
+          <div style="margin-top:0.65rem;"><button type="button" class="btn btn-sm" style="background:#fde68a; border:1px solid #f59e0b;" onclick="addExtraDraftRow()">+ Tambah Barang</button></div>
+        </div>
+        <div id="returnBox" class="return-form">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <span style="font-size:0.8rem; font-weight:700; color:#991b1b;">Form Pengembalian Sparepart:</span>
+            <button type="button" class="btn btn-sm" style="background:#e2e8f0;" onclick="cancelReturnBox()">Tutup / Batal</button>
+          </div>
+          <div id="returnDraftContainer">${renderReturnDraftRows(o)}</div>
+          <div style="margin-top:0.65rem;"><button type="button" id="btnAddReturnDraftRow" class="btn btn-sm ${disableAddReturnInitial ? 'btn-disabled' : ''}" ${disableAddReturnInitial ? 'disabled' : ''} style="background:#fecaca; border:1px solid #ef4444;" onclick="addReturnDraftRow()">+ Tambah Barang</button></div>
+        </div>
+      </div>
+      <div id="confirmLockWarning" class="alert-lock-confirm">🔒 <strong>Perubahan Sparepart Terdeteksi:</strong> Klik <strong>📩 Request Approval Ulang</strong> terlebih dahulu.</div>
+      <div class="action-bar">
+        <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button>
+        <div class="action-right-group">
+          <button type="button" id="btnRequestReapproval" class="btn btn-warning btn-disabled" disabled onclick="submitSparepartReapproval()">📩 Request Approval Ulang ➡️</button>
+          <button type="button" id="btnSubmitConfirm" class="btn btn-primary" onclick="proceedToConfirmStep()">Lanjut ke Step 7: Confirmasi ➡️</button>
+        </div>
+      </div>`;
+    syncConfirmAndReapprovalState();
+  } else if (o.step === 6) {
+    const totalHours = calculateTotalManHours(o);
+    const hasNoWarehouseGI = !orderHasWarehouseGIItems(o);
+    const noInitialPartsExtraSection = hasNoWarehouseGI ? `
+      <div class="extra-box">
+        <strong style="font-size:0.85rem;">📦 Kebutuhan Sparepart Tambahan di Lapangan (Opsional):</strong>
+        <div style="display:flex; gap:0.5rem; margin-top:0.6rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" style="background:#fef3c7; border:1px solid #f59e0b;" onclick="toggleExtraBox()">+ Permintaan Tambahan Sparepart</button>
+        </div>
+        <div id="extraBox" class="extra-form">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <span style="font-size:0.8rem; font-weight:700; color:#854d0e;">Form Tambahan Sparepart (Wajib Foto jika PR):</span>
+            <button type="button" class="btn btn-sm" style="background:#e2e8f0;" onclick="cancelExtraBox()">Tutup / Batal</button>
+          </div>
+          <div id="extraDraftContainer">${renderExtraDraftRows()}</div>
+          <div style="margin-top:0.65rem;"><button type="button" class="btn btn-sm" style="background:#fde68a; border:1px solid #f59e0b;" onclick="addExtraDraftRow()">+ Tambah Barang</button></div>
+        </div>
+      </div>
+      <div id="confirmLockWarning" class="alert-lock-confirm">🔒 <strong>Penambahan Sparepart Terdeteksi:</strong> Klik <strong>📩 Request Approval Ulang</strong> terlebih dahulu.</div>` : '';
+
+    area.innerHTML = `
+      ${plannerEditSection}
+      <div class="alert-box">Tahap saat ini: <strong>7. Confirmasi Pekerjaan</strong>. Input <strong>Aktual Man-Hour (Jam Kerja) masing-masing teknisi</strong>.</div>
+      ${renderPartsReadonly(o)}
+      ${noInitialPartsExtraSection}
+      <div class="tech-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+          <strong style="font-size:0.88rem; color:#166534;">👷 Aktual Man-Hour Masing-Masing Teknisi *:</strong>
+          <button type="button" class="btn btn-sm" style="background:#bbf7d0; color:#14532d;" onclick="addTechConfirmRow()">+ Tambah Nama Teknisi</button>
+        </div>
+        <div id="techConfirmContainer">${renderTechniciansConfirmEditor(o)}</div>
+        <div class="total-hours-bar"><span>Total Akumulasi Man-Hour:</span><span id="totalManHoursDisplay">${totalHours} Jam (${o.technicians.length} Teknisi)</span></div>
+      </div>
+      <div class="form-group" style="margin-top:1rem;"><label>Catatan Hasil Perbaikan</label><input type="text" id="inputTechNotes" value="${o.techNotes || ''}" placeholder="Contoh: Mesin sudah running normal"></div>
+      <div class="action-bar">
+        <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button>
+        <div class="action-right-group">
+          ${hasNoWarehouseGI ? `<button type="button" id="btnRequestReapproval" class="btn btn-warning btn-disabled" disabled onclick="submitSparepartReapproval()">📩 Request Approval Ulang ➡️</button>` : ''}
+          <button type="button" id="btnSubmitConfirm" class="btn btn-success" onclick="processConfirm()">✔️ Submit Confirmasi Pekerjaan ➡️</button>
+        </div>
+      </div>`;
+    if (hasNoWarehouseGI) syncConfirmAndReapprovalState();
+  } else if (o.step === 7) {
+    const totalHours = calculateTotalManHours(o);
+    area.innerHTML = `
+      ${plannerEditSection}
+      <div class="alert-box">Tahap saat ini: <strong>8. TECO (Technical Completion)</strong>. Total <strong>${totalHours} jam</strong>. Siap ditutup secara teknis.</div>
+      ${renderPartsReadonly(o)}
+      <p style="font-size:0.85rem;"><strong>Catatan Teknisi:</strong> ${o.techNotes || '-'}</p>
+      <div class="action-bar">
+        <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button>
+        <button type="button" class="btn btn-primary" onclick="advanceStep('TECO')">🏁 Selesaikan &amp; TECO Work Order</button>
+      </div>`;
+  } else {
+    const totalHours = calculateTotalManHours(o);
+    const techDetailList = o.technicians.map(t => `${t.name}: ${t.hours} jam`).join(' | ');
+    area.innerHTML = `
+      <div style="background:#dcfce7; color:#166534; padding:1rem; border-radius:6px; font-weight:600; margin-bottom:1rem;">🎉 Work Order ini telah selesai sepenuhnya (Status: TECO).</div>
+      ${renderPartsReadonly(o)}
+      <p style="font-size:0.85rem;"><strong>Rincian Man-Hour:</strong> ${techDetailList} (Total: <strong>${totalHours} Jam</strong>)<br><strong>Catatan:</strong> ${o.techNotes || '-'}</p>
+      <div id="reopenTecoPlannerPanel" class="planner-unlock-panel" style="margin-bottom:0.75rem;">
+        <div style="display:grid; grid-template-columns: 1fr 1.6fr auto; gap:0.5rem; align-items:end;">
+          <div class="form-group"><label style="font-size:0.75rem;">Password Planner *</label><input type="password" id="reopenTecoPwdInput"></div>
+          <div class="form-group"><label style="font-size:0.75rem;">Alasan Re-Open TECO</label><input type="text" id="reopenTecoReasonInput"></div>
+          <button type="button" class="btn btn-warning btn-sm" style="height:36px;" onclick="processReopenTecoByPlanner()">🔓 Proses Re-Open TECO</button>
+        </div>
+      </div>
+      <div class="action-bar">
+        <button type="button" class="btn btn-warning" onclick="toggleReopenTecoPanel()">🔑 Re-Open TECO (Khusus Planner)</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal()">Tutup Riwayat</button>
+      </div>`;
+  }
+}
+
+function togglePlannerUnlockBox() { const panel = document.getElementById('plannerUnlockPanel'); if (panel) panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; }
+function toggleReopenTecoPanel() { const panel = document.getElementById('reopenTecoPlannerPanel'); if (panel) panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; }
+
+async function processReopenTecoByPlanner() {
+  const o = orders.find(x => x.id === currentOrderId);
+  if (!o) return;
+  const pwd = document.getElementById('reopenTecoPwdInput').value;
+  const reason = (document.getElementById('reopenTecoReasonInput').value || "").trim();
+  if (pwd !== PLANNER_PASSWORD) { alert("❌ Password salah!"); return; }
+  o.step = 7;
+  o.logs.push(`🔑 Re-Open TECO diproses oleh Planner${reason ? ` (${reason})` : ''}`);
+  await syncOrderToCloud(o);
+  openModal(o.id); renderTable();
+}
+
+function unlockManualWoCreate() {
+  const pwd = document.getElementById('plannerPwdInputCreate').value;
+  if (pwd !== PLANNER_PASSWORD) { alert("❌ Password salah!"); return; }
+  isPlannerUnlocked = true;
+  const inputWo = document.getElementById('inputWoNum');
+  inputWo.removeAttribute('readonly'); inputWo.style.backgroundColor = "#ffffff"; inputWo.style.cursor = "text"; inputWo.focus();
+  document.getElementById('plannerUnlockPanel').innerHTML = `<div style="font-size:0.8rem; font-weight:700; color:#166534;">✅ Akses Planner Aktif: Silakan isi nomor Work Order manual di atas.</div>`;
+}
+
+async function updateExistingWoByPlanner() {
+  const o = orders.find(x => x.id === currentOrderId);
+  const pwd = document.getElementById('plannerPwdInputExisting').value;
+  const newWo = document.getElementById('plannerNewWoInput').value.trim();
+  if (pwd !== PLANNER_PASSWORD) { alert("❌ Password salah!"); return; }
+  if (!newWo) { alert("Nomor WO baru tidak boleh kosong."); return; }
+  const oldWo = o.woNumber; o.woNumber = newWo;
+  o.logs.push(`Planner mengubah nomor WO manual dari ${oldWo} menjadi ${newWo}`);
+  await syncOrderToCloud(o);
+  openModal(o.id); renderTable();
+}
+
+function toggleExtraBox() { const eBox = document.getElementById('extraBox'); isExtraFormOpen = !isExtraFormOpen; eBox.style.display = isExtraFormOpen ? 'block' : 'none'; syncConfirmAndReapprovalState(); }
+function cancelExtraBox() { isExtraFormOpen = false; extraDraftItems = [{ code: "EXT", name: "", qty: 1, stockStatus: "Ready Stock", masterStock: null, prPhotoData: "", prPhotoName: "" }]; const eBox = document.getElementById('extraBox'); if (eBox) eBox.style.display = 'none'; const el = document.getElementById('extraDraftContainer'); if (el) el.innerHTML = renderExtraDraftRows(); syncConfirmAndReapprovalState(); }
+function toggleReturnBox() { const o = orders.find(x => x.id === currentOrderId); const rBox = document.getElementById('returnBox'); isReturnFormOpen = !isReturnFormOpen; rBox.style.display = isReturnFormOpen ? 'block' : 'none'; if (isReturnFormOpen) updateAddReturnButtonVisibility(o); syncConfirmAndReapprovalState(); }
+function cancelReturnBox() { const o = orders.find(x => x.id === currentOrderId); isReturnFormOpen = false; const eligible = getEligibleReturnItems(o); returnDraftItems = eligible.length > 0 ? [{ name: eligible[0].name, qty: 1 }] : []; const rBox = document.getElementById('returnBox'); if (rBox) rBox.style.display = 'none'; const el = document.getElementById('returnDraftContainer'); if (el) el.innerHTML = renderReturnDraftRows(o); updateAddReturnButtonVisibility(o); syncConfirmAndReapprovalState(); }
+
+async function submitSparepartReapproval() {
+  if (!hasSparepartModification()) { alert("Tidak ada perubahan sparepart."); return; }
+  const o = orders.find(x => x.id === currentOrderId);
+  const validExtraItems = isExtraFormOpen ? extraDraftItems.filter(item => item.name && item.name.trim() !== "") : [];
+  const validReturnRows = isReturnFormOpen ? returnDraftItems.filter(row => row.name && (parseInt(row.qty) || 0) > 0) : [];
+
+  for (const item of validExtraItems) {
+    if (item.stockStatus === "Butuh Pembelian (PR)" && !item.prPhotoData) {
+      alert(`❌ Item "${item.name}" berstatus Butuh Pembelian (PR). Anda wajib melampirkan foto referensi barang PR!`);
+      return;
+    }
+  }
+
+  const eligible = getEligibleReturnItems(o);
+  const requestedReturnTotals = {};
+  if (validReturnRows.length > 0) {
+    for (const row of validReturnRows) {
+      const qty = parseInt(row.qty);
+      requestedReturnTotals[row.name] = (requestedReturnTotals[row.name] || 0) + qty;
+    }
+    for (const [partName, totalRetQty] of Object.entries(requestedReturnTotals)) {
+      const eligObj = eligible.find(e => e.name === partName);
+      if (!eligObj || totalRetQty > eligObj.maxQty) { alert(`Jumlah retur "${partName}" melebihi batas.`); return; }
+    }
+  }
+
+  if (validExtraItems.length === 0 && Object.keys(requestedReturnTotals).length === 0) { alert("Harap lengkapi data sparepart."); return; }
+
+  const reasonSegments = [];
+  if (validExtraItems.length > 0) {
+    const extraSummary = [];
+    for (const item of validExtraItems) {
+      const cleanName = item.name.trim();
+      const qty = Math.max(1, parseInt(item.qty) || 1);
+      let uploadedPrPhoto = item.prPhotoData || "";
+      if (uploadedPrPhoto && uploadedPrPhoto.startsWith("data:image/")) uploadedPrPhoto = await uploadPhotoToStorageIfCloud(uploadedPrPhoto, `pr/${o.id}`);
+      o.parts.push({
+        code: item.code || "EXT", baseName: cleanName, name: `${cleanName} (Tambahan)`, qty,
+        status: "Menunggu Approval Tambahan", stockStatus: item.stockStatus, masterStock: item.masterStock,
+        prPhotoData: uploadedPrPhoto, prPhotoName: item.prPhotoName || "", prNumber: "", isReturn: false, uniqCode: ""
+      });
+      extraSummary.push(`${cleanName} (${qty} pcs)`);
+    }
+    reasonSegments.push(`Tambahan: ${extraSummary.join(', ')}`);
+  }
+
+  if (Object.keys(requestedReturnTotals).length > 0) {
+    const returnSummary = [];
+    for (const [partName, totalRetQty] of Object.entries(requestedReturnTotals)) {
+      const inheritedUniqCode = getPreviousUniqCode(o, partName);
+      o.parts.push({ code: "RET", baseName: partName, name: `${partName} (Retur)`, qty: -totalRetQty, status: "Menunggu Approval Retur", stockStatus: "Ready Stock", isReturn: true, uniqCode: inheritedUniqCode });
+      returnSummary.push(`${partName} (${totalRetQty} pcs)`);
+    }
+    reasonSegments.push(`Retur: ${returnSummary.join(', ')}`);
+  }
+
+  o.reapprovalReason = reasonSegments.join(' | ');
+  o.step = 2;
+  o.logs.push(`📩 Request Approval Ulang (${o.reapprovalReason}) -> Dikirim ke tab Approval WO`);
+  await syncOrderToCloud(o);
+  openModal(o.id); renderTable();
+  if (isApprovalUnlocked) renderApprovalTab();
+}
+
+async function approveWoStep() {
+  if (!isApprovalUnlocked) { requestRoleAccess('APPROVAL', () => approveWoStep()); return; }
+  const o = orders.find(x => x.id === currentOrderId);
+  if (!o) return;
+  const roleLabel = document.getElementById('approverRoleSelect') ? document.getElementById('approverRoleSelect').value : "Maintenance Manager";
+  const picName = (o.approvalPicName || "").trim();
+  if (!picName) { alert("❌ Harap isi Nama PIC yang Approve."); return; }
+  if (!o.approvalPhotoData) { alert("❌ PIC yang approve wajib foto!"); return; }
+
+  const approverFull = `${picName} (${roleLabel})`;
+  const now = new Date();
+  const timeStr = now.toLocaleDateString('id-ID') + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+  o.parts.forEach(p => {
+    if (p.status === "Menunggu Approval Tambahan") p.status = "Approved (Tambahan)";
+    if (p.status === "Menunggu Approval Retur") p.status = "Approved (Retur)";
+    if (p.isReturn && (!p.uniqCode || p.uniqCode.trim() === "")) p.uniqCode = getPreviousUniqCode(o, p.baseName);
+  });
+
+  const uploadedPhotoUrl = await uploadPhotoToStorageIfCloud(o.approvalPhotoData, `approval/${o.id}`);
+  if (!o.approvalHistory) o.approvalHistory = [];
+  const isReapp = Boolean(o.reapprovalReason);
+  const appLabel = isReapp ? `Re-Approval WO #${o.approvalHistory.length}` : "Approval WO Awal";
+  o.approvalHistory.push({ label: appLabel, approver: approverFull, approvedTime: timeStr, photoData: uploadedPhotoUrl, photoName: o.approvalPhotoName, note: o.reapprovalReason || "" });
+
+  const note = o.reapprovalReason ? ` (Re-Approval: ${o.reapprovalReason})` : "";
+  o.reapprovalReason = ""; o.approvalPhotoData = ""; o.approvalPhotoName = "";
+
+  if (!orderHasWarehouseGIItems(o)) {
+    o.parts.forEach(p => { if (p.stockStatus === "Butuh Pembelian (PR)") p.status = "Menunggu PR / Pembelian"; });
+    o.step = 6;
+    o.logs.push(`✅ Tahap "${appLabel}" disetujui oleh ${approverFull}${note} + Foto Bukti PIC -> Seluruh item berstatus PR (tanpa GI Gudang), langsung menuju tahap Confirmasi`);
+  } else {
+    o.step = 3;
+    o.logs.push(`✅ Tahap "${appLabel}" disetujui oleh ${approverFull}${note} + Foto Bukti PIC`);
+  }
+
+  await syncOrderToCloud(o);
+  openModal(o.id); renderTable();
+  if (isApprovalUnlocked) renderApprovalTab();
+  if (isWarehouseUnlocked) renderWarehouseTab();
+}
+
+function renderPartsEditor(o) {
+  if (o.parts.length === 0) return `<p style="font-size:0.85rem; color:var(--muted);">Belum ada sparepart yang ditambahkan.</p>`;
+  return o.parts.map((p, i) => {
+    const isPr = p.stockStatus === "Butuh Pembelian (PR)";
+    const prPhotoBlock = isPr ? `
+      <div class="pr-photo-box">
+        <div>
+          <strong style="font-size:0.78rem; color:#92400e;">📸 Wajib Foto Barang untuk Referensi PR Planner (Tanpa GI Gudang) *</strong>
+          <div style="font-size:0.74rem; color:#78350f;">${p.prPhotoData ? `✅ Foto terlampir: ${p.prPhotoName || 'foto_pr.jpg'}` : `⚠️ Belum ada foto barang PR (wajib dilampirkan).`}</div>
+        </div>
+        <div class="photo-action-group">
+          ${p.prPhotoData ? `<img src="${p.prPhotoData}" class="photo-thumb" style="width:44px; height:44px;" onclick="openDraftPrPhotoLightbox('MAIN', ${i})">` : ''}
+          <button type="button" class="btn btn-purple btn-sm" style="padding:3px 8px; font-size:0.74rem;" onclick="openCameraForPrPart('MAIN', ${i})">📷 Kamera</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:0.74rem;" onclick="triggerNativeCaptureInput('filePrMain_${i}')">📁 Upload</button>
+          <input type="file" id="filePrMain_${i}" accept="image/*" style="display:none;" onchange="handlePrPartPhotoUpload('MAIN', ${i}, this)">
+        </div>
+      </div>` : '';
+
+    return `
+      <div class="part-row">
+        <div class="ac-wrapper">
+          <input type="text" id="partNameInput_${i}" autocomplete="off" placeholder="Ketik Kode MID atau Material Description..." value="${p.name}" oninput="updatePart(${i}, 'name', this.value); triggerServerPartSearch('MAIN', ${i}, this.value);" onfocus="triggerServerPartSearch('MAIN', ${i}, this.value)" style="width:100%;">
+          <div id="partAcDropdown_${i}" class="ac-dropdown"></div>
+          <div id="partStockHint_${i}">${getStockHintHtmlForPart(p, p.qty)}</div>
+        </div>
+        <input type="number" placeholder="Qty" value="${p.qty}" min="1" oninput="updatePart(${i}, 'qty', this.value)">
+        <select id="partStockSelect_${i}" onchange="updatePart(${i}, 'stockStatus', this.value)">
+          <option value="Ready Stock" ${p.stockStatus==='Ready Stock'?'selected':''}>Ready Stock</option>
+          <option value="Butuh Pembelian (PR)" ${p.stockStatus==='Butuh Pembelian (PR)'?'selected':''}>Butuh Beli (PR)</option>
+        </select>
+        <button type="button" class="btn btn-danger btn-sm" onclick="removePart(${i})">✕</button>
+        ${prPhotoBlock}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderHandoverHistoryBadges(o) {
+  if (!o.handoverHistory || o.handoverHistory.length === 0) return '';
+  return o.handoverHistory.map((h, idx) => `
+    <div style="background:#f5f3ff; border:1px solid #ddd6fe; padding:0.55rem 0.75rem; border-radius:6px; font-size:0.8rem; margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+      <div>
+        <strong>🏭 Bukti ${h.label}:</strong> Diserahkan oleh <strong>${h.picGudang}</strong> ke <strong>${h.receiverName}</strong> (${h.handoverTime})
+        <div style="font-size:0.75rem; color:#5b21b6; margin-top:2px;">📦 ${h.itemsSummary}</div>
+      </div>
+      ${h.photoData ? `<button type="button" class="btn btn-sm btn-purple" style="padding:3px 10px; font-size:0.76rem;" onclick="openPhotoLightbox('${o.id}', ${idx})">🖼️ Lihat Foto Bukti #${h.batchNo}</button>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderPartsReadonly(o) {
+  if (o.parts.length === 0) return `<p style="font-size:0.85rem; color:var(--muted);"><em>Tidak menggunakan sparepart (Jasa / Cleaning / Adjustment).</em></p>`;
+  const handoverBadge = renderHandoverHistoryBadges(o);
+  return `
+    <table style="margin-bottom:0.6rem; font-size:0.82rem;">
+      <thead><tr><th>Kode MID &amp; Sparepart</th><th>Qty</th><th>Ketersediaan &amp; PR</th><th>Uniq Sparepart</th><th>Status Material</th></tr></thead>
+      <tbody>
+        ${o.parts.map((p, idx) => {
+          const prId = p.prItemId || buildPrItemId(o.id, idx, p.code, p.name);
+          const isPr = p.stockStatus === "Butuh Pembelian (PR)";
+          return `
+            <tr style="${isPr ? 'background:#fffbeb;' : ''}">
+              <td>
+                ${p.code && p.code !== 'NEW' && p.code !== 'EXT' ? `<span class="uniq-tag" style="margin-right:4px;">${p.code}</span>` : ''}
+                ${p.name}
+                ${p.prPhotoData ? `<div style="margin-top:4px;"><button type="button" class="btn btn-sm btn-secondary" style="padding:1px 7px; font-size:0.72rem;" onclick="openPrPhotoLightbox('${prId}')">🖼️ Foto Barang PR</button></div>` : ''}
+              </td>
+              <td>${p.qty}</td>
+              <td>${p.stockStatus}${p.prNumber ? `<div style="margin-top:3px;"><span class="pr-tag">No. PR: ${p.prNumber}</span></div>` : ''}</td>
+              <td>${isPr ? '<span style="font-size:0.75rem; color:#92400e;"><em>Non-GI (PR)</em></span>' : (p.uniqCode ? `<span class="uniq-tag">${p.uniqCode}</span>` : '<span style="color:var(--muted);">-</span>')}</td>
+              <td><strong>${p.status}</strong></td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+    ${handoverBadge}
+  `;
+}
+
+function addPartRow() {
+  const o = orders.find(x => x.id === currentOrderId);
+  o.parts.push({ code: "NEW", baseName: "", name: "", qty: 1, status: "Diminta", stockStatus: "Ready Stock", masterStock: null, prPhotoData: "", prPhotoName: "", prNumber: "", isReturn: false, uniqCode: "" });
+  document.getElementById('partsContainer').innerHTML = renderPartsEditor(o);
+}
+
+function updatePart(idx, field, val) {
+  const o = orders.find(x => x.id === currentOrderId);
+  if (!o || !o.parts[idx]) return;
+  if (field === 'qty') {
+    o.parts[idx].qty = Math.max(1, parseInt(val) || 1);
+    if (typeof o.parts[idx].masterStock === 'number') {
+      o.parts[idx].stockStatus = o.parts[idx].masterStock >= o.parts[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
+    }
+    document.getElementById('partsContainer').innerHTML = renderPartsEditor(o);
+  } else if (field === 'name') {
+    o.parts[idx].name = val; o.parts[idx].baseName = val; o.parts[idx].code = "NEW"; o.parts[idx].masterStock = null;
+    const hintEl = document.getElementById(`partStockHint_${idx}`);
+    if (hintEl) hintEl.innerHTML = getStockHintHtmlForPart(o.parts[idx], o.parts[idx].qty);
+  } else {
+    o.parts[idx][field] = val;
+    document.getElementById('partsContainer').innerHTML = renderPartsEditor(o);
+  }
+}
+
+function removePart(idx) { const o = orders.find(x => x.id === currentOrderId); o.parts.splice(idx, 1); document.getElementById('partsContainer').innerHTML = renderPartsEditor(o); }
+
+async function savePartsAndAdvance() {
+  const o = orders.find(x => x.id === currentOrderId);
+  o.parts = o.parts.filter(p => p.name.trim() !== "");
+
+  for (const p of o.parts) {
+    if (p.stockStatus === "Butuh Pembelian (PR)" && !p.prPhotoData) {
+      alert(`❌ Barang "${p.name}" berstatus Butuh Pembelian (PR). Anda wajib melampirkan foto referensi barang PR untuk Planner terlebih dahulu!`);
+      return;
+    }
+  }
+
+  o.parts.forEach(p => { p.name = p.name.trim(); if (!p.baseName) p.baseName = p.name; });
+  o.technicians = o.technicians.filter(t => t.name.trim() !== "");
+
+  const prCount = o.parts.filter(p => p.stockStatus === "Butuh Pembelian (PR)").length;
+
+  if (o.parts.length === 0) {
+    o.skippedApprovalAndMaterial = true;
+    o.step = 6;
+    o.logs.push(`Create Barang Diminta (0 item sparepart, ${o.technicians.length} teknisi) -> Tanpa permintaan barang: Approval WO & Minta Barang dilewati`);
+  } else {
+    o.skippedApprovalAndMaterial = false;
+    o.step = 2;
+    const prLog = prCount > 0 ? ` (${prCount} item masuk antrean PR Monitoring Planner + Foto Barang, tanpa GI Gudang)` : "";
+    o.logs.push(`Create Barang Diminta (${o.parts.length} item sparepart, ${o.technicians.length} teknisi)${prLog} -> Masuk antrean Approval WO`);
+  }
+
+  await syncOrderToCloud(o);
+  openModal(o.id); renderTable();
+  if (isApprovalUnlocked) renderApprovalTab();
+  if (isWarehouseUnlocked) renderWarehouseTab();
+}
+
+async function advanceStep(label) {
+  const o = orders.find(x => x.id === currentOrderId);
+  if (o.step === 0) {
+    const valWo = document.getElementById('inputWoNum').value.trim();
+    if (!valWo) { alert("Nomor Work Order tidak boleh kosong."); return; }
+    o.woNumber = valWo;
+    o.logs.push(`WO ${o.woNumber} berhasil dibuat`);
+  } else {
+    o.logs.push(`Tahap "${label}" selesai diproses`);
+  }
+  o.step++;
+  await syncOrderToCloud(o);
+  openModal(o.id); renderTable();
+  if (isApprovalUnlocked) renderApprovalTab();
+  if (isWarehouseUnlocked) renderWarehouseTab();
+}
+
+async function proceedToConfirmStep() {
+  if (hasSparepartModification()) { alert("❌ Wajib klik Request Approval Ulang terlebih dahulu."); return; }
+  const o = orders.find(x => x.id === currentOrderId);
+  o.step = 6;
+  o.logs.push(`Tahap "6. GI (Good Issue)" selesai -> Masuk ke tahap "7. Confirmasi"`);
+  await syncOrderToCloud(o);
+  openModal(o.id); renderTable();
+}
+
+async function processConfirm() {
+  if (hasSparepartModification()) { alert("❌ Wajib klik Request Approval Ulang terlebih dahulu."); return; }
+  const o = orders.find(x => x.id === currentOrderId);
+  o.technicians = o.technicians.filter(t => t.name.trim() !== "");
+  if (o.technicians.length === 0) { alert("Harap isi minimal 1 nama teknisi pelaksana."); return; }
+  for (const t of o.technicians) {
+    if (!t.hours || parseFloat(t.hours) <= 0) { alert(`Harap isi aktual jam kerja untuk teknisi "${t.name}".`); return; }
+  }
+  o.workHours = calculateTotalManHours(o);
+  o.techNotes = document.getElementById('inputTechNotes').value || "Selesai dikerjakan";
+  o.step = 7;
+  const techDetail = o.technicians.map(t => `${t.name}: ${t.hours}j`).join(', ');
+  o.logs.push(`Confirmasi pekerjaan selesai (Total ${o.workHours} jam | ${techDetail}) -> Siap TECO`);
+  await syncOrderToCloud(o);
+  openModal(o.id); renderTable();
+}
+
+function closeModal() { document.getElementById('detailModal').classList.remove('open'); }
+
+document.addEventListener('DOMContentLoaded', async function() {
+  syncWoSequenceFromOrders();
+  updateRoleSessionIndicators();
+  renderTable();
+  await initSupabaseConnection();
+});
+</script>
+</body>
+</html>

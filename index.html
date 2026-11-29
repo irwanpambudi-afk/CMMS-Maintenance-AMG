@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CMMS Maintenance AMG — PM01 & PM02 (v33 High-Speed MB52)</title>
+<title>CMMS Maintenance AMG — PM01 & PM02 (v34 Ultra-Fast Server Search)</title>
 <link rel="icon" type="image/png" href="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -183,7 +183,7 @@
   .st-6 { background: #ccfbf1; color: #115e59; }
   .st-7 { background: #dcfce7; color: #166534; }
 
-  /* Fast Custom Autocomplete Dropdown (Zero Lag for 10,000+ rows) */
+  /* Fast Server-Side Autocomplete Dropdown */
   .ac-wrapper { position: relative; width: 100%; }
   .ac-dropdown {
     position: absolute;
@@ -193,28 +193,37 @@
     background: #ffffff;
     border: 1px solid #93c5fd;
     border-radius: 8px;
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
-    max-height: 240px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+    max-height: 250px;
     overflow-y: auto;
     z-index: 120;
     display: none;
   }
   .ac-dropdown.open { display: block; }
   .ac-item {
-    padding: 0.5rem 0.7rem;
+    padding: 0.55rem 0.75rem;
     border-bottom: 1px solid #f1f5f9;
     cursor: pointer;
     font-size: 0.82rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.65rem;
   }
   .ac-item:hover { background: #eff6ff; }
-  .ac-item-code { font-family: monospace; font-weight: 700; color: var(--primary); font-size: 0.8rem; }
-  .ac-item-name { color: #1e293b; font-weight: 600; }
-  .ac-item-stock-ok { background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
-  .ac-item-stock-zero { background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+  .ac-item-code {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #1e3a8a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+  .ac-item-name { color: #1e293b; font-weight: 600; margin-top: 2px; }
+  .ac-item-stock-ok { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 10px; font-size: 0.73rem; font-weight: 700; white-space: nowrap; }
+  .ac-item-stock-zero { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 10px; font-size: 0.73rem; font-weight: 700; white-space: nowrap; }
 
   /* Approval & Warehouse Card List */
   .approval-card, .warehouse-card {
@@ -303,7 +312,7 @@
     margin-top: 3px;
     font-size: 0.72rem;
     font-weight: 600;
-    padding: 1px 7px;
+    padding: 2px 7px;
     border-radius: 4px;
   }
   .stock-hint-ok { background: #dcfce7; color: #166534; }
@@ -410,7 +419,7 @@
   .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; margin-bottom: 1rem; }
   .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); }
 
-  .part-row { display: grid; grid-template-columns: 2.2fr 0.85fr 1.15fr auto; gap: 0.5rem; margin-bottom: 0.5rem; align-items: start; }
+  .part-row { display: grid; grid-template-columns: 2.2fr 0.85fr 1.15fr auto; gap: 0.5rem; margin-bottom: 0.6rem; align-items: start; }
   .return-row { display: grid; grid-template-columns: 2.3fr 1fr auto; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
   .tech-row { display: grid; grid-template-columns: 2fr 1.5fr auto; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
   .tech-hour-row { display: grid; grid-template-columns: 2fr 1.3fr 1.1fr auto; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
@@ -667,7 +676,7 @@
         <span>🏭 Menu Gudang — Serah Terima GI &amp; Master Database Stok MB52</span>
         <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
           <button type="button" id="btnSubWhGI" class="btn btn-purple btn-sm" onclick="switchWarehouseSubView('GI')">📦 Serah Terima &amp; GI</button>
-          <button type="button" id="btnSubWhStock" class="btn btn-secondary btn-sm" onclick="switchWarehouseSubView('STOCK')">🗄️ Master Database Stok (<span id="masterPartCountBadge">0</span>)</button>
+          <button type="button" id="btnSubWhStock" class="btn btn-secondary btn-sm" onclick="switchWarehouseSubView('STOCK')">🗄️ Master Database MB52 (<span id="masterPartCountBadge">0</span>)</button>
           <button type="button" class="btn btn-danger btn-sm" onclick="lockWarehouseAndExit()">🔒 Kunci Menu Gudang</button>
         </div>
       </div>
@@ -688,14 +697,14 @@
         <div id="warehouseListContainer"></div>
       </div>
 
-      <!-- SUB-VIEW B: MASTER DATABASE STOK MB52 (SINKRON LANGSUNG GOOGLE SHEETS) -->
+      <!-- SUB-VIEW B: MASTER DATABASE STOK MB52 (SERVER-SIDE PAGINATION, ANTI LEMOT) -->
       <div id="warehouseSubStock" style="display:none;">
         <div class="alert-box" style="border-left-color:#0ea5e9; background:#f0f9ff; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
           <div>
-            <strong>🔄 Terhubung Langsung dengan Google Sheets Masterdata CMMS AMG (Sheet MB52):</strong><br>
-            Data kolom <strong>Material</strong>, <strong>Material Description</strong>, dan <strong>Unrestricted</strong> tersinkron otomatis dari Google Sheets ke seluruh perangkat. Klik <em>Muat Ulang dari Cloud</em> jika Anda baru saja menjalankan menu <code>⚙️ Sync CMMS AMG</code> di Google Sheets.
+            <strong>⚡ Pencarian Cepat Server-Side Google Sheets MB52:</strong><br>
+            Menampilkan kolom <strong>Kode MID (Material)</strong>, <strong>Material Description</strong>, dan <strong>Unrestricted (Stok MB52)</strong> langsung dari Supabase tanpa membebani memori browser.
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="btnReloadMasterStock" onclick="forceReloadMasterSpareparts()">🔄 Muat Ulang Stok MB52 dari Cloud</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnReloadMasterStock" onclick="fetchMasterSparepartsPage(1)">🔄 Refresh Daftar MB52</button>
         </div>
 
         <!-- Form Tambah / Edit 1 Item -->
@@ -704,15 +713,15 @@
           <form onsubmit="saveSingleSparepartMaster(event)" style="margin-top:0.65rem;">
             <div class="form-grid">
               <div class="form-group">
-                <label style="font-size:0.78rem;">Material (Kode) *</label>
+                <label style="font-size:0.78rem;">Kode MID (Material) *</label>
                 <input type="text" id="mpCode" placeholder="Contoh: 11000018" required>
               </div>
               <div class="form-group">
                 <label style="font-size:0.78rem;">Material Description *</label>
-                <input type="text" id="mpName" placeholder="Contoh: BEARING 6308-2RS SKF" required>
+                <input type="text" id="mpName" placeholder="Contoh: BEARING SKF 22216 E" required>
               </div>
               <div class="form-group">
-                <label style="font-size:0.78rem;">Unrestricted (Stok) *</label>
+                <label style="font-size:0.78rem;">Stok MB52 (Unrestricted) *</label>
                 <input type="number" id="mpStock" min="0" value="0" required>
               </div>
             </div>
@@ -722,9 +731,9 @@
           </form>
         </div>
 
-        <!-- Tabel Master Sparepart (Paginated 100 baris/halaman agar tetap super ringan untuk 10.000+ item) -->
+        <!-- Tabel Master Sparepart (Server-Side Query per 50 baris) -->
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem; flex-wrap:wrap;">
-          <input type="text" id="searchMasterSparepartInput" oninput="onSearchMasterSparepartInput()" placeholder="🔍 Cari kode Material atau Material Description (ketik minimal 2 huruf)..." style="flex:1; min-width:260px; font-size:0.84rem;">
+          <input type="text" id="searchMasterSparepartInput" oninput="debouncedSearchMasterTable()" placeholder="🔍 Ketik Kode MID atau Material Description (contoh: 22216 atau BEARING)..." style="flex:1; min-width:260px; font-size:0.84rem;">
           <span id="masterSparepartSummaryText" style="font-size:0.8rem; color:var(--muted); font-weight:600;"></span>
         </div>
 
@@ -732,9 +741,9 @@
           <table>
             <thead>
               <tr>
-                <th>Material</th>
+                <th>Kode MID (Material)</th>
                 <th>Material Description</th>
-                <th>Unrestricted (Stok)</th>
+                <th>Stok MB52 (Unrestricted)</th>
                 <th>Status Ketersediaan</th>
                 <th>Aksi</th>
               </tr>
@@ -766,7 +775,7 @@
       <ol style="line-height:1.8; font-size:0.92rem;">
         <li><strong>EWO Online:</strong> User/Produksi membuat Electronic Work Order atas temuan/permintaan pekerjaan.</li>
         <li><strong>Create WO:</strong> Sistem otomatis membuat nomor unik Work Order (terkunci/read-only). Jika ingin mengisi/mengubah nomor WO secara manual, <strong>Planner</strong> harus membuka kunci menggunakan kode akses Planner (<code>123</code>).</li>
-        <li><strong>Create Barang yang Diminta:</strong> Planner/Teknisi mencari dan memilih daftar kebutuhan sparepart langsung dari <strong>Master Database MB52</strong> (kolom <em>Material</em>, <em>Material Description</em>, dan <em>Unrestricted</em>) serta menambahkan <strong>Tim Teknisi</strong>. <em>Jika tidak ada permintaan barang (0 sparepart), tahap Approval WO dan Minta Barang otomatis dilewati dan langsung menuju tahap Confirmasi.</em></li>
+        <li><strong>Create Barang yang Diminta:</strong> Planner/Teknisi mencari berdasarkan <strong>Kode MID</strong> atau <strong>Material Description</strong> dari Masterdata MB52 (menampilkan saldo stok MB52 secara instan) serta menambahkan <strong>Tim Teknisi</strong>. <em>Jika tidak ada permintaan barang (0 sparepart), tahap Approval WO dan Minta Barang otomatis dilewati dan langsung menuju tahap Confirmasi.</em></li>
         <li><strong>Approval WO (Terkunci Kode Akses Manager/Spv):</strong> Hanya Supervisor/Manager yang memiliki kode akses Approval (<code>MGR2026</code>) yang dapat membuka menu &amp; menyetujui/menolak WO, serta wajib melampirkan foto bukti persetujuan.</li>
         <li><strong>Minta Barang:</strong> Teknisi mengajukan permintaan pengambilan barang ke Gudang berdasarkan nomor Reservasi/WO.</li>
         <li><strong>GI &amp; Serah Terima Gudang (Terkunci Kode Akses Gudang):</strong> Hanya Petugas Gudang yang memiliki kode akses Gudang (<code>GDG2026</code>) yang dapat membuka menu Gudang, memposting Good Issue (GI) tanpa memotong saldo master MB52, mengisi <strong>Uniq Sparepart</strong>, dan wajib melampirkan <strong>Foto Bukti Serah Terima</strong>.</li>
@@ -780,7 +789,7 @@
   </div>
 </div>
 
-<!-- MODAL VERIFIKASI KODE AKSES ROLE (SUPER USER CLOUD / APPROVAL MANAGER / GUDANG GI) -->
+<!-- MODAL VERIFIKASI KODE AKSES ROLE -->
 <div class="modal-backdrop" id="roleAuthModal" style="z-index: 75;" onclick="if(event.target===this) closeRoleAuthModal()">
   <div class="modal" style="max-width:440px;">
     <div class="modal-header">
@@ -853,43 +862,12 @@
 
     <div style="margin-top:1.25rem; border-top:1px solid var(--border); padding-top:0.85rem;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:0.82rem; color:var(--primary);">📋 Skrip SQL Setup Tabel &amp; Storage Bucket (Supabase):</strong>
+        <strong style="font-size:0.82rem; color:var(--primary);">📋 Skrip SQL Indeks Cepat Pencarian 10.000+ Item MB52:</strong>
         <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 8px; font-size:0.75rem;" onclick="copySetupSql()">📋 Salin SQL</button>
       </div>
-      <div id="setupSqlText" class="sql-code-box">create table if not exists public.cmms_orders (
-  id text primary key,
-  wo_number text,
-  type text,
-  equipment text,
-  damage_part text,
-  requester text,
-  priority text,
-  description text,
-  step integer default 0,
-  payload jsonb not null,
-  updated_at timestamptz default now()
-);
-
-alter table public.cmms_orders enable row level security;
-drop policy if exists "Allow all access" on public.cmms_orders;
-create policy "Allow all access" on public.cmms_orders for all using (true) with check (true);
-alter publication supabase_realtime add table public.cmms_orders;
-
-create table if not exists public.cmms_spareparts (
-  code text primary key,
-  name text not null,
-  category text default 'MB52',
-  unit text default 'PCS',
-  stock integer default 0,
-  min_stock integer default 0,
-  location text default '-',
-  updated_at timestamptz default now()
-);
-
-alter table public.cmms_spareparts enable row level security;
-drop policy if exists "Allow all spareparts" on public.cmms_spareparts;
-create policy "Allow all spareparts" on public.cmms_spareparts for all using (true) with check (true);
-alter publication supabase_realtime add table public.cmms_spareparts;</div>
+      <div id="setupSqlText" class="sql-code-box">create extension if not exists pg_trgm;
+create index if not exists idx_cmms_spareparts_code_trgm on public.cmms_spareparts using gin (code gin_trgm_ops);
+create index if not exists idx_cmms_spareparts_name_trgm on public.cmms_spareparts using gin (name gin_trgm_ops);</div>
     </div>
   </div>
 </div>
@@ -944,10 +922,8 @@ const DEFAULT_SUPABASE_URL = "https://lzjjtkgmsoxbtqmjgoyn.supabase.co";
 const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_YnoijNB3N8UEz72rD54jBQ_cITQDbIf";
 const STORAGE_BUCKET_NAME = "cmms-photos";
 const LOCAL_STORAGE_ORDERS_KEY = "cmms_v27_orders_cache";
-const LOCAL_STORAGE_SPAREPARTS_KEY = "cmms_v33_spareparts_cache";
 const LOCAL_STORAGE_SB_CONFIG_KEY = "cmms_v27_sb_config";
 
-// Password Otorisasi Peran
 const SUPER_USER_PASSWORD = "Maintenance AMG";
 const PLANNER_PASSWORD = "123";
 const APPROVAL_ACCESS_CODE = "MGR2026";
@@ -977,250 +953,184 @@ const STEPS = [
 let woSequenceCounter = 40001900;
 
 // ==========================================
-// MASTER DATABASE STOK MB52 (OPTIMASI 10.000+ BARIS)
+// SERVER-SIDE HIGH-SPEED SEARCH MB52 (ZERO BROWSER LAG)
 // ==========================================
-let sparepartMasterList = loadSparepartsFromLocalCache();
-let sparepartCodeIndex = new Map();
+let totalMasterSparepartsCount = 0;
+const sparepartCacheMap = new Map();
+const acSearchTimers = {};
+const acLastSearchItems = {};
+
 let masterTablePage = 1;
-const MASTER_PAGE_SIZE = 100;
+const MASTER_PAGE_SIZE = 50;
+let masterTableSearchTimer = null;
 
-function rebuildSparepartIndex() {
-  sparepartCodeIndex.clear();
-  for (let i = 0; i < sparepartMasterList.length; i++) {
-    const it = sparepartMasterList[i];
-    if (it && it.code) {
-      sparepartCodeIndex.set(String(it.code).trim().toLowerCase(), it);
-    }
-  }
-  const countBadge = document.getElementById('masterPartCountBadge');
-  if (countBadge) countBadge.innerText = sparepartMasterList.length.toLocaleString('id-ID');
-}
-
-function loadSparepartsFromLocalCache() {
+async function refreshTotalMasterSparepartsCount() {
+  if (!isCloudConnected || !supabaseClient) return;
   try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_SPAREPARTS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch (e) {}
-  return [];
-}
-
-function saveSparepartsToLocalCache() {
-  try {
-    localStorage.setItem(LOCAL_STORAGE_SPAREPARTS_KEY, JSON.stringify(sparepartMasterList));
-  } catch (e) {
-    console.warn("Cache lokal penuh (data tetap tersimpan di Cloud):", e);
-  }
-}
-
-function findMasterSparepartFromInput(rawInput) {
-  const val = (rawInput || "").trim();
-  if (!val) return null;
-
-  const stripped = val.replace(/\s*\[Unrestricted:.*\]$/i, '').replace(/\s*\[Stok:.*\]$/i, '').trim();
-  const dashIdx = stripped.indexOf(' - ');
-  if (dashIdx > 0) {
-    const codePart = stripped.substring(0, dashIdx).trim().toLowerCase();
-    const hit = sparepartCodeIndex.get(codePart);
-    if (hit) return hit;
-  }
-
-  const lower = stripped.toLowerCase();
-  if (sparepartCodeIndex.has(lower)) {
-    return sparepartCodeIndex.get(lower);
-  }
-
-  for (let i = 0; i < sparepartMasterList.length; i++) {
-    const s = sparepartMasterList[i];
-    if ((s.name || "").toLowerCase() === lower || `${s.code} - ${s.name}`.toLowerCase() === lower) {
-      return s;
-    }
-  }
-  return null;
-}
-
-function cleanSparepartDisplayLabel(rawInput) {
-  const matched = findMasterSparepartFromInput(rawInput);
-  if (matched) {
-    return `${matched.code} - ${matched.name}`;
-  }
-  return (rawInput || "").replace(/\s*\[Unrestricted:.*\]$/i, '').replace(/\s*\[Stok:.*\]$/i, '').trim();
-}
-
-function getStockHintHtmlForPart(rawInput, requestedQty = 1) {
-  const matched = findMasterSparepartFromInput(rawInput);
-  if (!matched) {
-    if ((rawInput || "").trim() === "") return "";
-    return `<span class="stock-hint-pill" style="background:#f1f5f9; color:#475569;">📝 Input manual (tidak ada di MB52)</span>`;
-  }
-  const qty = Math.max(1, parseInt(requestedQty) || 1);
-  if (matched.stock >= qty) {
-    return `<span class="stock-hint-pill stock-hint-ok">✅ Ready Stock (Unrestricted: ${matched.stock})</span>`;
-  } else if (matched.stock > 0) {
-    return `<span class="stock-hint-pill stock-hint-zero">⚠️ Stok Kurang (Unrestricted: ${matched.stock}, diminta ${qty})</span>`;
-  } else {
-    return `<span class="stock-hint-pill stock-hint-zero">❌ Stok Kosong (Unrestricted: 0) — Otomatis PR</span>`;
-  }
-}
-
-// Tarik seluruh baris cmms_spareparts per 1.000 baris secara paralel/berurutan hingga habis
-async function loadSparepartsFromCloud() {
-  if (!isCloudConnected || !supabaseClient) {
-    rebuildSparepartIndex();
-    return;
-  }
-  try {
-    const { count, error: countErr } = await supabaseClient
+    const { count, error } = await supabaseClient
       .from('cmms_spareparts')
       .select('code', { count: 'exact', head: true });
-
-    if (countErr) {
-      console.warn("Gagal cek jumlah sparepart:", countErr.message);
-      rebuildSparepartIndex();
-      return;
+    if (!error && typeof count === 'number') {
+      totalMasterSparepartsCount = count;
+      const badge = document.getElementById('masterPartCountBadge');
+      if (badge) badge.innerText = count.toLocaleString('id-ID');
+      const modalCountEl = document.getElementById('modalMasterCountLabel');
+      if (modalCountEl) modalCountEl.innerText = count.toLocaleString('id-ID');
     }
-
-    const totalRows = count || 0;
-    if (totalRows === 0) {
-      sparepartMasterList = [];
-      rebuildSparepartIndex();
-      saveSparepartsToLocalCache();
-      return;
-    }
-
-    const pageSize = 1000;
-    const totalPages = Math.ceil(totalRows / pageSize);
-    const pagePromises = [];
-
-    for (let p = 0; p < totalPages; p++) {
-      const from = p * pageSize;
-      const to = from + pageSize - 1;
-      pagePromises.push(
-        supabaseClient
-          .from('cmms_spareparts')
-          .select('code,name,stock')
-          .order('code', { ascending: true })
-          .range(from, to)
-      );
-    }
-
-    const results = await Promise.all(pagePromises);
-    const merged = [];
-    for (const res of results) {
-      if (res.error) throw res.error;
-      if (res.data) merged.push(...res.data);
-    }
-
-    sparepartMasterList = merged;
-    rebuildSparepartIndex();
-    saveSparepartsToLocalCache();
-
-    if (isWarehouseUnlocked && currentWarehouseSubView === 'STOCK') {
-      renderMasterSparepartTable();
-    }
-  } catch (err) {
-    console.warn("Error load semua data MB52:", err);
-  }
+  } catch (e) {}
 }
 
-async function forceReloadMasterSpareparts() {
-  const btn = document.getElementById('btnReloadMasterStock');
-  if (btn) {
-    btn.disabled = true;
-    btn.innerText = "⏳ Memuat dari Cloud...";
+function getStockHintHtmlForPart(partObjOrText, requestedQty = 1) {
+  let code = "";
+  let stock = null;
+  let labelText = "";
+
+  if (partObjOrText && typeof partObjOrText === "object") {
+    labelText = (partObjOrText.name || "").trim();
+    code = (partObjOrText.code || "").trim();
+    if (typeof partObjOrText.masterStock === "number") {
+      stock = partObjOrText.masterStock;
+    } else if (code && sparepartCacheMap.has(code.toLowerCase())) {
+      stock = sparepartCacheMap.get(code.toLowerCase()).stock;
+    }
+  } else {
+    labelText = String(partObjOrText || "").trim();
   }
-  try {
-    await loadSparepartsFromCloud();
-    masterTablePage = 1;
-    renderMasterSparepartTable();
-    alert(`✅ Berhasil memuat ${sparepartMasterList.length.toLocaleString('id-ID')} material dari database MB52!`);
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerText = "🔄 Muat Ulang Stok MB52 dari Cloud";
+
+  if (!labelText) return "";
+
+  if (stock !== null && !isNaN(stock)) {
+    const qty = Math.max(1, parseInt(requestedQty) || 1);
+    const midBadge = code && code !== "NEW" && code !== "EXT" ? `MID: <strong>${code}</strong> &nbsp;|&nbsp; ` : "";
+    if (stock >= qty) {
+      return `<span class="stock-hint-pill stock-hint-ok">✅ ${midBadge}Stok MB52: <strong>${stock}</strong> (Ready Stock)</span>`;
+    } else if (stock > 0) {
+      return `<span class="stock-hint-pill stock-hint-zero">⚠️ ${midBadge}Stok MB52: <strong>${stock}</strong> (Kurang dari ${qty})</span>`;
+    } else {
+      return `<span class="stock-hint-pill stock-hint-zero">❌ ${midBadge}Stok MB52: <strong>0</strong> (Otomatis PR)</span>`;
     }
   }
+
+  return `<span class="stock-hint-pill" style="background:#f1f5f9; color:#475569;">📝 Ketik kode MID / deskripsi lalu klik hasil MB52, atau biarkan sebagai input manual</span>`;
 }
 
-// ==========================================
-// FAST AUTOCOMPLETE DROPDOWN (INSTAN UNTUK 10.861+ BARIS)
-// ==========================================
-function searchSparepartMatches(queryText, limit = 25) {
-  const q = (queryText || "").trim().toLowerCase();
-  if (!q) return [];
-  const tokens = q.split(/\s+/).filter(Boolean);
-  const results = [];
+function triggerServerPartSearch(mode, idx, rawQuery) {
+  const timerKey = `${mode}_${idx}`;
+  if (acSearchTimers[timerKey]) clearTimeout(acSearchTimers[timerKey]);
 
-  for (let i = 0; i < sparepartMasterList.length; i++) {
-    const item = sparepartMasterList[i];
-    const haystack = `${item.code} ${item.name}`.toLowerCase();
-    let matchAll = true;
-    for (let t = 0; t < tokens.length; t++) {
-      if (!haystack.includes(tokens[t])) {
-        matchAll = false;
-        break;
-      }
-    }
-    if (matchAll) {
-      results.push(item);
-      if (results.length >= limit) break;
-    }
-  }
-  return results;
-}
-
-function openPartAutocomplete(mode, idx, queryVal) {
   const ddId = mode === 'MAIN' ? `partAcDropdown_${idx}` : `extraAcDropdown_${idx}`;
   const dd = document.getElementById(ddId);
   if (!dd) return;
 
-  const q = (queryVal || "").trim();
-  if (q.length < 1) {
+  const q = (rawQuery || "").trim();
+  if (q.length < 2) {
     dd.classList.remove('open');
     dd.innerHTML = '';
     return;
   }
 
-  const matches = searchSparepartMatches(q, 25);
-  if (matches.length === 0) {
-    dd.innerHTML = `<div style="padding:0.5rem 0.7rem; font-size:0.78rem; color:var(--muted);">Tidak ditemukan di MB52 (tetap bisa disimpan sebagai input manual).</div>`;
-    dd.classList.add('open');
-    return;
-  }
-
-  dd.innerHTML = matches.map(m => {
-    const isOk = (parseInt(m.stock) || 0) > 0;
-    const safeCode = String(m.code).replace(/'/g, "\\'").replace(/"/g, '&quot;');
-    return `
-      <div class="ac-item" onmousedown="selectPartFromAutocomplete('${mode}', ${idx}, '${safeCode}')">
-        <div>
-          <span class="ac-item-code">${m.code}</span>
-          <div class="ac-item-name">${m.name}</div>
-        </div>
-        <span class="${isOk ? 'ac-item-stock-ok' : 'ac-item-stock-zero'}">Unrestricted: ${m.stock}</span>
-      </div>
-    `;
-  }).join('');
+  dd.innerHTML = `<div style="padding:0.55rem 0.75rem; font-size:0.78rem; color:#1e40af;">⏳ Mencari MID / Material "${q}" di MB52...</div>`;
   dd.classList.add('open');
+
+  acSearchTimers[timerKey] = setTimeout(async () => {
+    if (!isCloudConnected || !supabaseClient) {
+      dd.innerHTML = `<div style="padding:0.55rem 0.75rem; font-size:0.78rem; color:#92400e;">Mode offline — pencarian cloud tidak aktif.</div>`;
+      return;
+    }
+
+    try {
+      const tokens = q.split(/\s+/).filter(Boolean);
+      let queryBuilder = supabaseClient
+        .from('cmms_spareparts')
+        .select('code,name,stock')
+        .limit(25);
+
+      if (tokens.length === 1) {
+        const safe = tokens[0].replace(/[%_]/g, '');
+        queryBuilder = queryBuilder.or(`code.ilike.%${safe}%,name.ilike.%${safe}%`);
+      } else {
+        for (const t of tokens) {
+          const safe = t.replace(/[%_]/g, '');
+          queryBuilder = queryBuilder.ilike('name', `%${safe}%`);
+        }
+      }
+
+      const { data, error } = await queryBuilder.order('code', { ascending: true });
+      if (error) throw error;
+
+      const rows = data || [];
+      acLastSearchItems[timerKey] = rows;
+      rows.forEach(r => sparepartCacheMap.set(String(r.code).toLowerCase(), r));
+
+      if (rows.length === 0) {
+        dd.innerHTML = `<div style="padding:0.55rem 0.75rem; font-size:0.78rem; color:var(--muted);">Tidak ditemukan di MB52 untuk "<strong>${q}</strong>" (tetap bisa disimpan sebagai input manual).</div>`;
+        dd.classList.add('open');
+        return;
+      }
+
+      dd.innerHTML = rows.map((m, rIdx) => {
+        const isOk = (parseInt(m.stock) || 0) > 0;
+        return `
+          <div class="ac-item" onmousedown="selectPartFromAutocomplete('${mode}', ${idx}, ${rIdx})">
+            <div>
+              <span class="ac-item-code">MID: ${m.code}</span>
+              <div class="ac-item-name">${m.name}</div>
+            </div>
+            <span class="${isOk ? 'ac-item-stock-ok' : 'ac-item-stock-zero'}">Stok MB52: ${m.stock}</span>
+          </div>
+        `;
+      }).join('');
+      dd.classList.add('open');
+    } catch (err) {
+      dd.innerHTML = `<div style="padding:0.55rem 0.75rem; font-size:0.78rem; color:#dc2626;">Gagal mencari: ${err.message}</div>`;
+    }
+  }, 180);
 }
 
-function selectPartFromAutocomplete(mode, idx, code) {
-  const item = sparepartCodeIndex.get(String(code).toLowerCase());
+function selectPartFromAutocomplete(mode, idx, resultIndex) {
+  const timerKey = `${mode}_${idx}`;
+  const list = acLastSearchItems[timerKey] || [];
+  const item = list[resultIndex];
   if (!item) return;
 
   const formattedVal = `${item.code} - ${item.name}`;
+  const stockNum = Math.max(0, parseInt(item.stock) || 0);
+
   if (mode === 'MAIN') {
-    const inp = document.getElementById(`partNameInput_${idx}`);
-    if (inp) inp.value = formattedVal;
-    updatePart(idx, 'name', formattedVal);
+    const o = orders.find(x => x.id === currentOrderId);
+    if (o && o.parts[idx]) {
+      o.parts[idx].code = item.code;
+      o.parts[idx].name = formattedVal;
+      o.parts[idx].baseName = formattedVal;
+      o.parts[idx].masterStock = stockNum;
+      const autoStatus = stockNum >= o.parts[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
+      o.parts[idx].stockStatus = autoStatus;
+
+      const inp = document.getElementById(`partNameInput_${idx}`);
+      if (inp) inp.value = formattedVal;
+      const selEl = document.getElementById(`partStockSelect_${idx}`);
+      if (selEl) selEl.value = autoStatus;
+      const hintEl = document.getElementById(`partStockHint_${idx}`);
+      if (hintEl) hintEl.innerHTML = getStockHintHtmlForPart(o.parts[idx], o.parts[idx].qty);
+    }
     const dd = document.getElementById(`partAcDropdown_${idx}`);
     if (dd) dd.classList.remove('open');
   } else {
-    const inp = document.getElementById(`extraNameInput_${idx}`);
-    if (inp) inp.value = formattedVal;
-    updateExtraDraft(idx, 'name', formattedVal);
+    if (extraDraftItems[idx]) {
+      extraDraftItems[idx].code = item.code;
+      extraDraftItems[idx].name = formattedVal;
+      extraDraftItems[idx].masterStock = stockNum;
+      const autoStatus = stockNum >= extraDraftItems[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
+      extraDraftItems[idx].stockStatus = autoStatus;
+
+      const inp = document.getElementById(`extraNameInput_${idx}`);
+      if (inp) inp.value = formattedVal;
+      const selEl = document.getElementById(`extraStockSelect_${idx}`);
+      if (selEl) selEl.value = autoStatus;
+      const hintEl = document.getElementById(`extraStockHint_${idx}`);
+      if (hintEl) hintEl.innerHTML = getStockHintHtmlForPart(extraDraftItems[idx], extraDraftItems[idx].qty);
+      syncConfirmAndReapprovalState();
+    }
     const dd = document.getElementById(`extraAcDropdown_${idx}`);
     if (dd) dd.classList.remove('open');
   }
@@ -1231,6 +1141,9 @@ function closeAllAutocompleteDropdowns(event) {
   document.querySelectorAll('.ac-dropdown.open').forEach(el => el.classList.remove('open'));
 }
 
+// ==========================================
+// SERVER-SIDE PAGINATION TABEL MASTER MB52
+// ==========================================
 function switchWarehouseSubView(view) {
   currentWarehouseSubView = view;
   const subGI = document.getElementById('warehouseSubGI');
@@ -1243,13 +1156,121 @@ function switchWarehouseSubView(view) {
     subStock.style.display = 'block';
     btnGI.className = 'btn btn-secondary btn-sm';
     btnStock.className = 'btn btn-purple btn-sm';
-    renderMasterSparepartTable();
+    fetchMasterSparepartsPage(1);
   } else {
     subGI.style.display = 'block';
     subStock.style.display = 'none';
     btnGI.className = 'btn btn-purple btn-sm';
     btnStock.className = 'btn btn-secondary btn-sm';
     renderWarehouseTab();
+  }
+}
+
+function debouncedSearchMasterTable() {
+  if (masterTableSearchTimer) clearTimeout(masterTableSearchTimer);
+  masterTableSearchTimer = setTimeout(() => {
+    fetchMasterSparepartsPage(1);
+  }, 250);
+}
+
+function changeMasterPage(delta) {
+  const next = Math.max(1, masterTablePage + delta);
+  fetchMasterSparepartsPage(next);
+}
+
+async function fetchMasterSparepartsPage(page = 1) {
+  masterTablePage = page;
+  const tbody = document.getElementById('masterSparepartTableBody');
+  const summaryEl = document.getElementById('masterSparepartSummaryText');
+  const pageInfoEl = document.getElementById('masterPageInfo');
+  const btnPrev = document.getElementById('btnPrevMasterPage');
+  const btnNext = document.getElementById('btnNextMasterPage');
+  if (!tbody) return;
+
+  if (!isCloudConnected || !supabaseClient) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--muted);">Mode offline — sambungkan ke Cloud untuk melihat database MB52.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:#1e40af;">⏳ Memuat data MB52 dari server...</td></tr>`;
+
+  const q = (document.getElementById('searchMasterSparepartInput')?.value || '').trim();
+  const from = (page - 1) * MASTER_PAGE_SIZE;
+  const to = from + MASTER_PAGE_SIZE - 1;
+
+  try {
+    let queryBuilder = supabaseClient
+      .from('cmms_spareparts')
+      .select('code,name,stock', { count: 'exact' });
+
+    if (q) {
+      const tokens = q.split(/\s+/).filter(Boolean);
+      if (tokens.length === 1) {
+        const safe = tokens[0].replace(/[%_]/g, '');
+        queryBuilder = queryBuilder.or(`code.ilike.%${safe}%,name.ilike.%${safe}%`);
+      } else {
+        for (const t of tokens) {
+          const safe = t.replace(/[%_]/g, '');
+          queryBuilder = queryBuilder.ilike('name', `%${safe}%`);
+        }
+      }
+    }
+
+    const { data, count, error } = await queryBuilder
+      .order('code', { ascending: true })
+      .range(from, to);
+
+    if (error) throw error;
+
+    const rows = data || [];
+    const totalFiltered = count || 0;
+    const totalPages = Math.max(1, Math.ceil(totalFiltered / MASTER_PAGE_SIZE));
+
+    if (!q) {
+      totalMasterSparepartsCount = totalFiltered;
+      const badge = document.getElementById('masterPartCountBadge');
+      if (badge) badge.innerText = totalFiltered.toLocaleString('id-ID');
+    }
+
+    if (summaryEl) {
+      summaryEl.innerText = q
+        ? `Ditemukan ${totalFiltered.toLocaleString('id-ID')} hasil pencarian`
+        : `Total ${totalFiltered.toLocaleString('id-ID')} item material MB52`;
+    }
+    if (pageInfoEl) {
+      pageInfoEl.innerText = totalFiltered > 0
+        ? `Halaman ${page} dari ${totalPages} (Baris ${from + 1} – ${from + rows.length})`
+        : '';
+    }
+    if (btnPrev) btnPrev.disabled = page <= 1;
+    if (btnNext) btnNext.disabled = page >= totalPages;
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--muted);">Tidak ada material MB52 yang sesuai.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(it => {
+      const isReady = (parseInt(it.stock) || 0) > 0;
+      return `
+        <tr>
+          <td><span class="uniq-tag">${it.code}</span></td>
+          <td><strong>${it.name}</strong></td>
+          <td style="font-weight:700; color:${isReady ? '#166534' : '#dc2626'};">${it.stock}</td>
+          <td>
+            ${isReady
+              ? `<span class="status st-7">Ready Stock</span>`
+              : `<span class="status" style="background:#fee2e2; color:#991b1b;">Stok 0 (PR)</span>`
+            }
+          </td>
+          <td>
+            <button type="button" class="btn btn-danger btn-sm" style="padding:2px 8px; font-size:0.74rem;" onclick="deleteSingleSparepartMaster('${String(it.code).replace(/'/g, "\\'")}')">✕ Hapus</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:#dc2626;">Gagal memuat data: ${err.message}</td></tr>`;
   }
 }
 
@@ -1265,19 +1286,8 @@ async function saveSingleSparepartMaster(e) {
   const stock = Math.max(0, parseInt(document.getElementById('mpStock').value) || 0);
   if (!code || !name) return;
 
-  const newItem = { code, name, stock };
-  const idx = sparepartMasterList.findIndex(x => (x.code || '').toLowerCase() === code.toLowerCase());
-  if (idx >= 0) {
-    sparepartMasterList[idx] = newItem;
-  } else {
-    sparepartMasterList.unshift(newItem);
-  }
-
-  rebuildSparepartIndex();
-  saveSparepartsToLocalCache();
-
   if (isCloudConnected && supabaseClient) {
-    await supabaseClient.from('cmms_spareparts').upsert({
+    const { error } = await supabaseClient.from('cmms_spareparts').upsert({
       code,
       name,
       category: 'MB52',
@@ -1287,99 +1297,31 @@ async function saveSingleSparepartMaster(e) {
       location: '-',
       updated_at: new Date().toISOString()
     }, { onConflict: 'code' });
+
+    if (error) {
+      alert("❌ Gagal menyimpan ke Cloud: " + error.message);
+      return;
+    }
   }
 
+  sparepartCacheMap.set(code.toLowerCase(), { code, name, stock });
   e.target.reset();
   document.getElementById('mpStock').value = '0';
-  renderMasterSparepartTable();
-  alert(`✅ Material "${code} - ${name}" (Unrestricted: ${stock}) berhasil disimpan!`);
+  await refreshTotalMasterSparepartsCount();
+  await fetchMasterSparepartsPage(masterTablePage);
+  alert(`✅ Material MID "${code} - ${name}" (Stok MB52: ${stock}) berhasil disimpan!`);
 }
 
 async function deleteSingleSparepartMaster(code) {
   if (!isWarehouseUnlocked) return;
-  if (!confirm(`Hapus material "${code}" dari Master Database?`)) return;
+  if (!confirm(`Hapus material MID "${code}" dari Master Database?`)) return;
 
-  sparepartMasterList = sparepartMasterList.filter(x => x.code !== code);
-  rebuildSparepartIndex();
-  saveSparepartsToLocalCache();
-  renderMasterSparepartTable();
-
+  sparepartCacheMap.delete(code.toLowerCase());
   if (isCloudConnected && supabaseClient) {
     await supabaseClient.from('cmms_spareparts').delete().eq('code', code);
   }
-}
-
-function onSearchMasterSparepartInput() {
-  masterTablePage = 1;
-  renderMasterSparepartTable();
-}
-
-function changeMasterPage(delta) {
-  masterTablePage += delta;
-  if (masterTablePage < 1) masterTablePage = 1;
-  renderMasterSparepartTable();
-}
-
-function renderMasterSparepartTable() {
-  const tbody = document.getElementById('masterSparepartTableBody');
-  const summaryEl = document.getElementById('masterSparepartSummaryText');
-  const pageInfoEl = document.getElementById('masterPageInfo');
-  const btnPrev = document.getElementById('btnPrevMasterPage');
-  const btnNext = document.getElementById('btnNextMasterPage');
-  if (!tbody) return;
-
-  const q = (document.getElementById('searchMasterSparepartInput')?.value || '').trim().toLowerCase();
-  const tokens = q.split(/\s+/).filter(Boolean);
-
-  const filtered = tokens.length === 0
-    ? sparepartMasterList
-    : sparepartMasterList.filter(it => {
-        const hay = `${it.code} ${it.name}`.toLowerCase();
-        return tokens.every(t => hay.includes(t));
-      });
-
-  const totalFiltered = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(totalFiltered / MASTER_PAGE_SIZE));
-  if (masterTablePage > totalPages) masterTablePage = totalPages;
-
-  const startIdx = (masterTablePage - 1) * MASTER_PAGE_SIZE;
-  const pageSlice = filtered.slice(startIdx, startIdx + MASTER_PAGE_SIZE);
-
-  if (summaryEl) {
-    summaryEl.innerText = `Ditemukan ${totalFiltered.toLocaleString('id-ID')} dari ${sparepartMasterList.length.toLocaleString('id-ID')} material MB52`;
-  }
-  if (pageInfoEl) {
-    pageInfoEl.innerText = totalFiltered > 0
-      ? `Halaman ${masterTablePage} dari ${totalPages} (Baris ${startIdx + 1} – ${startIdx + pageSlice.length})`
-      : '';
-  }
-  if (btnPrev) btnPrev.disabled = masterTablePage <= 1;
-  if (btnNext) btnNext.disabled = masterTablePage >= totalPages;
-
-  if (pageSlice.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--muted);">Tidak ada material yang sesuai atau database belum disinkronkan dari MB52.</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = pageSlice.map(it => {
-    const isReady = (parseInt(it.stock) || 0) > 0;
-    return `
-      <tr>
-        <td><span class="uniq-tag">${it.code}</span></td>
-        <td><strong>${it.name}</strong></td>
-        <td style="font-weight:700; color:${isReady ? '#166534' : '#dc2626'};">${it.stock}</td>
-        <td>
-          ${isReady
-            ? `<span class="status st-7">Ready Stock</span>`
-            : `<span class="status" style="background:#fee2e2; color:#991b1b;">Stok 0 (PR)</span>`
-          }
-        </td>
-        <td>
-          <button type="button" class="btn btn-danger btn-sm" style="padding:2px 8px; font-size:0.74rem;" onclick="deleteSingleSparepartMaster('${String(it.code).replace(/'/g, "\\'")}')">✕ Hapus</button>
-        </td>
-      </tr>
-    `;
-  }).join('');
+  await refreshTotalMasterSparepartsCount();
+  await fetchMasterSparepartsPage(masterTablePage);
 }
 
 // ==========================================
@@ -1844,7 +1786,6 @@ async function initSupabaseConnection() {
   if (!cfg || !cfg.url || !cfg.anonKey || !window.supabase) {
     isCloudConnected = false;
     setCloudBadge('cloud-offline', '🟡 Mode Lokal (Offline)');
-    rebuildSparepartIndex();
     return;
   }
 
@@ -1871,14 +1812,13 @@ async function initSupabaseConnection() {
       await pushAllOrdersSilent();
     }
 
-    await loadSparepartsFromCloud();
+    refreshTotalMasterSparepartsCount();
     subscribeRealtimeOrders();
     refreshAllViews();
   } catch (err) {
     console.error("Gagal koneksi Supabase:", err);
     isCloudConnected = false;
     setCloudBadge('cloud-offline', '🔴 Gagal Cloud (Cek Pengaturan)');
-    rebuildSparepartIndex();
   }
 }
 
@@ -2017,7 +1957,7 @@ async function manualRefreshCloud() {
     saveOrdersToLocalCache();
     refreshAllViews();
   }
-  await loadSparepartsFromCloud();
+  await refreshTotalMasterSparepartsCount();
   setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
 }
 
@@ -2078,7 +2018,7 @@ function refreshAllViews() {
   renderTable();
   if (isApprovalUnlocked) renderApprovalTab();
   if (isWarehouseUnlocked) {
-    if (currentWarehouseSubView === 'STOCK') renderMasterSparepartTable();
+    if (currentWarehouseSubView === 'STOCK') fetchMasterSparepartsPage(masterTablePage);
     else renderWarehouseTab();
   }
   if (currentOrderId && document.getElementById('detailModal').classList.contains('open')) {
@@ -3309,7 +3249,7 @@ function openModal(id) {
   isReturnFormOpen = false;
   const o = orders.find(x => x.id === id);
 
-  extraDraftItems = [{ name: "", qty: 1, stockStatus: "Ready Stock" }];
+  extraDraftItems = [{ code: "EXT", name: "", qty: 1, stockStatus: "Ready Stock", masterStock: null }];
   const eligible = getEligibleReturnItems(o);
   returnDraftItems = eligible.length > 0 ? [{ name: eligible[0].name, qty: 1 }] : [];
 
@@ -3499,9 +3439,9 @@ function renderExtraDraftRows() {
   return extraDraftItems.map((item, idx) => `
     <div class="part-row">
       <div class="ac-wrapper">
-        <input type="text" id="extraNameInput_${idx}" autocomplete="off" placeholder="Ketik Material / Deskripsi ke-${idx+1} *" value="${item.name}" oninput="updateExtraDraft(${idx}, 'name', this.value); openPartAutocomplete('EXTRA', ${idx}, this.value);" onfocus="openPartAutocomplete('EXTRA', ${idx}, this.value)" style="width:100%;">
+        <input type="text" id="extraNameInput_${idx}" autocomplete="off" placeholder="Ketik Kode MID / Material Description ke-${idx+1} *" value="${item.name}" oninput="updateExtraDraft(${idx}, 'name', this.value); triggerServerPartSearch('EXTRA', ${idx}, this.value);" onfocus="triggerServerPartSearch('EXTRA', ${idx}, this.value)" style="width:100%;">
         <div id="extraAcDropdown_${idx}" class="ac-dropdown"></div>
-        <div id="extraStockHint_${idx}">${getStockHintHtmlForPart(item.name, item.qty)}</div>
+        <div id="extraStockHint_${idx}">${getStockHintHtmlForPart(item, item.qty)}</div>
       </div>
       <input type="number" min="1" placeholder="Qty *" value="${item.qty}" oninput="updateExtraDraft(${idx}, 'qty', this.value)">
       <select id="extraStockSelect_${idx}" onchange="updateExtraDraft(${idx}, 'stockStatus', this.value)">
@@ -3517,40 +3457,33 @@ function renderExtraDraftRows() {
 }
 
 function addExtraDraftRow() {
-  extraDraftItems.push({ name: "", qty: 1, stockStatus: "Ready Stock" });
+  extraDraftItems.push({ code: "EXT", name: "", qty: 1, stockStatus: "Ready Stock", masterStock: null });
   const el = document.getElementById('extraDraftContainer');
   if (el) el.innerHTML = renderExtraDraftRows();
   syncConfirmAndReapprovalState();
 }
 
 function updateExtraDraft(idx, field, val) {
+  if (!extraDraftItems[idx]) return;
   if (field === 'qty') {
     extraDraftItems[idx].qty = Math.max(1, parseInt(val) || 1);
-  } else if (field === 'name') {
-    const cleaned = cleanSparepartDisplayLabel(val);
-    extraDraftItems[idx].name = cleaned;
-    const matched = findMasterSparepartFromInput(val);
-    if (matched) {
-      const autoStatus = matched.stock >= extraDraftItems[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
+    if (typeof extraDraftItems[idx].masterStock === 'number') {
+      const autoStatus = extraDraftItems[idx].masterStock >= extraDraftItems[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
       extraDraftItems[idx].stockStatus = autoStatus;
       const selEl = document.getElementById(`extraStockSelect_${idx}`);
       if (selEl) selEl.value = autoStatus;
     }
+  } else if (field === 'name') {
+    extraDraftItems[idx].name = val;
+    extraDraftItems[idx].code = "EXT";
+    extraDraftItems[idx].masterStock = null;
   } else {
     extraDraftItems[idx][field] = val;
   }
 
-  const matchedNow = findMasterSparepartFromInput(extraDraftItems[idx].name);
-  if (matchedNow && field === 'qty') {
-    const autoStatus = matchedNow.stock >= extraDraftItems[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
-    extraDraftItems[idx].stockStatus = autoStatus;
-    const selEl = document.getElementById(`extraStockSelect_${idx}`);
-    if (selEl) selEl.value = autoStatus;
-  }
-
   const hintEl = document.getElementById(`extraStockHint_${idx}`);
   if (hintEl) {
-    hintEl.innerHTML = getStockHintHtmlForPart(extraDraftItems[idx].name, extraDraftItems[idx].qty);
+    hintEl.innerHTML = getStockHintHtmlForPart(extraDraftItems[idx], extraDraftItems[idx].qty);
   }
   syncConfirmAndReapprovalState();
 }
@@ -3727,9 +3660,9 @@ function renderStepAction(o) {
   else if (o.step === 1) {
     area.innerHTML = `
       ${plannerEditSection}
-      <div class="alert-box">Tahap saat ini: <strong>Create Barang yang Diminta &amp; Penugasan Teknisi</strong>. Ketik kode Material atau Material Description dari <strong>Masterdata MB52 (${sparepartMasterList.length.toLocaleString('id-ID')} item)</strong> untuk memilih barang.</div>
+      <div class="alert-box">Tahap saat ini: <strong>Create Barang yang Diminta &amp; Penugasan Teknisi</strong>. Ketik <strong>Kode MID</strong> atau <strong>Material Description</strong> dari Masterdata MB52 (<span id="modalMasterCountLabel">${totalMasterSparepartsCount.toLocaleString('id-ID')}</span> item) lalu klik item yang muncul.</div>
       
-      <strong style="font-size:0.88rem;">📦 Daftar Kebutuhan Sparepart (Pencarian Cepat MB52):</strong>
+      <strong style="font-size:0.88rem;">📦 Daftar Kebutuhan Sparepart (Kode MID &amp; Stok MB52):</strong>
       <div id="partsContainer" style="margin-top:0.5rem;">${renderPartsEditor(o)}</div>
       <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
         <button type="button" class="btn btn-sm" style="background:#e2e8f0;" onclick="addPartRow()">+ Tambah Sparepart</button>
@@ -3878,13 +3811,17 @@ function renderStepAction(o) {
 
       ${o.parts.length > 0 ? `
         <table style="margin-bottom:0.75rem; font-size:0.82rem;">
-          <thead><tr><th>Sparepart</th><th>Qty</th><th>Status Material</th><th>Uniq Sparepart / Serial / Batch *</th></tr></thead>
+          <thead><tr><th>Kode MID &amp; Sparepart</th><th>Qty</th><th>Status Material</th><th>Uniq Sparepart / Serial / Batch *</th></tr></thead>
           <tbody>
             ${o.parts.map((p, idx) => {
               const autoFilledFromPrev = p.isReturn && p.uniqCode;
               return `
                 <tr>
-                  <td><strong>${p.name}</strong><div style="font-size:0.72rem; color:var(--muted);">${p.stockStatus}</div></td>
+                  <td>
+                    ${p.code && p.code !== 'NEW' && p.code !== 'EXT' ? `<span class="uniq-tag" style="margin-right:4px;">${p.code}</span>` : ''}
+                    <strong>${p.name}</strong>
+                    <div style="font-size:0.72rem; color:var(--muted);">${p.stockStatus}</div>
+                  </td>
                   <td>${p.qty}</td>
                   <td><strong>${p.status}</strong></td>
                   <td>
@@ -4011,7 +3948,7 @@ function renderStepAction(o) {
       <div class="extra-box">
         <strong style="font-size:0.85rem;">📦 Kebutuhan Sparepart Tambahan di Lapangan (Opsional):</strong>
         <div style="font-size:0.78rem; color:#92400e; margin-top:2px;">
-          Karena tidak ada pengambilan sparepart di awal, Anda dapat mencari dan menambahkan sparepart dari Masterdata MB52 di sini. Jika ditambahkan, wajib klik <strong>Request Approval Ulang</strong> terlebih dahulu sebelum Submit Confirmasi.
+          Karena tidak ada pengambilan sparepart di awal, Anda dapat mencari Kode MID / Material Description dari Masterdata MB52 di sini. Jika ditambahkan, wajib klik <strong>Request Approval Ulang</strong> terlebih dahulu sebelum Submit Confirmasi.
         </div>
         <div style="display:flex; gap:0.5rem; margin-top:0.6rem; flex-wrap:wrap;">
           <button type="button" class="btn btn-sm" style="background:#fef3c7; border:1px solid #f59e0b;" onclick="toggleExtraBox()">+ Permintaan Tambahan Sparepart</button>
@@ -4219,7 +4156,7 @@ function toggleExtraBox() {
 
 function cancelExtraBox() {
   isExtraFormOpen = false;
-  extraDraftItems = [{ name: "", qty: 1, stockStatus: "Ready Stock" }];
+  extraDraftItems = [{ code: "EXT", name: "", qty: 1, stockStatus: "Ready Stock", masterStock: null }];
   const eBox = document.getElementById('extraBox');
   if (eBox) eBox.style.display = 'none';
   const el = document.getElementById('extraDraftContainer');
@@ -4307,16 +4244,16 @@ async function submitSparepartReapproval() {
   if (validExtraItems.length > 0) {
     const extraSummary = [];
     validExtraItems.forEach(item => {
-      const cleanName = cleanSparepartDisplayLabel(item.name);
-      const matchedMaster = findMasterSparepartFromInput(item.name);
+      const cleanName = item.name.trim();
       const qty = Math.max(1, parseInt(item.qty) || 1);
       o.parts.push({
-        code: matchedMaster ? matchedMaster.code : "EXT",
+        code: item.code || "EXT",
         baseName: cleanName,
         name: `${cleanName} (Tambahan)`,
         qty: qty,
         status: "Menunggu Approval Tambahan",
         stockStatus: item.stockStatus,
+        masterStock: item.masterStock,
         isReturn: false,
         uniqCode: ""
       });
@@ -4439,9 +4376,9 @@ function renderPartsEditor(o) {
   return o.parts.map((p, i) => `
     <div class="part-row">
       <div class="ac-wrapper">
-        <input type="text" id="partNameInput_${i}" autocomplete="off" placeholder="Ketik Material / Description..." value="${p.name}" oninput="updatePart(${i}, 'name', this.value); openPartAutocomplete('MAIN', ${i}, this.value);" onfocus="openPartAutocomplete('MAIN', ${i}, this.value)" style="width:100%;">
+        <input type="text" id="partNameInput_${i}" autocomplete="off" placeholder="Ketik Kode MID atau Material Description..." value="${p.name}" oninput="updatePart(${i}, 'name', this.value); triggerServerPartSearch('MAIN', ${i}, this.value);" onfocus="triggerServerPartSearch('MAIN', ${i}, this.value)" style="width:100%;">
         <div id="partAcDropdown_${i}" class="ac-dropdown"></div>
-        <div id="partStockHint_${i}">${getStockHintHtmlForPart(p.name, p.qty)}</div>
+        <div id="partStockHint_${i}">${getStockHintHtmlForPart(p, p.qty)}</div>
       </div>
       <input type="number" placeholder="Qty" value="${p.qty}" min="1" oninput="updatePart(${i}, 'qty', this.value)">
       <select id="partStockSelect_${i}" onchange="updatePart(${i}, 'stockStatus', this.value)">
@@ -4472,11 +4409,14 @@ function renderPartsReadonly(o) {
 
   return `
     <table style="margin-bottom:0.6rem; font-size:0.82rem;">
-      <thead><tr><th>Sparepart</th><th>Qty</th><th>Ketersediaan</th><th>Uniq Sparepart</th><th>Status Material</th></tr></thead>
+      <thead><tr><th>Kode MID &amp; Sparepart</th><th>Qty</th><th>Ketersediaan</th><th>Uniq Sparepart</th><th>Status Material</th></tr></thead>
       <tbody>
         ${o.parts.map(p => `
           <tr>
-            <td>${p.name}</td>
+            <td>
+              ${p.code && p.code !== 'NEW' && p.code !== 'EXT' ? `<span class="uniq-tag" style="margin-right:4px;">${p.code}</span>` : ''}
+              ${p.name}
+            </td>
             <td>${p.qty}</td>
             <td>${p.stockStatus}</td>
             <td>${p.uniqCode ? `<span class="uniq-tag">${p.uniqCode}</span>` : '<span style="color:var(--muted);">-</span>'}</td>
@@ -4491,7 +4431,7 @@ function renderPartsReadonly(o) {
 
 function addPartRow() {
   const o = orders.find(x => x.id === currentOrderId);
-  o.parts.push({ code: "NEW", baseName: "", name: "", qty: 1, status: "Diminta", stockStatus: "Ready Stock", isReturn: false, uniqCode: "" });
+  o.parts.push({ code: "NEW", baseName: "", name: "", qty: 1, status: "Diminta", stockStatus: "Ready Stock", masterStock: null, isReturn: false, uniqCode: "" });
   document.getElementById('partsContainer').innerHTML = renderPartsEditor(o);
 }
 
@@ -4501,33 +4441,24 @@ function updatePart(idx, field, val) {
 
   if (field === 'qty') {
     o.parts[idx].qty = Math.max(1, parseInt(val) || 1);
-  } else if (field === 'name') {
-    const cleaned = cleanSparepartDisplayLabel(val);
-    o.parts[idx].name = cleaned;
-    o.parts[idx].baseName = cleaned;
-    const matched = findMasterSparepartFromInput(val);
-    if (matched) {
-      o.parts[idx].code = matched.code;
-      const autoStatus = matched.stock >= o.parts[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
+    if (typeof o.parts[idx].masterStock === 'number') {
+      const autoStatus = o.parts[idx].masterStock >= o.parts[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
       o.parts[idx].stockStatus = autoStatus;
       const selEl = document.getElementById(`partStockSelect_${idx}`);
       if (selEl) selEl.value = autoStatus;
     }
+  } else if (field === 'name') {
+    o.parts[idx].name = val;
+    o.parts[idx].baseName = val;
+    o.parts[idx].code = "NEW";
+    o.parts[idx].masterStock = null;
   } else {
     o.parts[idx][field] = val;
   }
 
-  const matchedNow = findMasterSparepartFromInput(o.parts[idx].name);
-  if (matchedNow && field === 'qty') {
-    const autoStatus = matchedNow.stock >= o.parts[idx].qty ? "Ready Stock" : "Butuh Pembelian (PR)";
-    o.parts[idx].stockStatus = autoStatus;
-    const selEl = document.getElementById(`partStockSelect_${idx}`);
-    if (selEl) selEl.value = autoStatus;
-  }
-
   const hintEl = document.getElementById(`partStockHint_${idx}`);
   if (hintEl) {
-    hintEl.innerHTML = getStockHintHtmlForPart(o.parts[idx].name, o.parts[idx].qty);
+    hintEl.innerHTML = getStockHintHtmlForPart(o.parts[idx], o.parts[idx].qty);
   }
 }
 
@@ -4541,7 +4472,7 @@ async function savePartsAndAdvance() {
   const o = orders.find(x => x.id === currentOrderId);
   o.parts = o.parts.filter(p => p.name.trim() !== "");
   o.parts.forEach(p => {
-    p.name = cleanSparepartDisplayLabel(p.name);
+    p.name = p.name.trim();
     if (!p.baseName) p.baseName = p.name;
   });
   o.technicians = o.technicians.filter(t => t.name.trim() !== "");
@@ -4639,7 +4570,6 @@ function closeModal() {
 // Init
 document.addEventListener('DOMContentLoaded', async function() {
   syncWoSequenceFromOrders();
-  rebuildSparepartIndex();
   updateRoleSessionIndicators();
   renderTable();
   await initSupabaseConnection();

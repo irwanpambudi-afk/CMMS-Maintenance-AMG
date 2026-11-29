@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CMMS Maintenance Workflow - PM01 & PM02 (v29 Cloud + Super User Lock)</title>
+<title>CMMS Maintenance AMG — PM01 & PM02</title>
+<link rel="icon" type="image/png" href="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
@@ -27,16 +28,38 @@
   header {
     background: var(--primary);
     color: white;
-    padding: 0.9rem 1.75rem;
+    padding: 0.8rem 1.75rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 0.75rem;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
   }
-  header h1 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .badge-sap { background: #f59e0b; color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo-box {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+  }
+  .brand-logo-box img {
+    max-height: 36px;
+    max-width: 110px;
+    object-fit: contain;
+    display: block;
+  }
+  header h1 { margin: 0; font-size: 1.22rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand-sub { font-size: 0.75rem; color: #dbeafe; margin-top: 2px; font-weight: 500; }
+  .badge-sap { background: #f59e0b; color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.74rem; font-weight: bold; }
   .header-right { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
   .cloud-pill {
     padding: 4px 10px;
@@ -397,7 +420,19 @@
 <body>
 
 <header>
-  <h1>⚙️ CMMS Digitalisasi WO <span class="badge-sap">PM01 & PM02</span></h1>
+  <div class="brand-wrap">
+    <div class="brand-logo-box">
+      <img
+        src="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH"
+        alt="Logo PT Aneka Mitra Gemilang (AMG)"
+        onerror="this.onerror=null; this.src='data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;110&quot; height=&quot;38&quot; viewBox=&quot;0 0 110 38&quot;><rect width=&quot;110&quot; height=&quot;38&quot; rx=&quot;6&quot; fill=&quot;#0d9488&quot;/><text x=&quot;55&quot; y=&quot;24&quot; text-anchor=&quot;middle&quot; font-family=&quot;Arial, sans-serif&quot; font-size=&quot;16&quot; font-weight=&quot;bold&quot; fill=&quot;#ffffff&quot;>AMG</text></svg>');"
+      >
+    </div>
+    <div>
+      <h1>CMMS Maintenance AMG <span class="badge-sap">PM01 &amp; PM02</span></h1>
+      <div class="brand-sub">PT Aneka Mitra Gemilang — Digitalisasi Work Order Maintenance</div>
+    </div>
+  </div>
   <div class="header-right">
     <span id="roleSessionBadge" class="cloud-pill" style="background:#e2e8f0; color:#334155; display:none;"></span>
     <button type="button" id="btnLockAllRoles" class="btn btn-sm btn-danger" style="display:none;" onclick="lockAllRoleAccess()">🔒 Kunci Sesi</button>
@@ -415,7 +450,7 @@
     <button class="tab-btn active" id="nav-board" onclick="switchTab('board')">📋 Daftar Work Order (Monitoring)</button>
     <button class="tab-btn" id="nav-create" onclick="switchTab('create')">➕ Buat EWO Online Baru</button>
     <button class="tab-btn" id="nav-approval" onclick="switchTab('approval')">🔒✅ Approval WO (Supervisor / Manager) <span class="tab-badge" id="approvalBadge">0</span></button>
-    <button class="tab-btn" id="nav-warehouse" onclick="switchTab('warehouse')">🔒🏭 Gudang (Serah Terima & GI) <span class="tab-badge-purple" id="warehouseBadge">0</span></button>
+    <button class="tab-btn" id="nav-warehouse" onclick="switchTab('warehouse')">🔒🏭 Gudang (Serah Terima &amp; GI) <span class="tab-badge-purple" id="warehouseBadge">0</span></button>
     <button class="tab-btn" id="nav-flow" onclick="switchTab('flow')">🔄 Panduan Alur (PM01 / PM02)</button>
   </div>
 
@@ -456,7 +491,7 @@
         </div>
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:0.65rem;">
           <div class="form-group">
-            <label style="font-size:0.76rem; color:var(--muted);">1. Mesin / Area & Bagian Kerusakan</label>
+            <label style="font-size:0.76rem; color:var(--muted);">1. Mesin / Area &amp; Bagian Kerusakan</label>
             <input type="text" id="filterEquipDamage" oninput="renderTable()" placeholder="Cari mesin, area, atau bagian..." style="font-size:0.82rem; padding:0.4rem 0.65rem;">
           </div>
           <div class="form-group">
@@ -481,9 +516,9 @@
               <th>No. EWO</th>
               <th>No. WO</th>
               <th>Type</th>
-              <th>Mesin / Area & Bagian Kerusakan</th>
+              <th>Mesin / Area &amp; Bagian Kerusakan</th>
               <th>Pelapor</th>
-              <th>Tim Teknisi & Jam Kerja</th>
+              <th>Tim Teknisi &amp; Jam Kerja</th>
               <th>Tahap Saat Ini</th>
               <th>Aksi Selanjutnya</th>
             </tr>
@@ -571,7 +606,7 @@
       </div>
 
       <div class="alert-box">
-        Halaman ini menampilkan seluruh Work Order yang berstatus <strong>Approval WO</strong> (baik pengajuan baru maupun <em>Re-Approval</em> atas penambahan/pengembalian sparepart). Supervisor atau Manager dapat langsung meninjau rincian sparepart, tim teknisi, lalu melakukan <strong>Approve & Release</strong> atau <strong>Reject / Kembalikan Revisi</strong>.
+        Halaman ini menampilkan seluruh Work Order yang berstatus <strong>Approval WO</strong> (baik pengajuan baru maupun <em>Re-Approval</em> atas penambahan/pengembalian sparepart). Supervisor atau Manager dapat langsung meninjau rincian sparepart, tim teknisi, lalu melakukan <strong>Approve &amp; Release</strong> atau <strong>Reject / Kembalikan Revisi</strong>.
       </div>
 
       <div id="approvalListContainer"></div>
@@ -586,7 +621,7 @@
   <div id="tab-warehouse" class="tab-content" style="display:none;">
     <div class="card">
       <div class="card-title">
-        <span>🏭 Menu Gudang — Proses Serah Terima Barang & Good Issue (GI)</span>
+        <span>🏭 Menu Gudang — Proses Serah Terima Barang &amp; Good Issue (GI)</span>
         <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
           <select id="warehouseFilter" onchange="renderWarehouseTab()" style="font-size:0.82rem; padding:0.35rem 0.65rem;">
             <option value="PENDING">Antrean Serah Terima (GI)</option>
@@ -612,8 +647,8 @@
   <!-- TAB 5: PANDUAN ALUR -->
   <div id="tab-flow" class="tab-content" style="display:none;">
     <div class="card">
-      <h3 class="card-title">Standar Alur Digitalisasi WO (PM01 & PM02)</h3>
-      <p style="font-size:0.9rem; color:var(--muted);">Kedua tipe pekerjaan (PM01 & PM02) mengikuti 8 tahapan terintegrasi berikut:</p>
+      <h3 class="card-title">Standar Alur Digitalisasi WO — CMMS Maintenance AMG (PM01 &amp; PM02)</h3>
+      <p style="font-size:0.9rem; color:var(--muted);">Kedua tipe pekerjaan (PM01 &amp; PM02) mengikuti 8 tahapan terintegrasi berikut:</p>
       <ol style="line-height:1.8; font-size:0.92rem;">
         <li><strong>EWO Online:</strong> User/Produksi membuat Electronic Work Order atas temuan/permintaan pekerjaan.</li>
         <li><strong>Create WO:</strong> Sistem otomatis membuat nomor unik Work Order (terkunci/read-only). Jika ingin mengisi/mengubah nomor WO secara manual, <strong>Planner</strong> harus membuka kunci menggunakan kode akses Planner (<code>123</code>).</li>
@@ -666,7 +701,7 @@
     <div id="modalActionArea"></div>
 
     <div style="margin-top:1.5rem; border-top:1px solid var(--border); padding-top:0.75rem;">
-      <strong style="font-size:0.82rem; color:var(--muted);">LOG AKTIVITAS & AUDIT TRAIL</strong>
+      <strong style="font-size:0.82rem; color:var(--muted);">LOG AKTIVITAS &amp; AUDIT TRAIL</strong>
       <ul id="modalLogs" style="font-size:0.8rem; color:var(--muted); padding-left:1.2rem; margin-top:0.5rem;"></ul>
     </div>
   </div>
@@ -676,12 +711,12 @@
 <div class="modal-backdrop" id="cloudConfigModal" onclick="if(event.target===this) closeCloudConfigModal()">
   <div class="modal" style="max-width:680px;">
     <div class="modal-header">
-      <h3 style="margin:0;">👑 Pengaturan Database & Storage Cloud (Super User)</h3>
+      <h3 style="margin:0;">👑 Pengaturan Database &amp; Storage Cloud (Super User)</h3>
       <button class="close-btn" onclick="closeCloudConfigModal()">&times;</button>
     </div>
 
     <div class="alert-box">
-      Anda masuk sebagai <strong>Super User</strong>. Aplikasi ini sudah tertanam kredensial proyek <strong>Supabase AMG</strong> sehingga seluruh perangkat (HP &amp; Laptop) langsung terhubung otomatis secara <strong>Real-Time</strong>.
+      Anda masuk sebagai <strong>Super User</strong>. Aplikasi <strong>CMMS Maintenance AMG</strong> terhubung secara otomatis ke proyek <strong>Supabase AMG</strong> secara <strong>Real-Time</strong>.
     </div>
 
     <div class="form-grid">
@@ -801,7 +836,7 @@ const WAREHOUSE_ACCESS_CODE = "GDG2026";
 let isSuperUserUnlocked = false;
 let isApprovalUnlocked = false;
 let isWarehouseUnlocked = false;
-let pendingRoleAuthTarget = null; // { role: 'SUPERUSER'|'APPROVAL'|'WAREHOUSE', onSuccess: fn }
+let pendingRoleAuthTarget = null;
 
 let supabaseClient = null;
 let realtimeChannel = null;
@@ -839,7 +874,7 @@ function updateRoleSessionIndicators() {
   }
   if (navWh) {
     const countSpan = `<span class="tab-badge-purple" id="warehouseBadge">${orders.filter(o => o.step === 4).length}</span>`;
-    navWh.innerHTML = `${isWarehouseUnlocked ? '🔓🏭' : '🔒🏭'} Gudang (Serah Terima & GI) ${countSpan}`;
+    navWh.innerHTML = `${isWarehouseUnlocked ? '🔓🏭' : '🔒🏭'} Gudang (Serah Terima &amp; GI) ${countSpan}`;
   }
 
   const activeRoles = [];
@@ -893,7 +928,7 @@ function requestRoleAccess(role, onSuccessCallback) {
     descEl.innerHTML = "Menu <strong>Approval WO</strong> dibatasi khusus untuk <strong>Supervisor / Manager</strong>. Silakan masukkan kode akses Approval untuk melanjutkan.";
     labelEl.innerText = "Kode Akses Supervisor / Manager *";
   } else {
-    titleEl.innerText = "🔐 Kode Akses Gudang (Serah Terima & GI)";
+    titleEl.innerText = "🔐 Kode Akses Gudang (Serah Terima &amp; GI)";
     descEl.innerHTML = "Menu <strong>Gudang &amp; Proses Good Issue (GI)</strong> dibatasi khusus untuk <strong>Petugas Gudang</strong>. Silakan masukkan kode akses Gudang untuk melanjutkan.";
     labelEl.innerText = "Kode Akses Petugas Gudang *";
   }
@@ -1945,10 +1980,10 @@ function captureCameraPhoto() {
 
   const nowStr = new Date().toLocaleString('id-ID');
   const watermarkPrefix = activeCameraMode === "EWO_NEW"
-    ? "CMMS EWO"
-    : (activeCameraMode === "APPROVAL" ? "CMMS APPROVE" : "CMMS GI");
+    ? "CMMS AMG EWO"
+    : (activeCameraMode === "APPROVAL" ? "CMMS AMG APPROVE" : "CMMS AMG GI");
   ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
-  ctx.fillRect(10, h - 36, 270, 26);
+  ctx.fillRect(10, h - 36, 310, 26);
   ctx.fillStyle = "#ffffff";
   ctx.font = "14px sans-serif";
   ctx.fillText(`${watermarkPrefix}: ${nowStr}`, 18, h - 18);

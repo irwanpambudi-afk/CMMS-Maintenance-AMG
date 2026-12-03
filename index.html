@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CMMS Maintenance AMG — PM01 & PM02 (v39 Clear Status & GI Sync)</title>
+<title>CMMS Maintenance AMG — PM01 & PM02 (v39 Eco-Storage 640px)</title>
 <link rel="icon" type="image/png" href="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -294,7 +294,7 @@
         <div class="form-group" style="margin-top:1rem;"><label>Deskripsi Kerusakan / Permintaan Pekerjaan *</label><textarea id="ewoDesc" rows="3" placeholder="Jelaskan gejala kerusakan atau detail pekerjaan..." required></textarea></div>
 
         <div class="form-group" style="margin-top:1rem; background:#f8fafc; border:1px solid var(--border); padding:0.9rem; border-radius:8px;">
-          <label>📸 Bukti Foto Kerusakan / Temuan *</label>
+          <label>📸 Bukti Foto Kerusakan / Temuan (Auto-Kompres 640px Hemat Storage) *</label>
           <div class="photo-action-group" style="margin-top:0.35rem;">
             <button type="button" class="btn btn-purple btn-sm" onclick="openCameraForEwoCreate()">📷 Buka Kamera</button>
             <button type="button" class="btn btn-info btn-sm" onclick="triggerNativeCaptureInput('camCaptureEwoNew')">📱 Kamera HP</button>
@@ -502,9 +502,9 @@
   <!-- TAB 7: PANDUAN ALUR -->
   <div id="tab-flow" class="tab-content" style="display:none;">
     <div class="card">
-      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v39)</h3>
+      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v39 Eco-Storage)</h3>
       <ol style="line-height:1.8; font-size:0.92rem;">
-        <li><strong>1. EWO Online (Terkirim) &rarr; Aksi: Create WO:</strong> User membuat EWO + foto, selanjutnya Planner/Sistem menerbitkan nomor WO.</li>
+        <li><strong>1. EWO Online (Terkirim) &rarr; Aksi: Create WO:</strong> User membuat EWO + foto (terkompresi otomatis 640px hemat storage 4× lipat), selanjutnya Planner/Sistem menerbitkan nomor WO.</li>
         <li><strong>2. WO Terbit &rarr; Aksi: Create Barang Diminta:</strong> Planner/Teknisi memilih Kode MID dari Masterdata MB52 &amp; assign teknisi.</li>
         <li><strong>3. Barang &amp; Teknisi Siap &rarr; Aksi: Approval WO (<code>MGR2026</code>):</strong> Supervisor/Manager meninjau dan menyetujui WO + foto bukti PIC.</li>
         <li><strong>4. Approved (Siap Minta Barang) &rarr; Aksi: Permintaan Barang ke Gudang:</strong> WO sudah disetujui; Teknisi mengajukan permintaan material Ready Stock ke Gudang.</li>
@@ -549,7 +549,7 @@
 <div class="modal-backdrop" id="cloudConfigModal" onclick="if(event.target===this) closeCloudConfigModal()">
   <div class="modal" style="max-width:680px;">
     <div class="modal-header"><h3 style="margin:0;">👑 Pengaturan Database &amp; Storage Cloud (Super User)</h3><button class="close-btn" onclick="closeCloudConfigModal()">&times;</button></div>
-    <div class="alert-box">Anda masuk sebagai <strong>Super User</strong>. Aplikasi terhubung ke <strong>Supabase AMG</strong> secara Real-Time.</div>
+    <div class="alert-box">Anda masuk sebagai <strong>Super User</strong>. Aplikasi terhubung ke <strong>Supabase AMG</strong> secara Real-Time (Mode Eco-Storage Foto 640px / 0.60 aktif).</div>
     <div class="form-grid">
       <div class="form-group"><label>Supabase Project URL *</label><input type="text" id="sbUrlInput"></div>
       <div class="form-group"><label>Supabase Anon / Public Key *</label><input type="text" id="sbAnonKeyInput"></div>
@@ -596,6 +596,10 @@ const STORAGE_BUCKET_NAME = "cmms-photos";
 const LOCAL_STORAGE_ORDERS_KEY = "cmms_v27_orders_cache";
 const LOCAL_STORAGE_SB_CONFIG_KEY = "cmms_v27_sb_config";
 
+// Pengaturan Kompresi Eco-Storage (Hemat Storage Supabase 4x Lipat: ~40-50 KB/foto)
+const PHOTO_MAX_WIDTH = 640;
+const PHOTO_JPEG_QUALITY = 0.60;
+
 const SUPER_USER_PASSWORD = "Maintenance AMG";
 const PLANNER_PASSWORD = "123";
 const APPROVAL_ACCESS_CODE = "MGR2026";
@@ -618,7 +622,6 @@ const STEPS = [
   "Minta Barang", "GI (Good Issue)", "Confirmasi", "TECO"
 ];
 
-// Status Selesai (Tahap Saat Ini) vs Langkah Berikutnya (Aksi Selanjutnya)
 const STEP_CURRENT_LABELS = [
   "1. EWO Online (Terkirim)",
   "2. WO Terbit",
@@ -796,7 +799,6 @@ async function loadGiRecordsFromCloud(forcePushDerived = false) {
           }
         });
 
-        // Otomatis unggah item GI yang belum ada di tabel Supabase cmms_gi_records
         const cloudIds = new Set(data.map(r => r.gi_item_id));
         const missingInCloud = Array.from(derivedMap.values()).filter(r => !cloudIds.has(r.gi_item_id));
         if (missingInCloud.length > 0 || forcePushDerived) {
@@ -837,10 +839,7 @@ function updateGiSapBadgeAndStats() {
 }
 
 function exportGiReportCsv() {
-  if (giRecordsList.length === 0) {
-    alert("Belum ada data pengambilan barang (GI) untuk diekspor.");
-    return;
-  }
+  if (giRecordsList.length === 0) { alert("Belum ada data pengambilan barang (GI) untuk diekspor."); return; }
   const headers = [
     "ID_Transaksi_GI", "Nomor_EWO", "No_WO_CMMS", "No_WO_Nyata_SAP", "Order_Type",
     "Mesin_Area", "Bagian_Kerusakan", "Kode_MID", "Nama_Sparepart", "Qty",
@@ -858,29 +857,22 @@ function exportGiReportCsv() {
     lines.push(row.join(","));
   });
   const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
+  const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url;
   a.download = `Laporan_Pengambilan_Barang_GI_SAP_${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  a.click(); URL.revokeObjectURL(url);
 }
 
 function renderGiReportTable() {
-  const tbody = document.getElementById('giReportTableBody');
-  if (!tbody) return;
-
+  const tbody = document.getElementById('giReportTableBody'); if (!tbody) return;
   const filterStatus = document.getElementById('filterGiSapStatus')?.value || 'ALL';
   const q = (document.getElementById('searchGiReportInput')?.value || '').trim().toLowerCase();
 
   const filtered = giRecordsList.filter(item => {
     const hasSapWo = Boolean((item.sap_wo_number || "").trim());
     const hasMatDoc = Boolean((item.sap_mat_doc || "").trim());
-
     if (filterStatus === 'NEED_SAP_WO' && hasSapWo) return false;
     if (filterStatus === 'READY_SAP_GI' && (!hasSapWo || hasMatDoc)) return false;
     if (filterStatus === 'DONE_SAP_GI' && !hasMatDoc) return false;
-
     if (q) {
       const hay = `${item.ewo_id} ${item.cmms_wo_number} ${item.sap_wo_number} ${item.equipment} ${item.damage_part} ${item.part_code} ${item.part_name} ${item.uniq_code} ${item.sap_mat_doc}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -904,24 +896,13 @@ function renderGiReportTable() {
 
     return `
       <tr>
-        <td>
-          <strong>${item.ewo_id}</strong>
-          <div style="font-size:0.76rem; color:var(--muted);">WO CMMS: <strong>${item.cmms_wo_number}</strong> (${item.order_type})</div>
-        </td>
+        <td><strong>${item.ewo_id}</strong><div style="font-size:0.76rem; color:var(--muted);">WO CMMS: <strong>${item.cmms_wo_number}</strong> (${item.order_type})</div></td>
         <td>
           <input type="text" id="sapWoInput_${item.gi_item_id}" value="${item.sap_wo_number || ''}" placeholder="No. WO SAP..." style="width:130px; font-family:monospace; font-size:0.82rem; ${hasSapWo ? 'background:#ccfbf1; border-color:#5eead4; font-weight:700;' : ''}">
-          <div style="margin-top:4px;">
-            <button type="button" class="btn btn-primary btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="saveSapWoNumberByPlanner('${safeId}')">💾 Simpan WO SAP</button>
-          </div>
+          <div style="margin-top:4px;"><button type="button" class="btn btn-primary btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="saveSapWoNumberByPlanner('${safeId}')">💾 Simpan WO SAP</button></div>
         </td>
-        <td>
-          <strong>${item.equipment}</strong>
-          <div style="font-size:0.76rem; color:#1e40af;">${item.damage_part || '-'}</div>
-        </td>
-        <td>
-          ${item.part_code && item.part_code !== '-' ? `<span class="uniq-tag" style="margin-bottom:2px;">${item.part_code}</span><br>` : ''}
-          <strong>${item.part_name}</strong>
-        </td>
+        <td><strong>${item.equipment}</strong><div style="font-size:0.76rem; color:#1e40af;">${item.damage_part || '-'}</div></td>
+        <td>${item.part_code && item.part_code !== '-' ? `<span class="uniq-tag" style="margin-bottom:2px;">${item.part_code}</span><br>` : ''}<strong>${item.part_name}</strong></td>
         <td><strong>${item.qty}</strong></td>
         <td><span class="uniq-tag">${item.uniq_code || '-'}</span></td>
         <td style="font-size:0.78rem;">
@@ -932,13 +913,9 @@ function renderGiReportTable() {
         </td>
         <td>
           ${statusBadgeHtml}
-          <div style="margin-top:5px;">
-            <input type="text" id="matDocInput_${item.gi_item_id}" value="${item.sap_mat_doc || ''}" placeholder="MatDoc SAP (49xxxx)..." style="width:140px; font-family:monospace; font-size:0.8rem; ${hasMatDoc ? 'background:#dcfce7; border-color:#86efac; font-weight:700;' : ''}">
-          </div>
+          <div style="margin-top:5px;"><input type="text" id="matDocInput_${item.gi_item_id}" value="${item.sap_mat_doc || ''}" placeholder="MatDoc SAP (49xxxx)..." style="width:140px; font-family:monospace; font-size:0.8rem; ${hasMatDoc ? 'background:#dcfce7; border-color:#86efac; font-weight:700;' : ''}"></div>
         </td>
-        <td>
-          <button type="button" class="btn btn-purple btn-sm" style="padding:4px 9px; font-size:0.75rem;" onclick="confirmRealGiSapByWarehouse('${safeId}')">✅ Posting Real GI SAP</button>
-        </td>
+        <td><button type="button" class="btn btn-purple btn-sm" style="padding:4px 9px; font-size:0.75rem;" onclick="confirmRealGiSapByWarehouse('${safeId}')">✅ Posting Real GI SAP</button></td>
       </tr>
     `;
   }).join('');
@@ -946,8 +923,7 @@ function renderGiReportTable() {
 
 async function saveSapWoNumberByPlanner(giItemId) {
   const pwd = prompt("🔒 Otorisasi Planner: Masukkan kode password Planner untuk menyimpan Nomor WO Nyata SAP:");
-  if (pwd !== PLANNER_PASSWORD) { alert("❌ Password salah! Hanya Planner yang dapat mengisi No. WO Nyata SAP."); return; }
-
+  if (pwd !== PLANNER_PASSWORD) { alert("❌ Password salah!"); return; }
   const inputEl = document.getElementById(`sapWoInput_${giItemId}`);
   const newSapWo = (inputEl ? inputEl.value : "").trim();
   const item = giRecordsList.find(x => x.gi_item_id === giItemId);
@@ -960,36 +936,24 @@ async function saveSapWoNumberByPlanner(giItemId) {
   const targetOrder = orders.find(o => o.id === item.ewo_id);
   if (targetOrder && Array.isArray(targetOrder.parts)) {
     const targetPart = targetOrder.parts.find((p, idx) => (p.giItemId || buildGiItemId(targetOrder.id, idx, p.code, p.name)) === giItemId);
-    if (targetPart) {
-      targetPart.sapWoNumber = newSapWo;
-      targetPart.sapGiStatus = item.sap_gi_status;
-    }
+    if (targetPart) { targetPart.sapWoNumber = newSapWo; targetPart.sapGiStatus = item.sap_gi_status; }
     targetOrder.logs.push(`📋 Planner menginput No. WO Nyata SAP "${newSapWo || '(Dikosongkan)'}" untuk barang GI ${item.part_name}`);
     await syncOrderToCloud(targetOrder);
   }
-
-  if (isCloudConnected && supabaseClient) {
-    await supabaseClient.from('cmms_gi_records').upsert(item, { onConflict: 'gi_item_id' });
-  }
-  updateGiSapBadgeAndStats();
-  renderGiReportTable();
-  alert(`✅ No. WO Nyata SAP "${newSapWo}" berhasil disimpan! Gudang kini dapat melakukan Real GI potong stok di SAP.`);
+  if (isCloudConnected && supabaseClient) await supabaseClient.from('cmms_gi_records').upsert(item, { onConflict: 'gi_item_id' });
+  updateGiSapBadgeAndStats(); renderGiReportTable();
+  alert(`✅ No. WO Nyata SAP "${newSapWo}" berhasil disimpan!`);
 }
 
 async function confirmRealGiSapByWarehouse(giItemId) {
   const item = giRecordsList.find(x => x.gi_item_id === giItemId);
   if (!item) return;
-
-  if (!item.sap_wo_number || item.sap_wo_number.trim() === "") {
-    alert("⚠️ Nomor WO Nyata SAP belum diisi oleh Planner! Harap minta Planner mengisi No. WO SAP terlebih dahulu sebelum melakukan Real GI potong stok di SAP.");
-    return;
-  }
+  if (!item.sap_wo_number || item.sap_wo_number.trim() === "") { alert("⚠️ Nomor WO Nyata SAP belum diisi oleh Planner!"); return; }
 
   if (!isWarehouseUnlocked) {
     const pwd = prompt("🔒 Otorisasi Gudang: Masukkan kode akses Gudang (GDG2026) untuk konfirmasi Real GI SAP:");
     if (pwd !== WAREHOUSE_ACCESS_CODE) { alert("❌ Kode akses Gudang salah!"); return; }
-    isWarehouseUnlocked = true;
-    updateRoleSessionIndicators();
+    isWarehouseUnlocked = true; updateRoleSessionIndicators();
   }
 
   const matDocInput = document.getElementById(`matDocInput_${giItemId}`);
@@ -999,29 +963,19 @@ async function confirmRealGiSapByWarehouse(giItemId) {
     if (prompted === null) return;
     matDocVal = prompted.trim();
   }
-  if (!matDocVal) { alert("❌ Nomor Material Document SAP wajib diisi sebagai bukti potong stok SAP."); return; }
+  if (!matDocVal) { alert("❌ Nomor Material Document SAP wajib diisi."); return; }
 
-  item.sap_mat_doc = matDocVal;
-  item.sap_gi_status = "Sudah Real GI SAP";
-  item.updated_at = new Date().toISOString();
-
+  item.sap_mat_doc = matDocVal; item.sap_gi_status = "Sudah Real GI SAP"; item.updated_at = new Date().toISOString();
   const targetOrder = orders.find(o => o.id === item.ewo_id);
   if (targetOrder && Array.isArray(targetOrder.parts)) {
     const targetPart = targetOrder.parts.find((p, idx) => (p.giItemId || buildGiItemId(targetOrder.id, idx, p.code, p.name)) === giItemId);
-    if (targetPart) {
-      targetPart.sapMatDoc = matDocVal;
-      targetPart.sapGiStatus = "Sudah Real GI SAP";
-    }
+    if (targetPart) { targetPart.sapMatDoc = matDocVal; targetPart.sapGiStatus = "Sudah Real GI SAP"; }
     targetOrder.logs.push(`🏭 Gudang menyelesaikan Real Good Issue SAP (WO SAP: ${item.sap_wo_number} | MatDoc: ${matDocVal}) untuk ${item.part_name}`);
     await syncOrderToCloud(targetOrder);
   }
-
-  if (isCloudConnected && supabaseClient) {
-    await supabaseClient.from('cmms_gi_records').upsert(item, { onConflict: 'gi_item_id' });
-  }
-  updateGiSapBadgeAndStats();
-  renderGiReportTable();
-  alert(`✅ Real Good Issue SAP (MatDoc: ${matDocVal}) untuk WO SAP ${item.sap_wo_number} berhasil dicatat!`);
+  if (isCloudConnected && supabaseClient) await supabaseClient.from('cmms_gi_records').upsert(item, { onConflict: 'gi_item_id' });
+  updateGiSapBadgeAndStats(); renderGiReportTable();
+  alert(`✅ Real Good Issue SAP (MatDoc: ${matDocVal}) berhasil dicatat!`);
 }
 
 function openGiRecordPhotoLightbox(giItemId) {
@@ -1437,7 +1391,10 @@ function loadOrdersFromLocalCache() {
 }
 function saveOrdersToLocalCache() { try { localStorage.setItem(LOCAL_STORAGE_ORDERS_KEY, JSON.stringify(orders)); } catch (e) {} }
 
-function compressImageDataUrl(dataUrl, maxWidth = 1024, quality = 0.78) {
+// ==========================================
+// KOMPRESI GAMBAR ECO-STORAGE (640px, 0.60 JPEG)
+// ==========================================
+function compressImageDataUrl(dataUrl, maxWidth = PHOTO_MAX_WIDTH, quality = PHOTO_JPEG_QUALITY) {
   return new Promise((resolve) => {
     if (!dataUrl || !dataUrl.startsWith("data:image/") || dataUrl.startsWith("data:image/svg")) { resolve(dataUrl); return; }
     const img = new Image();
@@ -1461,7 +1418,7 @@ function dataUrlToBlob(dataUrl) {
 
 async function uploadPhotoToStorageIfCloud(dataUrl, folderPrefix) {
   if (!dataUrl) return "";
-  const compressed = await compressImageDataUrl(dataUrl, 1024, 0.78);
+  const compressed = await compressImageDataUrl(dataUrl, PHOTO_MAX_WIDTH, PHOTO_JPEG_QUALITY);
   if (!isCloudConnected || !supabaseClient || !compressed.startsWith("data:image/")) return compressed;
   try {
     const blob = dataUrlToBlob(compressed);
@@ -1586,7 +1543,7 @@ function handlePrPartPhotoUpload(mode, idx, inputEl) {
   if (!inputEl.files || !inputEl.files[0]) return;
   const file = inputEl.files[0]; const reader = new FileReader();
   reader.onload = async function(e) {
-    const compressed = await compressImageDataUrl(e.target.result, 1024, 0.78);
+    const compressed = await compressImageDataUrl(e.target.result, PHOTO_MAX_WIDTH, PHOTO_JPEG_QUALITY);
     if (mode === 'MAIN') { const o = orders.find(x => x.id === currentOrderId); if (o && o.parts[idx]) { o.parts[idx].prPhotoData = compressed; o.parts[idx].prPhotoName = file.name; document.getElementById('partsContainer').innerHTML = renderPartsEditor(o); } }
     else if (extraDraftItems[idx]) { extraDraftItems[idx].prPhotoData = compressed; extraDraftItems[idx].prPhotoName = file.name; const el = document.getElementById('extraDraftContainer'); if (el) el.innerHTML = renderExtraDraftRows(); syncConfirmAndReapprovalState(); }
     inputEl.value = "";
@@ -1606,14 +1563,14 @@ function openDraftPrPhotoLightbox(mode, idx) {
 
 function renderNewEwoPhotoPreview() {
   const wrap = document.getElementById('newEwoPhotoPreview'); if (!wrap) return;
-  if (newEwoDraftPhotoData) wrap.innerHTML = `<img src="${newEwoDraftPhotoData}" class="photo-thumb" onclick="openNewEwoDraftLightbox()"><span style="font-size:0.8rem; color:#166534; font-weight:600;">✅ Foto terlampir: ${newEwoDraftPhotoName}</span>`;
+  if (newEwoDraftPhotoData) wrap.innerHTML = `<img src="${newEwoDraftPhotoData}" class="photo-thumb" onclick="openNewEwoDraftLightbox()"><span style="font-size:0.8rem; color:#166534; font-weight:600;">✅ Foto terlampir (Terkompresi 640px): ${newEwoDraftPhotoName}</span>`;
   else wrap.innerHTML = `<span style="font-size:0.78rem; color:var(--muted);">Wajib melampirkan foto bukti kerusakan.</span>`;
 }
 
 function handleNewEwoPhotoUpload(inputEl) {
   if (!inputEl.files || !inputEl.files[0]) return;
   const file = inputEl.files[0]; const reader = new FileReader();
-  reader.onload = async function(e) { newEwoDraftPhotoData = await compressImageDataUrl(e.target.result, 1024, 0.78); newEwoDraftPhotoName = file.name; inputEl.value = ""; renderNewEwoPhotoPreview(); };
+  reader.onload = async function(e) { newEwoDraftPhotoData = await compressImageDataUrl(e.target.result, PHOTO_MAX_WIDTH, PHOTO_JPEG_QUALITY); newEwoDraftPhotoName = file.name; inputEl.value = ""; renderNewEwoPhotoPreview(); };
   reader.readAsDataURL(file);
 }
 
@@ -1694,7 +1651,7 @@ async function openCameraForApproval(orderId) { activeCameraMode = "APPROVAL"; a
 function handleApprovalPhotoUpload(orderId, inputEl) {
   const o = orders.find(x => x.id === orderId); if (!o || !inputEl.files || !inputEl.files[0]) return;
   const file = inputEl.files[0]; const reader = new FileReader();
-  reader.onload = async function(e) { o.approvalPhotoData = await compressImageDataUrl(e.target.result, 1024, 0.78); o.approvalPhotoName = file.name; inputEl.value = ""; renderApprovalTab(); if (currentOrderId === orderId) openModal(orderId); };
+  reader.onload = async function(e) { o.approvalPhotoData = await compressImageDataUrl(e.target.result, PHOTO_MAX_WIDTH, PHOTO_JPEG_QUALITY); o.approvalPhotoName = file.name; inputEl.value = ""; renderApprovalTab(); if (currentOrderId === orderId) openModal(orderId); };
   reader.readAsDataURL(file);
 }
 
@@ -1726,9 +1683,9 @@ function captureCameraPhoto() {
   const videoEl = document.getElementById('cameraVideo'); const canvasEl = document.getElementById('cameraCanvas');
   if (!videoEl || !videoEl.videoWidth) return;
   let w = videoEl.videoWidth; let h = videoEl.videoHeight;
-  if (w > 1024) { h = Math.round((h * 1024) / w); w = 1024; }
+  if (w > PHOTO_MAX_WIDTH) { h = Math.round((h * PHOTO_MAX_WIDTH) / w); w = PHOTO_MAX_WIDTH; }
   canvasEl.width = w; canvasEl.height = h; canvasEl.getContext('2d').drawImage(videoEl, 0, 0, w, h);
-  const dataUrl = canvasEl.toDataURL("image/jpeg", 0.78);
+  const dataUrl = canvasEl.toDataURL("image/jpeg", PHOTO_JPEG_QUALITY);
 
   if (activeCameraMode === "EWO_NEW") { newEwoDraftPhotoData = dataUrl; newEwoDraftPhotoName = `bukti_ewo_${Date.now()}.jpg`; closeCameraModal(); renderNewEwoPhotoPreview(); return; }
   if (activeCameraMode === "PR_MAIN") { const oPr = orders.find(x => x.id === currentOrderId); if (oPr && oPr.parts[activeCameraPartIdx]) { oPr.parts[activeCameraPartIdx].prPhotoData = dataUrl; oPr.parts[activeCameraPartIdx].prPhotoName = `foto_pr_${Date.now()}.jpg`; document.getElementById('partsContainer').innerHTML = renderPartsEditor(oPr); } closeCameraModal(); return; }
@@ -1810,7 +1767,7 @@ function updateHandoverField(orderId, field, val) { const o = orders.find(x => x
 function handleHandoverPhotoUpload(orderId, inputEl) {
   const o = orders.find(x => x.id === orderId); if (!o || !inputEl.files || !inputEl.files[0]) return;
   const file = inputEl.files[0]; const reader = new FileReader();
-  reader.onload = async function(e) { if (!o.handover) o.handover = {}; o.handover.photoData = await compressImageDataUrl(e.target.result, 1024, 0.78); o.handover.photoName = file.name; inputEl.value = ""; renderWarehouseTab(); if (currentOrderId === orderId) openModal(orderId); };
+  reader.onload = async function(e) { if (!o.handover) o.handover = {}; o.handover.photoData = await compressImageDataUrl(e.target.result, PHOTO_MAX_WIDTH, PHOTO_JPEG_QUALITY); o.handover.photoName = file.name; inputEl.value = ""; renderWarehouseTab(); if (currentOrderId === orderId) openModal(orderId); };
   reader.readAsDataURL(file);
 }
 
@@ -1878,7 +1835,6 @@ function renderTable() {
     const stepIdxDisplay = Math.min(o.step, 7);
     const lockPrefix = (o.step === 2 && !isApprovalUnlocked) || (o.step === 4 && !isWarehouseUnlocked) ? "🔒 " : "";
 
-    // Status Selesai (Tahap Saat Ini) vs Aksi Selanjutnya
     const currentStatusText = isCompleted ? "✅ 8. TECO (Selesai)" : STEP_CURRENT_LABELS[stepIdxDisplay];
     const nextActionText = isCompleted ? "Lihat Riwayat" : `${lockPrefix}Aksi: ${STEP_NEXT_ACTIONS[stepIdxDisplay]}`;
     const btnClass = isCompleted ? "btn-sm btn-secondary" : "btn-primary btn-sm";
@@ -2078,7 +2034,7 @@ async function approveWoStep() {
 function renderPartsEditor(o) {
   return (o.parts || []).map((p, i) => {
     const isPr = p.stockStatus === "Butuh Pembelian (PR)";
-    const prBlock = isPr ? `<div class="pr-photo-box"><div><strong style="font-size:0.78rem; color:#92400e;">📸 Wajib Foto Barang PR *</strong><div>${p.prPhotoData ? '✅ Terlampir' : '⚠️ Belum ada foto'}</div></div><div class="photo-action-group"><button type="button" class="btn btn-purple btn-sm" onclick="openCameraForPrPart('MAIN', ${i})">📷 Kamera</button><button type="button" class="btn btn-secondary btn-sm" onclick="triggerNativeCaptureInput('filePrMain_${i}')">📁 Upload</button><input type="file" id="filePrMain_${i}" accept="image/*" style="display:none;" onchange="handlePrPartPhotoUpload('MAIN', ${i}, this)"></div></div>` : '';
+    const prBlock = isPr ? `<div class="pr-photo-box"><div><strong style="font-size:0.78rem; color:#92400e;">📸 Wajib Foto Barang PR (Auto-Kompres 640px) *</strong><div>${p.prPhotoData ? '✅ Terlampir' : '⚠️ Belum ada foto'}</div></div><div class="photo-action-group"><button type="button" class="btn btn-purple btn-sm" onclick="openCameraForPrPart('MAIN', ${i})">📷 Kamera</button><button type="button" class="btn btn-secondary btn-sm" onclick="triggerNativeCaptureInput('filePrMain_${i}')">📁 Upload</button><input type="file" id="filePrMain_${i}" accept="image/*" style="display:none;" onchange="handlePrPartPhotoUpload('MAIN', ${i}, this)"></div></div>` : '';
     return `<div class="part-row"><div class="ac-wrapper"><input type="text" id="partNameInput_${i}" autocomplete="off" placeholder="Ketik MID / Deskripsi..." value="${p.name}" oninput="updatePart(${i}, 'name', this.value); triggerServerPartSearch('MAIN', ${i}, this.value);" style="width:100%;"><div id="partAcDropdown_${i}" class="ac-dropdown"></div><div id="partStockHint_${i}">${getStockHintHtmlForPart(p, p.qty)}</div></div><input type="number" min="1" value="${p.qty}" oninput="updatePart(${i}, 'qty', this.value)"><select id="partStockSelect_${i}" onchange="updatePart(${i}, 'stockStatus', this.value)"><option value="Ready Stock" ${p.stockStatus==='Ready Stock'?'selected':''}>Ready Stock</option><option value="Butuh Pembelian (PR)" ${p.stockStatus==='Butuh Pembelian (PR)'?'selected':''}>Butuh Beli (PR)</option></select><button type="button" class="btn btn-danger btn-sm" onclick="removePart(${i})">✕</button>${prBlock}</div>`;
   }).join('');
 }

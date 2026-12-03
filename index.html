@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CMMS Maintenance AMG — PM01 & PM02 (v39 Eco-Storage 640px)</title>
+<title>CMMS Maintenance AMG — PM01 & PM02 (v40 Re-Approval Detail & Net GI SAP)</title>
 <link rel="icon" type="image/png" href="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -94,6 +94,7 @@
   .st-5 { background: #fae8ff; color: #86198f; }
   .st-6 { background: #ccfbf1; color: #115e59; }
   .st-7 { background: #dcfce7; color: #166534; }
+  .st-skip { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
   .ac-wrapper { position: relative; width: 100%; }
   .ac-dropdown {
@@ -126,6 +127,8 @@
   .photo-thumb:hover { border-color: var(--purple); transform: scale(1.03); }
   .uniq-tag { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; padding: 2px 7px; border-radius: 4px; font-family: monospace; font-size: 0.78rem; font-weight: 700; display: inline-block; }
   .pr-tag { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 2px 7px; border-radius: 4px; font-family: monospace; font-size: 0.76rem; font-weight: 700; display: inline-block; }
+  .ret-tag { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 2px 7px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+  .add-tag { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 2px 7px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
   .sap-wo-tag { background: #ccfbf1; color: #115e59; border: 1px solid #5eead4; padding: 2px 7px; border-radius: 4px; font-family: monospace; font-size: 0.78rem; font-weight: 700; display: inline-block; }
   .stock-hint-pill { display: inline-block; margin-top: 3px; font-size: 0.72rem; font-weight: 600; padding: 2px 7px; border-radius: 4px; }
   .stock-hint-ok { background: #dcfce7; color: #166534; }
@@ -163,7 +166,7 @@
   .tech-row { display: grid; grid-template-columns: 2fr 1.5fr auto; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
   .tech-hour-row { display: grid; grid-template-columns: 2fr 1.3fr 1.1fr auto; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
   .alert-box { background: #eff6ff; border-left: 4px solid var(--primary-light); padding: 0.75rem 1rem; border-radius: 4px; font-size: 0.85rem; margin-bottom: 1rem; }
-  .alert-reapproval { background: #fff7ed; border-left: 4px solid #f97316; padding: 0.75rem 1rem; border-radius: 4px; font-size: 0.85rem; margin-bottom: 1rem; color: #9a3412; }
+  .alert-reapproval { background: #fff7ed; border-left: 4px solid #f97316; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.85rem; margin-bottom: 1rem; color: #9a3412; }
   .alert-lock-confirm { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #ef4444; color: #991b1b; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.84rem; margin-top: 0.85rem; display: none; }
   .extra-box { background: #fffbeb; border: 1px solid #fde68a; padding: 1rem; border-radius: 6px; margin-top: 1rem; }
   .return-form { background: #fef2f2; border: 1px solid #fecaca; padding: 0.85rem; border-radius: 6px; margin-top: 0.75rem; display: none; }
@@ -374,14 +377,15 @@
             <option value="NEED_SAP_WO">1. Menunggu No. WO Nyata SAP (Planner)</option>
             <option value="READY_SAP_GI">2. Siap Real GI di SAP (Gudang)</option>
             <option value="DONE_SAP_GI">3. Sudah Real GI SAP (Potong Stok Selesai)</option>
+            <option value="NO_GI_ZERO">4. Tidak Perlu di-GI (Retur Penuh — Qty 0)</option>
           </select>
         </div>
       </div>
 
       <div class="alert-box" style="border-left-color:#0d9488; background:#f0fdfa;">
-        <strong>Alur Integrasi Real Good Issue (Potong Stok SAP):</strong><br>
-        1. <strong>Planner</strong> mengisi <strong>No. WO Nyata SAP</strong> (di tabel di bawah dengan password Planner <code>123</code> atau lewat Google Sheets sheet <code>GI_Monitoring_SAP</code>).<br>
-        2. Setelah <strong>No. WO Nyata SAP</strong> tersedia, <strong>Petugas Gudang</strong> melakukan <em>Real Good Issue</em> di SAP untuk memotong stok aktual SAP, lalu menginput <strong>No. Material Document SAP (49xxxxxxxx)</strong> &amp; konfirmasi selesai (password Gudang <code>GDG2026</code>).
+        <strong>Aturan Otomatis Pengembalian Barang (Retur) pada Laporan GI &amp; Database SAP:</strong><br>
+        • Jika barang dikembalikan seluruhnya sehingga sisa <strong>Qty = 0</strong>, status otomatis berubah menjadi <strong>Tidak Perlu di-GI (Retur Penuh — Qty 0)</strong> untuk pencocokan database SAP.<br>
+        • Jika dikembalikan sebagian dan masih ada sisa yang tetap dipakai (<strong>Sisa Qty &gt; 0</strong>), baris tetap aktif dengan angka <strong>Qty Sisa Aktual</strong> untuk dipotong stoknya di SAP.
       </div>
 
       <div style="display:flex; gap:0.5rem; margin-bottom:0.85rem; flex-wrap:wrap;">
@@ -396,10 +400,10 @@
               <th>No. WO Nyata SAP (Planner)</th>
               <th>Mesin / Area &amp; Lokasi</th>
               <th>Kode MID &amp; Nama Barang</th>
-              <th>Qty</th>
+              <th>Qty Aktual (Sisa Dipakai)</th>
               <th>Uniq Sparepart</th>
               <th>Serah Terima CMMS</th>
-              <th>Status &amp; MatDoc Real GI SAP (Gudang)</th>
+              <th>Status &amp; MatDoc Real GI SAP</th>
               <th>Aksi</th>
             </tr>
           </thead>
@@ -445,7 +449,7 @@
       <div id="warehouseSubGI">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.85rem; flex-wrap:wrap;">
           <div class="alert-box" style="border-left-color:#7c3aed; background:#f5f3ff; margin-bottom:0; flex:1;">
-            Petugas Gudang memproses serah terima sparepart <strong>Ready Stock</strong>. Seluruh riwayat pengambilan barang otomatis masuk ke tab <strong>📦 Laporan GI &amp; WO SAP</strong> untuk proses potong stok SAP.
+            Petugas Gudang memproses serah terima sparepart <strong>Ready Stock</strong> maupun verifikasi <strong>Retur Sparepart</strong>. Seluruh riwayat otomatis tersinkron ke tab <strong>📦 Laporan GI &amp; WO SAP</strong>.
           </div>
           <select id="warehouseFilter" onchange="renderWarehouseTab()" style="font-size:0.82rem; padding:0.45rem 0.7rem;">
             <option value="PENDING">Antrean Serah Terima (GI)</option>
@@ -502,14 +506,14 @@
   <!-- TAB 7: PANDUAN ALUR -->
   <div id="tab-flow" class="tab-content" style="display:none;">
     <div class="card">
-      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v39 Eco-Storage)</h3>
+      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v40)</h3>
       <ol style="line-height:1.8; font-size:0.92rem;">
         <li><strong>1. EWO Online (Terkirim) &rarr; Aksi: Create WO:</strong> User membuat EWO + foto (terkompresi otomatis 640px hemat storage 4× lipat), selanjutnya Planner/Sistem menerbitkan nomor WO.</li>
         <li><strong>2. WO Terbit &rarr; Aksi: Create Barang Diminta:</strong> Planner/Teknisi memilih Kode MID dari Masterdata MB52 &amp; assign teknisi.</li>
         <li><strong>3. Barang &amp; Teknisi Siap &rarr; Aksi: Approval WO (<code>MGR2026</code>):</strong> Supervisor/Manager meninjau dan menyetujui WO + foto bukti PIC.</li>
         <li><strong>4. Approved (Siap Minta Barang) &rarr; Aksi: Permintaan Barang ke Gudang:</strong> WO sudah disetujui; Teknisi mengajukan permintaan material Ready Stock ke Gudang.</li>
         <li><strong>5. Permintaan Barang Terkirim &rarr; Aksi: Serah Terima &amp; GI Gudang (<code>GDG2026</code>):</strong> Gudang menyerahkan barang + mengisi Uniq Part &amp; foto bukti.</li>
-        <li><strong>6. GI Gudang Selesai &rarr; Aksi: Lanjut Confirmasi / Review Part:</strong> Barang diterima teknisi; jika ada tambahan/retur part wajib Re-Approval.</li>
+        <li><strong>6. GI Gudang Selesai &rarr; Aksi: Review Part / Lanjut Confirmasi:</strong> Jika ada tambahan atau pengembalian sparepart, klik <strong>Request Approval Ulang</strong> — PIC Approver melihat alasan rinci pada daftar sparepart. Jika barang diretur penuh hingga <strong>Qty = 0</strong>, laporan GI SAP otomatis menandai <strong>Tidak Perlu di-GI</strong>.</li>
         <li><strong>7. Siap Confirmasi Pekerjaan &rarr; Aksi: Confirmasi Pekerjaan:</strong> Input aktual man-hour per teknisi &amp; catatan perbaikan.</li>
         <li><strong>8. Confirmed (Siap TECO) &rarr; Aksi: TECO:</strong> Penutupan teknis Work Order hingga status <strong>✅ 8. TECO (Selesai)</strong>.</li>
       </ol>
@@ -596,7 +600,7 @@ const STORAGE_BUCKET_NAME = "cmms-photos";
 const LOCAL_STORAGE_ORDERS_KEY = "cmms_v27_orders_cache";
 const LOCAL_STORAGE_SB_CONFIG_KEY = "cmms_v27_sb_config";
 
-// Pengaturan Kompresi Eco-Storage (Hemat Storage Supabase 4x Lipat: ~40-50 KB/foto)
+// Pengaturan Kompresi Eco-Storage (640px, 0.60 JPEG)
 const PHOTO_MAX_WIDTH = 640;
 const PHOTO_JPEG_QUALITY = 0.60;
 
@@ -665,7 +669,7 @@ function orderHasAnyWarehouseGIHistory(o) {
 }
 
 // ==========================================
-// LAPORAN PENGAMBILAN BARANG & REAL GI SAP
+// LAPORAN PENGAMBILAN BARANG & REAL GI SAP (NET QTY CALCULATION)
 // ==========================================
 let giRecordsList = [];
 
@@ -674,32 +678,61 @@ function buildGiItemId(ewoId, partIndex, partCode, partName) {
   return `${ewoId}_GI${partIndex}_${safeCode}`;
 }
 
-async function syncOrderGiRecordsToCloud(orderObj) {
-  if (!orderObj || !Array.isArray(orderObj.parts)) return;
+function computeOrderNetGiItems(orderObj) {
+  if (!orderObj || !Array.isArray(orderObj.parts)) return [];
+  const lastHandover = Array.isArray(orderObj.handoverHistory) && orderObj.handoverHistory.length > 0
+    ? orderObj.handoverHistory[orderObj.handoverHistory.length - 1]
+    : (orderObj.handover || {});
 
-  const giRowsToUpsert = [];
-  for (let i = 0; i < orderObj.parts.length; i++) {
-    const p = orderObj.parts[i];
-    const isCompletedGiItem = ["GI Done", "GI Tambahan", "Returned to Store"].includes(p.status);
-    if (!isCompletedGiItem) continue;
+  // Hitung total retur yang sudah disetujui / dikembalikan per baseName
+  const returnedMap = {};
+  orderObj.parts.forEach(p => {
+    if (p.isReturn && ["Approved (Retur)", "Returned to Store"].includes(p.status)) {
+      const bKey = (p.baseName || p.name || "").replace(/\s*\(Retur\)\s*$/i, "").trim().toLowerCase();
+      returnedMap[bKey] = (returnedMap[bKey] || 0) + Math.abs(parseInt(p.qty, 10) || 0);
+    }
+  });
 
-    const giItemId = p.giItemId || buildGiItemId(orderObj.id, i, p.code, p.name);
+  const results = [];
+  orderObj.parts.forEach((p, idx) => {
+    if (p.isReturn) return;
+    const isCompletedGiItem = ["GI Done", "GI Tambahan"].includes(p.status);
+    if (!isCompletedGiItem) return;
+
+    const giItemId = p.giItemId || buildGiItemId(orderObj.id, idx, p.code, p.name);
     p.giItemId = giItemId;
+
+    const bKey = (p.baseName || p.name || "").replace(/\s*\(Tambahan\)\s*$/i, "").trim().toLowerCase();
+    const initialQty = Math.max(0, parseInt(p.qty, 10) || 0);
+    const availableReturn = returnedMap[bKey] || 0;
+    const deducted = Math.min(initialQty, availableReturn);
+    if (deducted > 0) {
+      returnedMap[bKey] = availableReturn - deducted;
+    }
+    const netQty = Math.max(0, initialQty - deducted);
 
     const existingRec = giRecordsList.find(r => r.gi_item_id === giItemId);
     const sapWo = (p.sapWoNumber || (existingRec && existingRec.sap_wo_number) || "").trim();
     const matDoc = (p.sapMatDoc || (existingRec && existingRec.sap_mat_doc) || "").trim();
-    const statusLabel = matDoc ? "Sudah Real GI SAP" : (sapWo ? "Siap Real GI di SAP" : "Menunggu No. WO SAP");
+
+    let statusLabel = "Menunggu No. WO SAP";
+    if (netQty === 0) {
+      statusLabel = "Tidak Perlu di-GI (Retur Penuh — Qty 0)";
+    } else if (matDoc) {
+      statusLabel = "Sudah Real GI SAP";
+    } else if (sapWo) {
+      statusLabel = "Siap Real GI di SAP";
+    }
 
     p.sapWoNumber = sapWo;
     p.sapMatDoc = matDoc;
     p.sapGiStatus = statusLabel;
 
-    const lastHandover = Array.isArray(orderObj.handoverHistory) && orderObj.handoverHistory.length > 0
-      ? orderObj.handoverHistory[orderObj.handoverHistory.length - 1]
-      : (orderObj.handover || {});
+    const partNameDisplay = deducted > 0
+      ? `${p.baseName || p.name} (Awal: ${initialQty}, Retur: ${deducted}, Sisa: ${netQty})`
+      : (p.baseName || p.name || "-");
 
-    giRowsToUpsert.push({
+    results.push({
       gi_item_id: giItemId,
       ewo_id: orderObj.id,
       cmms_wo_number: orderObj.woNumber || "-",
@@ -708,8 +741,10 @@ async function syncOrderGiRecordsToCloud(orderObj) {
       equipment: orderObj.equipment || "-",
       damage_part: orderObj.damagePart || "-",
       part_code: p.code && p.code !== "NEW" && p.code !== "EXT" && p.code !== "RET" ? p.code : "-",
-      part_name: p.baseName || p.name || "-",
-      qty: parseInt(p.qty, 10) || 1,
+      part_name: partNameDisplay,
+      qty: netQty,
+      initial_qty: initialQty,
+      returned_qty: deducted,
       uniq_code: p.uniqCode || "-",
       pic_gudang: lastHandover.picGudang || "-",
       receiver_name: lastHandover.receiverName || "-",
@@ -719,7 +754,14 @@ async function syncOrderGiRecordsToCloud(orderObj) {
       photo_url: lastHandover.photoData || "",
       updated_at: new Date().toISOString()
     });
-  }
+  });
+
+  return results;
+}
+
+async function syncOrderGiRecordsToCloud(orderObj) {
+  if (!orderObj || !Array.isArray(orderObj.parts)) return;
+  const giRowsToUpsert = computeOrderNetGiItems(orderObj);
 
   giRowsToUpsert.forEach(row => {
     const idx = giRecordsList.findIndex(x => x.gi_item_id === row.gi_item_id);
@@ -729,10 +771,11 @@ async function syncOrderGiRecordsToCloud(orderObj) {
   updateGiSapBadgeAndStats();
 
   if (isCloudConnected && supabaseClient && giRowsToUpsert.length > 0) {
+    const dbPayload = giRowsToUpsert.map(({ initial_qty, returned_qty, ...rest }) => rest);
     try {
       const { error } = await supabaseClient
         .from('cmms_gi_records')
-        .upsert(giRowsToUpsert, { onConflict: 'gi_item_id' });
+        .upsert(dbPayload, { onConflict: 'gi_item_id' });
       if (error) console.warn("Info sync GI records:", error.message);
     } catch (err) {
       console.warn("Error sync GI records:", err);
@@ -743,38 +786,8 @@ async function syncOrderGiRecordsToCloud(orderObj) {
 async function loadGiRecordsFromCloud(forcePushDerived = false) {
   const derivedMap = new Map();
   orders.forEach(o => {
-    const lastHandover = Array.isArray(o.handoverHistory) && o.handoverHistory.length > 0
-      ? o.handoverHistory[o.handoverHistory.length - 1]
-      : (o.handover || {});
-
-    (o.parts || []).forEach((p, idx) => {
-      if (["GI Done", "GI Tambahan", "Returned to Store"].includes(p.status)) {
-        const giItemId = p.giItemId || buildGiItemId(o.id, idx, p.code, p.name);
-        p.giItemId = giItemId;
-        const sapWo = (p.sapWoNumber || "").trim();
-        const matDoc = (p.sapMatDoc || "").trim();
-        derivedMap.set(giItemId, {
-          gi_item_id: giItemId,
-          ewo_id: o.id,
-          cmms_wo_number: o.woNumber || "-",
-          sap_wo_number: sapWo,
-          order_type: o.type || "PM01",
-          equipment: o.equipment || "-",
-          damage_part: o.damagePart || "-",
-          part_code: p.code && p.code !== "NEW" && p.code !== "EXT" && p.code !== "RET" ? p.code : "-",
-          part_name: p.baseName || p.name || "-",
-          qty: parseInt(p.qty, 10) || 1,
-          uniq_code: p.uniqCode || "-",
-          pic_gudang: lastHandover.picGudang || "-",
-          receiver_name: lastHandover.receiverName || "-",
-          handover_time: lastHandover.handoverTime || "-",
-          sap_gi_status: matDoc ? "Sudah Real GI SAP" : (sapWo ? "Siap Real GI di SAP" : "Menunggu No. WO SAP"),
-          sap_mat_doc: matDoc,
-          photo_url: lastHandover.photoData || "",
-          updated_at: new Date().toISOString()
-        });
-      }
-    });
+    const items = computeOrderNetGiItems(o);
+    items.forEach(it => derivedMap.set(it.gi_item_id, it));
   });
 
   if (isCloudConnected && supabaseClient) {
@@ -786,14 +799,30 @@ async function loadGiRecordsFromCloud(forcePushDerived = false) {
 
       if (!error && Array.isArray(data)) {
         data.forEach(row => {
-          derivedMap.set(row.gi_item_id, row);
+          const localDerived = derivedMap.get(row.gi_item_id);
+          if (localDerived) {
+            // Pertahankan perhitungan netQty & status retur penuh dari order terbaru, gabungkan input SAP dari cloud
+            localDerived.sap_wo_number = row.sap_wo_number || localDerived.sap_wo_number;
+            localDerived.sap_mat_doc = row.sap_mat_doc || localDerived.sap_mat_doc;
+            if (localDerived.qty === 0) {
+              localDerived.sap_gi_status = "Tidak Perlu di-GI (Retur Penuh — Qty 0)";
+            } else if (localDerived.sap_mat_doc) {
+              localDerived.sap_gi_status = "Sudah Real GI SAP";
+            } else if (localDerived.sap_wo_number) {
+              localDerived.sap_gi_status = "Siap Real GI di SAP";
+            } else {
+              localDerived.sap_gi_status = "Menunggu No. WO SAP";
+            }
+          } else {
+            derivedMap.set(row.gi_item_id, row);
+          }
+
           const targetOrder = orders.find(x => x.id === row.ewo_id);
           if (targetOrder && Array.isArray(targetOrder.parts)) {
             const targetPart = targetOrder.parts.find((pt, pIdx) => (pt.giItemId || buildGiItemId(targetOrder.id, pIdx, pt.code, pt.name)) === row.gi_item_id);
             if (targetPart) {
               targetPart.sapWoNumber = row.sap_wo_number || "";
               targetPart.sapMatDoc = row.sap_mat_doc || "";
-              targetPart.sapGiStatus = row.sap_gi_status || "";
               saveOrdersToLocalCache();
             }
           }
@@ -802,7 +831,8 @@ async function loadGiRecordsFromCloud(forcePushDerived = false) {
         const cloudIds = new Set(data.map(r => r.gi_item_id));
         const missingInCloud = Array.from(derivedMap.values()).filter(r => !cloudIds.has(r.gi_item_id));
         if (missingInCloud.length > 0 || forcePushDerived) {
-          const toPush = forcePushDerived ? Array.from(derivedMap.values()) : missingInCloud;
+          const toPush = (forcePushDerived ? Array.from(derivedMap.values()) : missingInCloud)
+            .map(({ initial_qty, returned_qty, ...rest }) => rest);
           if (toPush.length > 0) {
             await supabaseClient.from('cmms_gi_records').upsert(toPush, { onConflict: 'gi_item_id' });
             if (forcePushDerived) alert(`✅ ${toPush.length} data pengambilan barang (GI) berhasil disinkronkan ke Cloud Supabase! Silakan tarik ulang di Google Sheets.`);
@@ -829,7 +859,7 @@ function subscribeRealtimeGiRecords() {
 }
 
 function updateGiSapBadgeAndStats() {
-  const pendingSapGiCount = giRecordsList.filter(r => !(r.sap_mat_doc || "").trim()).length;
+  const pendingSapGiCount = giRecordsList.filter(r => (parseInt(r.qty, 10) || 0) > 0 && !(r.sap_mat_doc || "").trim()).length;
   const badge = document.getElementById('giSapBadge');
   if (badge) {
     badge.innerText = pendingSapGiCount;
@@ -842,17 +872,19 @@ function exportGiReportCsv() {
   if (giRecordsList.length === 0) { alert("Belum ada data pengambilan barang (GI) untuk diekspor."); return; }
   const headers = [
     "ID_Transaksi_GI", "Nomor_EWO", "No_WO_CMMS", "No_WO_Nyata_SAP", "Order_Type",
-    "Mesin_Area", "Bagian_Kerusakan", "Kode_MID", "Nama_Sparepart", "Qty",
+    "Mesin_Area", "Bagian_Kerusakan", "Kode_MID", "Nama_Sparepart", "Qty_Aktual_Sisa",
     "Uniq_Sparepart", "Petugas_Gudang", "Penerima", "Waktu_Serah_Terima_CMMS",
     "Status_Real_GI_SAP", "No_MatDoc_GI_SAP", "Link_Foto_Serah_Terima"
   ];
   const lines = [headers.join(",")];
   giRecordsList.forEach(r => {
+    const qtyNum = parseInt(r.qty, 10) || 0;
+    const statusText = qtyNum === 0 ? "Tidak Perlu di-GI (Retur Penuh — Qty 0)" : r.sap_gi_status;
     const row = [
       r.gi_item_id, r.ewo_id, r.cmms_wo_number, r.sap_wo_number || "", r.order_type,
-      r.equipment, r.damage_part, r.part_code, r.part_name, r.qty,
+      r.equipment, r.damage_part, r.part_code, r.part_name, qtyNum,
       r.uniq_code, r.pic_gudang, r.receiver_name, r.handover_time,
-      r.sap_gi_status, r.sap_mat_doc || "", r.photo_url || ""
+      statusText, r.sap_mat_doc || "", r.photo_url || ""
     ].map(v => `"${String(v || "").replace(/"/g, '""')}"`);
     lines.push(row.join(","));
   });
@@ -868,11 +900,16 @@ function renderGiReportTable() {
   const q = (document.getElementById('searchGiReportInput')?.value || '').trim().toLowerCase();
 
   const filtered = giRecordsList.filter(item => {
+    const qtyNum = parseInt(item.qty, 10) || 0;
+    const isZeroRetur = qtyNum === 0;
     const hasSapWo = Boolean((item.sap_wo_number || "").trim());
     const hasMatDoc = Boolean((item.sap_mat_doc || "").trim());
-    if (filterStatus === 'NEED_SAP_WO' && hasSapWo) return false;
-    if (filterStatus === 'READY_SAP_GI' && (!hasSapWo || hasMatDoc)) return false;
-    if (filterStatus === 'DONE_SAP_GI' && !hasMatDoc) return false;
+
+    if (filterStatus === 'NO_GI_ZERO' && !isZeroRetur) return false;
+    if (filterStatus === 'NEED_SAP_WO' && (isZeroRetur || hasSapWo)) return false;
+    if (filterStatus === 'READY_SAP_GI' && (isZeroRetur || !hasSapWo || hasMatDoc)) return false;
+    if (filterStatus === 'DONE_SAP_GI' && (isZeroRetur || !hasMatDoc)) return false;
+
     if (q) {
       const hay = `${item.ewo_id} ${item.cmms_wo_number} ${item.sap_wo_number} ${item.equipment} ${item.damage_part} ${item.part_code} ${item.part_name} ${item.uniq_code} ${item.sap_mat_doc}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -886,24 +923,37 @@ function renderGiReportTable() {
   }
 
   tbody.innerHTML = filtered.map(item => {
+    const qtyNum = parseInt(item.qty, 10) || 0;
+    const isZeroRetur = qtyNum === 0;
     const hasSapWo = Boolean((item.sap_wo_number || "").trim());
     const hasMatDoc = Boolean((item.sap_mat_doc || "").trim());
     const safeId = String(item.gi_item_id).replace(/'/g, "\\'");
 
     let statusBadgeHtml = `<span class="status st-2">1. Menunggu No. WO SAP</span>`;
-    if (hasMatDoc) statusBadgeHtml = `<span class="status st-7">✅ 3. Sudah Real GI SAP</span>`;
-    else if (hasSapWo) statusBadgeHtml = `<span class="status st-4">2. Siap Real GI di SAP</span>`;
+    if (isZeroRetur) {
+      statusBadgeHtml = `<span class="status st-skip">⛔ Tidak Perlu di-GI (Retur Penuh — Qty 0)</span>`;
+    } else if (hasMatDoc) {
+      statusBadgeHtml = `<span class="status st-7">✅ 3. Sudah Real GI SAP</span>`;
+    } else if (hasSapWo) {
+      statusBadgeHtml = `<span class="status st-4">2. Siap Real GI di SAP</span>`;
+    }
 
     return `
-      <tr>
+      <tr style="${isZeroRetur ? 'background:#f8fafc; opacity:0.88;' : ''}">
         <td><strong>${item.ewo_id}</strong><div style="font-size:0.76rem; color:var(--muted);">WO CMMS: <strong>${item.cmms_wo_number}</strong> (${item.order_type})</div></td>
         <td>
-          <input type="text" id="sapWoInput_${item.gi_item_id}" value="${item.sap_wo_number || ''}" placeholder="No. WO SAP..." style="width:130px; font-family:monospace; font-size:0.82rem; ${hasSapWo ? 'background:#ccfbf1; border-color:#5eead4; font-weight:700;' : ''}">
-          <div style="margin-top:4px;"><button type="button" class="btn btn-primary btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="saveSapWoNumberByPlanner('${safeId}')">💾 Simpan WO SAP</button></div>
+          ${isZeroRetur
+            ? `<span style="font-size:0.76rem; color:var(--muted);"><em>Dibatalkan / Retur Penuh</em></span>`
+            : `<input type="text" id="sapWoInput_${item.gi_item_id}" value="${item.sap_wo_number || ''}" placeholder="No. WO SAP..." style="width:130px; font-family:monospace; font-size:0.82rem; ${hasSapWo ? 'background:#ccfbf1; border-color:#5eead4; font-weight:700;' : ''}">
+               <div style="margin-top:4px;"><button type="button" class="btn btn-primary btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="saveSapWoNumberByPlanner('${safeId}')">💾 Simpan WO SAP</button></div>`
+          }
         </td>
         <td><strong>${item.equipment}</strong><div style="font-size:0.76rem; color:#1e40af;">${item.damage_part || '-'}</div></td>
         <td>${item.part_code && item.part_code !== '-' ? `<span class="uniq-tag" style="margin-bottom:2px;">${item.part_code}</span><br>` : ''}<strong>${item.part_name}</strong></td>
-        <td><strong>${item.qty}</strong></td>
+        <td>
+          <strong style="font-size:0.95rem; color:${isZeroRetur ? '#dc2626' : '#166534'};">${qtyNum}</strong>
+          ${isZeroRetur ? `<div style="font-size:0.7rem; color:#dc2626; font-weight:600;">Retur Penuh</div>` : ''}
+        </td>
         <td><span class="uniq-tag">${item.uniq_code || '-'}</span></td>
         <td style="font-size:0.78rem;">
           <div>PIC: <strong>${item.pic_gudang || '-'}</strong></div>
@@ -913,9 +963,14 @@ function renderGiReportTable() {
         </td>
         <td>
           ${statusBadgeHtml}
-          <div style="margin-top:5px;"><input type="text" id="matDocInput_${item.gi_item_id}" value="${item.sap_mat_doc || ''}" placeholder="MatDoc SAP (49xxxx)..." style="width:140px; font-family:monospace; font-size:0.8rem; ${hasMatDoc ? 'background:#dcfce7; border-color:#86efac; font-weight:700;' : ''}"></div>
+          ${!isZeroRetur ? `<div style="margin-top:5px;"><input type="text" id="matDocInput_${item.gi_item_id}" value="${item.sap_mat_doc || ''}" placeholder="MatDoc SAP (49xxxx)..." style="width:140px; font-family:monospace; font-size:0.8rem; ${hasMatDoc ? 'background:#dcfce7; border-color:#86efac; font-weight:700;' : ''}"></div>` : ''}
         </td>
-        <td><button type="button" class="btn btn-purple btn-sm" style="padding:4px 9px; font-size:0.75rem;" onclick="confirmRealGiSapByWarehouse('${safeId}')">✅ Posting Real GI SAP</button></td>
+        <td>
+          ${isZeroRetur
+            ? `<span style="font-size:0.74rem; color:var(--muted);">Cocokkan SAP</span>`
+            : `<button type="button" class="btn btn-purple btn-sm" style="padding:4px 9px; font-size:0.75rem;" onclick="confirmRealGiSapByWarehouse('${safeId}')">✅ Posting Real GI SAP</button>`
+          }
+        </td>
       </tr>
     `;
   }).join('');
@@ -930,7 +985,9 @@ async function saveSapWoNumberByPlanner(giItemId) {
   if (!item) return;
 
   item.sap_wo_number = newSapWo;
-  item.sap_gi_status = item.sap_mat_doc ? "Sudah Real GI SAP" : (newSapWo ? "Siap Real GI di SAP" : "Menunggu No. WO SAP");
+  item.sap_gi_status = (parseInt(item.qty, 10) || 0) === 0
+    ? "Tidak Perlu di-GI (Retur Penuh — Qty 0)"
+    : (item.sap_mat_doc ? "Sudah Real GI SAP" : (newSapWo ? "Siap Real GI di SAP" : "Menunggu No. WO SAP"));
   item.updated_at = new Date().toISOString();
 
   const targetOrder = orders.find(o => o.id === item.ewo_id);
@@ -940,7 +997,10 @@ async function saveSapWoNumberByPlanner(giItemId) {
     targetOrder.logs.push(`📋 Planner menginput No. WO Nyata SAP "${newSapWo || '(Dikosongkan)'}" untuk barang GI ${item.part_name}`);
     await syncOrderToCloud(targetOrder);
   }
-  if (isCloudConnected && supabaseClient) await supabaseClient.from('cmms_gi_records').upsert(item, { onConflict: 'gi_item_id' });
+  if (isCloudConnected && supabaseClient) {
+    const { initial_qty, returned_qty, ...cleanPayload } = item;
+    await supabaseClient.from('cmms_gi_records').upsert(cleanPayload, { onConflict: 'gi_item_id' });
+  }
   updateGiSapBadgeAndStats(); renderGiReportTable();
   alert(`✅ No. WO Nyata SAP "${newSapWo}" berhasil disimpan!`);
 }
@@ -948,6 +1008,7 @@ async function saveSapWoNumberByPlanner(giItemId) {
 async function confirmRealGiSapByWarehouse(giItemId) {
   const item = giRecordsList.find(x => x.gi_item_id === giItemId);
   if (!item) return;
+  if ((parseInt(item.qty, 10) || 0) === 0) { alert("Item ini sudah diretur penuh (Qty 0) sehingga tidak perlu di-GI di SAP."); return; }
   if (!item.sap_wo_number || item.sap_wo_number.trim() === "") { alert("⚠️ Nomor WO Nyata SAP belum diisi oleh Planner!"); return; }
 
   if (!isWarehouseUnlocked) {
@@ -973,7 +1034,10 @@ async function confirmRealGiSapByWarehouse(giItemId) {
     targetOrder.logs.push(`🏭 Gudang menyelesaikan Real Good Issue SAP (WO SAP: ${item.sap_wo_number} | MatDoc: ${matDocVal}) untuk ${item.part_name}`);
     await syncOrderToCloud(targetOrder);
   }
-  if (isCloudConnected && supabaseClient) await supabaseClient.from('cmms_gi_records').upsert(item, { onConflict: 'gi_item_id' });
+  if (isCloudConnected && supabaseClient) {
+    const { initial_qty, returned_qty, ...cleanPayload } = item;
+    await supabaseClient.from('cmms_gi_records').upsert(cleanPayload, { onConflict: 'gi_item_id' });
+  }
   updateGiSapBadgeAndStats(); renderGiReportTable();
   alert(`✅ Real Good Issue SAP (MatDoc: ${matDocVal}) berhasil dicatat!`);
 }
@@ -1391,9 +1455,6 @@ function loadOrdersFromLocalCache() {
 }
 function saveOrdersToLocalCache() { try { localStorage.setItem(LOCAL_STORAGE_ORDERS_KEY, JSON.stringify(orders)); } catch (e) {} }
 
-// ==========================================
-// KOMPRESI GAMBAR ECO-STORAGE (640px, 0.60 JPEG)
-// ==========================================
 function compressImageDataUrl(dataUrl, maxWidth = PHOTO_MAX_WIDTH, quality = PHOTO_JPEG_QUALITY) {
   return new Promise((resolve) => {
     if (!dataUrl || !dataUrl.startsWith("data:image/") || dataUrl.startsWith("data:image/svg")) { resolve(dataUrl); return; }
@@ -1628,7 +1689,7 @@ function renderStats() {
   const openPr = prRequestsList.filter(r => !(r.pr_number || "").trim()).length;
   const pendingApproval = orders.filter(o => o.step === 2).length;
   const pendingWarehouse = orders.filter(o => o.step === 4 && orderHasPendingWarehouseGI(o)).length;
-  const pendingSapGi = giRecordsList.filter(r => !(r.sap_mat_doc || "").trim()).length;
+  const pendingSapGi = giRecordsList.filter(r => (parseInt(r.qty, 10) || 0) > 0 && !(r.sap_mat_doc || "").trim()).length;
   const teco = orders.filter(o => o.step >= 8).length;
 
   const badgeApp = document.getElementById('approvalBadge'); if (badgeApp) { badgeApp.innerText = pendingApproval; badgeApp.style.display = pendingApproval > 0 ? 'inline-block' : 'none'; }
@@ -1666,7 +1727,7 @@ function openApprovalPhotoLightbox(orderId, historyIdx = -1) {
 
 function renderApprovalHistoryBadges(o) {
   if (!o.approvalHistory || o.approvalHistory.length === 0) return '';
-  return o.approvalHistory.map((h, idx) => `<div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:0.5rem 0.75rem; border-radius:6px; font-size:0.8rem; margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center;"><div><strong>✅ Bukti ${h.label}:</strong> ${h.approver} (${h.approvedTime})</div>${h.photoData ? `<button type="button" class="btn btn-sm btn-success" style="padding:3px 10px; font-size:0.76rem;" onclick="openApprovalPhotoLightbox('${o.id}', ${idx})">🖼️ Foto PIC</button>` : ''}</div>`).join('');
+  return o.approvalHistory.map((h, idx) => `<div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:0.5rem 0.75rem; border-radius:6px; font-size:0.8rem; margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center;"><div><strong>✅ Bukti ${h.label}:</strong> ${h.approver} (${h.approvedTime})${h.note ? `<div style="font-size:0.75rem; color:#065f46; margin-top:2px;">📝 ${h.note}</div>` : ''}</div>${h.photoData ? `<button type="button" class="btn btn-sm btn-success" style="padding:3px 10px; font-size:0.76rem;" onclick="openApprovalPhotoLightbox('${o.id}', ${idx})">🖼️ Foto PIC</button>` : ''}</div>`).join('');
 }
 
 async function openCameraForOrder(orderId) { activeCameraMode = "HANDOVER"; activeCameraOrderId = orderId; document.getElementById('cameraModalTitle').innerText = "📷 Ambil Foto Serah Terima"; document.getElementById('cameraModal').classList.add('open'); await startCameraStream(); }
@@ -1706,11 +1767,16 @@ function renderApprovalTab() {
   const pendingList = orders.filter(o => o.step === 2);
   if (pendingList.length === 0) { container.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--muted);">🎉 Tidak ada Work Order menunggu Approval.</div>`; return; }
   container.innerHTML = pendingList.map(o => `
-    <div class="approval-card">
+    <div class="approval-card ${o.reapprovalReason ? 'reapproval' : ''}">
       <div class="approval-card-header">
-        <div><strong>${o.id}</strong> | WO: <strong>${o.woNumber}</strong> (${o.type})<div style="font-size:0.85rem;">Mesin: ${o.equipment} | Bagian: ${o.damagePart || '-'}</div></div>
+        <div>
+          <strong>${o.id}</strong> | WO: <strong>${o.woNumber}</strong> (${o.type})
+          ${o.reapprovalReason ? `<span class="ret-tag" style="margin-left:6px;">🔄 Re-Approval Perubahan Sparepart</span>` : ''}
+          <div style="font-size:0.85rem; margin-top:3px;">Mesin: ${o.equipment} | Bagian: ${o.damagePart || '-'}</div>
+        </div>
         <div style="display:flex; gap:0.5rem;"><button type="button" class="btn btn-danger btn-sm" onclick="rejectWoFromApprovalTab('${o.id}')">↩️ Reject</button><button type="button" class="btn btn-success btn-sm" onclick="approveWoFromApprovalTab('${o.id}')">✅ Approve</button></div>
       </div>
+      ${o.reapprovalReason ? `<div class="alert-reapproval" style="margin-bottom:0.65rem;"><strong>📋 Alasan Permintaan Approval Ulang:</strong><br>${o.reapprovalReason}</div>` : ''}
       ${renderPartsReadonly(o)}
       <div class="form-grid" style="margin-top:0.5rem;">
         <div class="form-group"><label style="font-size:0.78rem;">Nama PIC Approver *</label><input type="text" value="${o.approvalPicName || ''}" oninput="updateApprovalPicName('${o.id}', this.value)"></div>
@@ -1727,14 +1793,26 @@ async function approveWoFromApprovalTab(id) {
   if (!picName || !o.approvalPhotoData) { alert("❌ Nama & Foto PIC Approver wajib diisi!"); return; }
   const approverFull = `${picName} (${roleLabel})`;
   const timeStr = new Date().toLocaleDateString('id-ID') + ' ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  o.parts.forEach(p => { if (p.status === "Menunggu Approval Tambahan") p.status = "Approved (Tambahan)"; if (p.status === "Menunggu Approval Retur") p.status = "Approved (Retur)"; });
+  o.parts.forEach(p => {
+    if (p.status === "Menunggu Approval Tambahan") p.status = "Approved (Tambahan)";
+    if (p.status === "Menunggu Approval Retur") p.status = "Returned to Store";
+    if (p.isReturn && (!p.uniqCode || p.uniqCode.trim() === "")) p.uniqCode = getPreviousUniqCode(o, p.baseName);
+  });
   const uploadedPhotoUrl = await uploadPhotoToStorageIfCloud(o.approvalPhotoData, `approval/${o.id}`);
   if (!o.approvalHistory) o.approvalHistory = [];
-  o.approvalHistory.push({ label: "Approval WO", approver: approverFull, approvedTime: timeStr, photoData: uploadedPhotoUrl, photoName: o.approvalPhotoName, note: o.reapprovalReason || "" });
+  const isReapp = Boolean(o.reapprovalReason);
+  const appLabel = isReapp ? `Re-Approval WO #${o.approvalHistory.length}` : "Approval WO Awal";
+  o.approvalHistory.push({ label: appLabel, approver: approverFull, approvedTime: timeStr, photoData: uploadedPhotoUrl, photoName: o.approvalPhotoName, note: o.reapprovalReason || "" });
+  const savedNote = o.reapprovalReason ? ` (${o.reapprovalReason})` : "";
   o.reapprovalReason = ""; o.approvalPhotoData = ""; o.approvalPhotoName = "";
-  if (!orderHasPendingWarehouseGI(o)) { o.parts.forEach(p => { if (p.stockStatus === "Butuh Pembelian (PR)") p.status = "Menunggu PR / Pembelian"; }); o.step = 6; }
-  else o.step = 3;
-  o.logs.push(`✅ Approved oleh ${approverFull} -> Siap Permintaan Barang ke Gudang`);
+  if (!orderHasPendingWarehouseGI(o)) {
+    o.parts.forEach(p => { if (p.stockStatus === "Butuh Pembelian (PR)") p.status = "Menunggu PR / Pembelian"; });
+    o.step = 6;
+    o.logs.push(`✅ ${appLabel} disetujui oleh ${approverFull}${savedNote} -> Langsung menuju tahap Confirmasi & memperbarui Laporan GI SAP`);
+  } else {
+    o.step = 3;
+    o.logs.push(`✅ ${appLabel} disetujui oleh ${approverFull}${savedNote} -> Siap Permintaan Barang ke Gudang`);
+  }
   await syncOrderToCloud(o); renderTable(); renderApprovalTab(); renderWarehouseTab();
 }
 
@@ -1849,7 +1927,10 @@ function renderTable() {
         <td><strong>${o.equipment}</strong><div style="font-size:0.78rem; color:#1e40af; font-weight:600;">Bagian: ${o.damagePart || '-'}</div><div style="font-size:0.76rem; color:var(--muted);">${o.desc}</div>${o.ewoPhotoData ? `<button type="button" class="btn btn-sm btn-secondary" style="margin-top:4px; padding:2px 7px; font-size:0.72rem;" onclick="openEwoDamagePhotoLightbox('${o.id}')">🖼️ Foto Temuan EWO</button>` : ''}</td>
         <td style="font-size:0.84rem; font-weight:600;">${o.requester || '-'}</td>
         <td style="font-size:0.82rem;">${techSummary}</td>
-        <td><span class="status st-${stepIdxDisplay}">${currentStatusText}</span></td>
+        <td>
+          <span class="status st-${stepIdxDisplay}">${currentStatusText}</span>
+          ${o.reapprovalReason ? `<div style="font-size:0.71rem; color:#c2410c; font-weight:700; margin-top:3px;">🔄 Re-Approval: ${o.reapprovalReason}</div>` : ''}
+        </td>
         <td><button class="btn ${btnClass}" onclick="openModal('${o.id}')">${nextActionText}</button></td>
       </tr>
     `;
@@ -1914,13 +1995,21 @@ async function goPreviousStep() {
 function getEligibleReturnItems(o) {
   const issuedMap = {};
   o.parts.forEach(p => {
-    if (!p.isReturn && ["GI Done", "GI Tambahan"].includes(p.status)) { const baseName = p.baseName || p.name; issuedMap[baseName] = (issuedMap[baseName] || 0) + Number(p.qty); }
-    else if (p.isReturn) { issuedMap[p.baseName] = (issuedMap[p.baseName] || 0) - Math.abs(Number(p.qty)); }
+    if (!p.isReturn && ["GI Done", "GI Tambahan"].includes(p.status)) {
+      const baseName = p.baseName || p.name;
+      issuedMap[baseName] = (issuedMap[baseName] || 0) + Number(p.qty);
+    } else if (p.isReturn) {
+      const baseName = p.baseName;
+      issuedMap[baseName] = (issuedMap[baseName] || 0) - Math.abs(Number(p.qty));
+    }
   });
   return Object.entries(issuedMap).filter(([_, netQty]) => netQty > 0).map(([name, maxQty]) => ({ name, maxQty }));
 }
 
-function hasSparepartModification() { return (isExtraFormOpen && extraDraftItems.some(i => i.name && i.name.trim() !== "")) || (isReturnFormOpen && returnDraftItems.some(r => r.name && (parseInt(r.qty) || 0) > 0)); }
+function hasSparepartModification() {
+  return (isExtraFormOpen && extraDraftItems.some(i => i.name && i.name.trim() !== "")) ||
+         (isReturnFormOpen && returnDraftItems.some(r => r.name && (parseInt(r.qty) || 0) > 0));
+}
 
 function syncConfirmAndReapprovalState() {
   const btnReq = document.getElementById('btnRequestReapproval'); const btnSub = document.getElementById('btnSubmitConfirm'); const warn = document.getElementById('confirmLockWarning');
@@ -1957,10 +2046,31 @@ function updateExtraDraft(idx, field, val) {
 function removeExtraDraftRow(idx) { extraDraftItems.splice(idx, 1); document.getElementById('extraDraftContainer').innerHTML = renderExtraDraftRows(); syncConfirmAndReapprovalState(); }
 
 function renderReturnDraftRows(o) {
-  const eligible = getEligibleReturnItems(o); if (eligible.length === 0) return "";
-  return returnDraftItems.map((row, idx) => `<div class="return-row"><select onchange="returnDraftItems[${idx}].name=this.value">${eligible.map(e => `<option value="${e.name}" ${e.name===row.name?'selected':''}>${e.name} (Maks: ${e.maxQty})</option>`).join('')}</select><input type="number" min="1" value="${row.qty}" oninput="returnDraftItems[${idx}].qty=parseInt(this.value)||1; syncConfirmAndReapprovalState();"><button type="button" class="btn btn-danger btn-sm" onclick="returnDraftItems.splice(${idx},1); document.getElementById('returnDraftContainer').innerHTML=renderReturnDraftRows(orders.find(x=>x.id===currentOrderId)); syncConfirmAndReapprovalState();">✕</button></div>`).join('');
+  const eligible = getEligibleReturnItems(o);
+  if (eligible.length === 0) return `<p style="font-size:0.8rem; color:#991b1b;">Tidak ada sparepart yang dapat diretur.</p>`;
+  return returnDraftItems.map((row, idx) => {
+    const selectedObj = eligible.find(e => e.name === row.name) || eligible[0];
+    row.name = selectedObj.name;
+    return `
+      <div class="return-row">
+        <select onchange="returnDraftItems[${idx}].name=this.value; document.getElementById('returnDraftContainer').innerHTML=renderReturnDraftRows(orders.find(x=>x.id===currentOrderId)); syncConfirmAndReapprovalState();">
+          ${eligible.map(e => `<option value="${e.name}" ${e.name===selectedObj.name?'selected':''}>${e.name} (Diambil: ${e.maxQty} pcs)</option>`).join('')}
+        </select>
+        <input type="number" min="1" max="${selectedObj.maxQty}" value="${row.qty}" placeholder="Qty Retur" oninput="returnDraftItems[${idx}].qty=parseInt(this.value)||1; syncConfirmAndReapprovalState();">
+        <button type="button" class="btn btn-danger btn-sm" onclick="returnDraftItems.splice(${idx},1); document.getElementById('returnDraftContainer').innerHTML=renderReturnDraftRows(orders.find(x=>x.id===currentOrderId)); syncConfirmAndReapprovalState();">✕</button>
+      </div>
+    `;
+  }).join('');
 }
-function addReturnDraftRow() { const o = orders.find(x => x.id === currentOrderId); const el = getEligibleReturnItems(o); if (el.length > 0) { returnDraftItems.push({ name: el[0].name, qty: 1 }); document.getElementById('returnDraftContainer').innerHTML = renderReturnDraftRows(o); syncConfirmAndReapprovalState(); } }
+
+function addReturnDraftRow() {
+  const o = orders.find(x => x.id === currentOrderId);
+  const el = getEligibleReturnItems(o);
+  if (el.length === 0) { alert("Tidak ada barang yang dapat diretur."); return; }
+  returnDraftItems.push({ name: el[0].name, qty: 1 });
+  document.getElementById('returnDraftContainer').innerHTML = renderReturnDraftRows(o);
+  syncConfirmAndReapprovalState();
+}
 
 function renderStepAction(o) {
   const area = document.getElementById('modalActionArea');
@@ -1971,7 +2081,19 @@ function renderStepAction(o) {
     area.innerHTML = `<div class="alert-box">Status: <strong>2. WO Terbit</strong> &rarr; Aksi Selanjutnya: <strong>Create Barang Diminta &amp; Assign Teknisi</strong>.</div><strong>📦 Daftar Sparepart (Kode MID &amp; Stok MB52):</strong><div id="partsContainer" style="margin-top:0.5rem;">${renderPartsEditor(o)}</div><button type="button" class="btn btn-sm" style="margin-top:0.5rem; background:#e2e8f0;" onclick="addPartRow()">+ Tambah Sparepart</button><div class="tech-box"><div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;"><strong>👷 Teknisi:</strong><button type="button" class="btn btn-sm" style="background:#bbf7d0;" onclick="addTechRow()">+ Tambah Teknisi</button></div><div id="techContainer">${renderTechniciansEditor(o)}</div></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" class="btn btn-primary" onclick="savePartsAndAdvance()">Simpan &amp; Lanjutkan ➡️</button></div>`;
   } else if (o.step === 2) {
     if (!isApprovalUnlocked) { area.innerHTML = `<div class="alert-box">Status: <strong>3. Barang &amp; Teknisi Siap</strong> &rarr; Aksi Selanjutnya: <strong>Approval WO</strong>.</div><button type="button" class="btn btn-warning" onclick="requestRoleAccess('APPROVAL', () => renderStepAction(o))">🔑 Masukkan Kode Akses Approval</button>`; return; }
-    area.innerHTML = `<div class="alert-box">Status: <strong>3. Barang &amp; Teknisi Siap</strong> &rarr; Aksi Selanjutnya: <strong>Approval WO</strong>.</div>${renderPartsReadonly(o)}<div class="form-grid"><div class="form-group"><label>Nama PIC Approver *</label><input type="text" value="${o.approvalPicName || ''}" oninput="updateApprovalPicName('${o.id}', this.value)"></div><div class="form-group"><label>Foto PIC *</label><div class="photo-action-group"><button type="button" class="btn btn-purple btn-sm" onclick="openCameraForApproval('${o.id}')">📷 Kamera</button><button type="button" class="btn btn-secondary btn-sm" onclick="triggerNativeCaptureInput('fileUploadAppModal_${o.id}')">📁 Upload</button><input type="file" id="fileUploadAppModal_${o.id}" accept="image/*" style="display:none;" onchange="handleApprovalPhotoUpload('${o.id}', this)"></div></div></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" class="btn btn-success" onclick="approveWoStep()">✅ Approve &amp; Release WO ➡️</button></div>`;
+    const reappBanner = o.reapprovalReason
+      ? `<div class="alert-reapproval"><strong>🔄 Permintaan Approval Ulang (Perubahan Sparepart):</strong><br>${o.reapprovalReason}</div>`
+      : `<div class="alert-box">Status: <strong>3. Barang &amp; Teknisi Siap</strong> &rarr; Aksi Selanjutnya: <strong>Approval WO</strong>.</div>`;
+
+    area.innerHTML = `
+      ${reappBanner}
+      ${renderPartsReadonly(o)}
+      <div class="form-grid">
+        <div class="form-group"><label>Nama PIC Approver *</label><input type="text" value="${o.approvalPicName || ''}" oninput="updateApprovalPicName('${o.id}', this.value)"></div>
+        <div class="form-group"><label>Foto PIC *</label><div class="photo-action-group"><button type="button" class="btn btn-purple btn-sm" onclick="openCameraForApproval('${o.id}')">📷 Kamera</button><button type="button" class="btn btn-secondary btn-sm" onclick="triggerNativeCaptureInput('fileUploadAppModal_${o.id}')">📁 Upload</button><input type="file" id="fileUploadAppModal_${o.id}" accept="image/*" style="display:none;" onchange="handleApprovalPhotoUpload('${o.id}', this)"></div></div>
+      </div>
+      <div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" class="btn btn-success" onclick="approveWoStep()">✅ Approve &amp; Release WO ➡️</button></div>
+    `;
   } else if (o.step === 3) {
     area.innerHTML = `<div class="alert-box" style="border-left-color:#10b981; background:#ecfdf5;">Status Saat Ini: <strong>4. Approved (Sudah Disetujui)</strong> &rarr; Aksi Selanjutnya: <strong>Permintaan Barang ke Gudang</strong>.</div>${renderPartsReadonly(o)}<div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" class="btn btn-info" onclick="advanceStep('Permintaan Barang ke Gudang')">📦 Kirim Permintaan Barang ke Gudang ➡️</button></div>`;
   } else if (o.step === 4) {
@@ -1989,7 +2111,30 @@ function renderStepAction(o) {
         <div style="margin-top:0.85rem; text-align:right;"><button type="button" class="btn btn-purple" onclick="submitWarehouseHandover('${o.id}')">📤 Posting GI &amp; Serah Terima ➡️</button></div>
       </div>`;
   } else if (o.step === 5) {
-    area.innerHTML = `<div class="alert-box">Status: <strong>6. GI Gudang Selesai</strong> &rarr; Aksi Selanjutnya: <strong>Review Sparepart / Lanjut Confirmasi</strong>.</div>${renderPartsReadonly(o)}<div class="extra-box"><button type="button" class="btn btn-sm" style="background:#fef3c7;" onclick="toggleExtraBox()">+ Tambahan Sparepart</button> <button type="button" class="btn btn-sm" style="background:#fee2e2;" onclick="toggleReturnBox()">↩️ Retur Sparepart</button><div id="extraBox" class="extra-form"><div id="extraDraftContainer">${renderExtraDraftRows()}</div><button type="button" class="btn btn-sm" style="margin-top:0.5rem;" onclick="addExtraDraftRow()">+ Tambah Barang</button></div><div id="returnBox" class="return-form"><div id="returnDraftContainer">${renderReturnDraftRows(o)}</div></div></div><div id="confirmLockWarning" class="alert-lock-confirm">🔒 Wajib Request Approval Ulang.</div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><div class="action-right-group"><button type="button" id="btnRequestReapproval" class="btn btn-warning btn-disabled" disabled onclick="submitSparepartReapproval()">📩 Request Approval Ulang ➡️</button><button type="button" id="btnSubmitConfirm" class="btn btn-primary" onclick="proceedToConfirmStep()">Lanjut Confirmasi ➡️</button></div></div>`;
+    area.innerHTML = `
+      <div class="alert-box">Status: <strong>6. GI Gudang Selesai</strong> &rarr; Aksi Selanjutnya: <strong>Review Sparepart / Lanjut Confirmasi</strong>.</div>
+      ${renderPartsReadonly(o)}
+      <div class="extra-box">
+        <button type="button" class="btn btn-sm" style="background:#fef3c7;" onclick="toggleExtraBox()">+ Tambahan Sparepart</button>
+        <button type="button" class="btn btn-sm" style="background:#fee2e2;" onclick="toggleReturnBox()">↩️ Retur Sparepart</button>
+        <div id="extraBox" class="extra-form">
+          <div id="extraDraftContainer">${renderExtraDraftRows()}</div>
+          <button type="button" class="btn btn-sm" style="margin-top:0.5rem;" onclick="addExtraDraftRow()">+ Tambah Barang</button>
+        </div>
+        <div id="returnBox" class="return-form">
+          <div style="font-size:0.78rem; font-weight:700; color:#991b1b; margin-bottom:0.4rem;">Pilih barang yang dikembalikan ke Gudang:</div>
+          <div id="returnDraftContainer">${renderReturnDraftRows(o)}</div>
+          <button type="button" class="btn btn-sm" style="margin-top:0.4rem; background:#fecaca; color:#7f1d1d;" onclick="addReturnDraftRow()">+ Tambah Baris Retur</button>
+        </div>
+      </div>
+      <div id="confirmLockWarning" class="alert-lock-confirm">🔒 Perubahan sparepart terdeteksi: Wajib klik <strong>📩 Request Approval Ulang</strong> terlebih dahulu.</div>
+      <div class="action-bar">
+        <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button>
+        <div class="action-right-group">
+          <button type="button" id="btnRequestReapproval" class="btn btn-warning btn-disabled" disabled onclick="submitSparepartReapproval()">📩 Request Approval Ulang ➡️</button>
+          <button type="button" id="btnSubmitConfirm" class="btn btn-primary" onclick="proceedToConfirmStep()">Lanjut Confirmasi ➡️</button>
+        </div>
+      </div>`;
     syncConfirmAndReapprovalState();
   } else if (o.step === 6) {
     const totalHours = calculateTotalManHours(o);
@@ -2002,19 +2147,88 @@ function renderStepAction(o) {
 }
 
 function toggleExtraBox() { const e = document.getElementById('extraBox'); isExtraFormOpen = !isExtraFormOpen; e.style.display = isExtraFormOpen ? 'block' : 'none'; syncConfirmAndReapprovalState(); }
-function toggleReturnBox() { const r = document.getElementById('returnBox'); isReturnFormOpen = !isReturnFormOpen; r.style.display = isReturnFormOpen ? 'block' : 'none'; syncConfirmAndReapprovalState(); }
+function toggleReturnBox() {
+  const o = orders.find(x => x.id === currentOrderId);
+  const r = document.getElementById('returnBox');
+  isReturnFormOpen = !isReturnFormOpen;
+  if (isReturnFormOpen) {
+    const eligible = getEligibleReturnItems(o);
+    if (returnDraftItems.length === 0 && eligible.length > 0) {
+      returnDraftItems = [{ name: eligible[0].name, qty: 1 }];
+    }
+    document.getElementById('returnDraftContainer').innerHTML = renderReturnDraftRows(o);
+  }
+  r.style.display = isReturnFormOpen ? 'block' : 'none';
+  syncConfirmAndReapprovalState();
+}
 
 async function submitSparepartReapproval() {
   const o = orders.find(x => x.id === currentOrderId);
   const validExtra = isExtraFormOpen ? extraDraftItems.filter(i => i.name && i.name.trim() !== "") : [];
-  for (const item of validExtra) { if (item.stockStatus === "Butuh Pembelian (PR)" && !item.prPhotoData) { alert("❌ Wajib foto barang PR!"); return; } }
+  const validReturn = isReturnFormOpen ? returnDraftItems.filter(r => r.name && (parseInt(r.qty) || 0) > 0) : [];
+
+  if (validExtra.length === 0 && validReturn.length === 0) {
+    alert("Harap isi minimal 1 item tambahan atau barang retur.");
+    return;
+  }
+
+  for (const item of validExtra) {
+    if (item.stockStatus === "Butuh Pembelian (PR)" && !item.prPhotoData) { alert("❌ Wajib foto barang PR!"); return; }
+  }
+
+  const eligible = getEligibleReturnItems(o);
+  const returnTotals = {};
+  for (const r of validReturn) {
+    const q = parseInt(r.qty) || 0;
+    returnTotals[r.name] = (returnTotals[r.name] || 0) + q;
+  }
+  for (const [partName, retQty] of Object.entries(returnTotals)) {
+    const elObj = eligible.find(e => e.name === partName);
+    if (!elObj || retQty > elObj.maxQty) {
+      alert(`Jumlah retur "${partName}" (${retQty} pcs) melebihi barang yang diambil (${elObj ? elObj.maxQty : 0} pcs).`);
+      return;
+    }
+  }
+
+  const reasonParts = [];
+
   for (const item of validExtra) {
     let photo = item.prPhotoData || "";
     if (photo.startsWith("data:image/")) photo = await uploadPhotoToStorageIfCloud(photo, `pr/${o.id}`);
-    o.parts.push({ code: item.code || "EXT", baseName: item.name.trim(), name: `${item.name.trim()} (Tambahan)`, qty: item.qty, status: "Menunggu Approval Tambahan", stockStatus: item.stockStatus, prPhotoData: photo, isReturn: false, uniqCode: "" });
+    const cleanName = item.name.trim();
+    const q = Math.max(1, parseInt(item.qty) || 1);
+    const noteText = `Tambahan baru (${q} pcs)`;
+    o.parts.push({
+      code: item.code || "EXT", baseName: cleanName, name: `${cleanName} (Tambahan)`,
+      qty: q, status: "Menunggu Approval Tambahan", stockStatus: item.stockStatus,
+      prPhotoData: photo, isReturn: false, uniqCode: "", changeNote: noteText
+    });
+    reasonParts.push(`Tambahan: ${cleanName} (+${q} pcs)`);
   }
-  o.step = 2; o.logs.push("📩 Request Approval Ulang");
-  await syncOrderToCloud(o); openModal(o.id); renderTable();
+
+  for (const [partName, retQty] of Object.entries(returnTotals)) {
+    const elObj = eligible.find(e => e.name === partName);
+    const takenQty = elObj ? elObj.maxQty : retQty;
+    const sisaQty = Math.max(0, takenQty - retQty);
+    const inheritedUniq = getPreviousUniqCode(o, partName);
+    const noteText = sisaQty === 0
+      ? `Retur penuh ${retQty} pcs dari awal ${takenQty} pcs (Sisa dipakai: 0 pcs — Tidak perlu di-GI SAP)`
+      : `Retur sebagian ${retQty} pcs dari awal ${takenQty} pcs (Sisa tetap dipakai: ${sisaQty} pcs)`;
+
+    o.parts.push({
+      code: "RET", baseName: partName, name: `${partName} (Retur)`,
+      qty: -retQty, status: "Menunggu Approval Retur", stockStatus: "Ready Stock",
+      isReturn: true, uniqCode: inheritedUniq, changeNote: noteText
+    });
+    reasonParts.push(`${partName} -> ${noteText}`);
+  }
+
+  o.reapprovalReason = reasonParts.join(' | ');
+  o.step = 2;
+  o.logs.push(`📩 Request Approval Ulang (${o.reapprovalReason})`);
+  await syncOrderToCloud(o);
+  openModal(o.id);
+  renderTable();
 }
 
 async function approveWoStep() {
@@ -2023,11 +2237,29 @@ async function approveWoStep() {
   if (!picName || !o.approvalPhotoData) { alert("❌ Wajib Nama & Foto PIC Approver!"); return; }
   const url = await uploadPhotoToStorageIfCloud(o.approvalPhotoData, `approval/${o.id}`);
   if (!o.approvalHistory) o.approvalHistory = [];
-  o.approvalHistory.push({ label: "Approval WO", approver: picName, approvedTime: new Date().toLocaleString('id-ID'), photoData: url });
+  const isReapp = Boolean(o.reapprovalReason);
+  const appLabel = isReapp ? `Re-Approval WO #${o.approvalHistory.length}` : "Approval WO Awal";
+  o.approvalHistory.push({ label: appLabel, approver: picName, approvedTime: new Date().toLocaleString('id-ID'), photoData: url, note: o.reapprovalReason || "" });
+
+  o.parts.forEach(p => {
+    if (p.status === "Menunggu Approval Tambahan") p.status = "Approved (Tambahan)";
+    if (p.status === "Menunggu Approval Retur") p.status = "Returned to Store";
+    if (p.isReturn && (!p.uniqCode || p.uniqCode.trim() === "")) p.uniqCode = getPreviousUniqCode(o, p.baseName);
+  });
+
+  const savedNote = o.reapprovalReason ? ` (${o.reapprovalReason})` : "";
+  o.reapprovalReason = "";
   o.approvalPhotoData = "";
-  if (!orderHasPendingWarehouseGI(o)) { o.parts.forEach(p => { if (p.stockStatus === "Butuh Pembelian (PR)") p.status = "Menunggu PR / Pembelian"; }); o.step = 6; }
-  else o.step = 3;
-  o.logs.push(`✅ Approved oleh ${picName} -> Siap Permintaan Barang ke Gudang`);
+
+  if (!orderHasPendingWarehouseGI(o)) {
+    o.parts.forEach(p => { if (p.stockStatus === "Butuh Pembelian (PR)") p.status = "Menunggu PR / Pembelian"; });
+    o.step = 6;
+    o.logs.push(`✅ ${appLabel} disetujui oleh ${picName}${savedNote} -> Langsung ke Confirmasi & Laporan GI SAP diperbarui`);
+  } else {
+    o.step = 3;
+    o.logs.push(`✅ ${appLabel} disetujui oleh ${picName}${savedNote} -> Siap Permintaan Barang ke Gudang`);
+  }
+
   await syncOrderToCloud(o); openModal(o.id); renderTable();
 }
 
@@ -2046,7 +2278,42 @@ function renderHandoverHistoryBadges(o) {
 
 function renderPartsReadonly(o) {
   if (!o.parts || o.parts.length === 0) return `<p style="font-size:0.85rem; color:var(--muted);"><em>Tanpa sparepart.</em></p>`;
-  return `<table style="margin-bottom:0.6rem; font-size:0.82rem;"><thead><tr><th>Sparepart</th><th>Qty</th><th>Ketersediaan &amp; PR</th><th>Uniq / WO SAP</th><th>Status</th></tr></thead><tbody>${o.parts.map(p => `<tr><td>${p.name}</td><td>${p.qty}</td><td>${p.stockStatus}${p.prNumber ? ` <span class="pr-tag">PR: ${p.prNumber}</span>` : ''}</td><td>${p.uniqCode ? `<span class="uniq-tag">${p.uniqCode}</span>` : '-'}${p.sapWoNumber ? ` <span class="sap-wo-tag">WO SAP: ${p.sapWoNumber}</span>` : ''}</td><td><strong>${p.status}</strong></td></tr>`).join('')}</tbody></table>${renderHandoverHistoryBadges(o)}`;
+  return `
+    <table style="margin-bottom:0.6rem; font-size:0.82rem;">
+      <thead>
+        <tr>
+          <th>Sparepart &amp; Keterangan Perubahan</th>
+          <th>Qty</th>
+          <th>Ketersediaan &amp; PR</th>
+          <th>Uniq / WO SAP</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${o.parts.map(p => {
+          const isRet = Boolean(p.isReturn);
+          const isAdd = (p.status || "").includes("Tambahan");
+          const rowBg = isRet ? 'background:#fef2f2;' : (isAdd ? 'background:#fffbeb;' : '');
+          const noteHtml = p.changeNote
+            ? `<div style="margin-top:3px;"><span class="${isRet ? 'ret-tag' : 'add-tag'}">${isRet ? '↩️' : '➕'} ${p.changeNote}</span></div>`
+            : '';
+          return `
+            <tr style="${rowBg}">
+              <td>
+                <strong>${p.name}</strong>
+                ${noteHtml}
+              </td>
+              <td style="font-weight:700; color:${isRet ? '#dc2626' : '#1e293b'};">${p.qty}</td>
+              <td>${p.stockStatus}${p.prNumber ? ` <span class="pr-tag">PR: ${p.prNumber}</span>` : ''}</td>
+              <td>${p.uniqCode ? `<span class="uniq-tag">${p.uniqCode}</span>` : '-'}${p.sapWoNumber ? ` <span class="sap-wo-tag">WO SAP: ${p.sapWoNumber}</span>` : ''}</td>
+              <td><strong>${p.status}</strong></td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+    ${renderHandoverHistoryBadges(o)}
+  `;
 }
 
 function addPartRow() { const o = orders.find(x => x.id === currentOrderId); o.parts.push({ code: "NEW", baseName: "", name: "", qty: 1, status: "Diminta", stockStatus: "Ready Stock", masterStock: null, prPhotoData: "", isReturn: false, uniqCode: "" }); document.getElementById('partsContainer').innerHTML = renderPartsEditor(o); }

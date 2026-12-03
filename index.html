@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CMMS Maintenance AMG — PM01 & PM02 (v38 GI SAP Report & Export)</title>
+<title>CMMS Maintenance AMG — PM01 & PM02 (v39 Clear Status & GI Sync)</title>
 <link rel="icon" type="image/png" href="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -85,11 +85,11 @@
   th { background: #f1f5f9; font-weight: 600; color: var(--muted); white-space: nowrap; }
   tr:hover { background: #f8fafc; }
 
-  .status { padding: 3px 8px; border-radius: 12px; font-size: 0.74rem; font-weight: 700; display: inline-block; white-space: nowrap; }
+  .status { padding: 4px 9px; border-radius: 12px; font-size: 0.74rem; font-weight: 700; display: inline-block; white-space: nowrap; }
   .st-0 { background: #e2e8f0; color: #334155; }
   .st-1 { background: #dbeafe; color: #1e40af; }
   .st-2 { background: #fef3c7; color: #92400e; }
-  .st-3 { background: #ffedd5; color: #9a3412; }
+  .st-3 { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
   .st-4 { background: #e0e7ff; color: #3730a3; }
   .st-5 { background: #fae8ff; color: #86198f; }
   .st-6 { background: #ccfbf1; color: #115e59; }
@@ -173,7 +173,6 @@
   .tech-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.85rem; border-radius: 6px; margin-top: 1rem; }
   .badge-tech { background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; display: inline-block; margin: 2px 4px 2px 0; }
   .total-hours-bar { background: #dcfce7; color: #166534; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.85rem; font-weight: 700; margin-top: 0.65rem; display: flex; justify-content: space-between; align-items: center; }
-  .sql-code-box { background: #0f172a; color: #e2e8f0; font-family: monospace; font-size: 0.75rem; padding: 0.75rem; border-radius: 6px; overflow-x: auto; white-space: pre; margin-top: 0.5rem; max-height: 200px; }
 </style>
 </head>
 <body onclick="closeAllAutocompleteDropdowns(event)">
@@ -223,14 +222,14 @@
           </select>
           <select id="filterStep" onchange="renderTable()" style="font-size:0.8rem; padding:0.35rem 0.6rem;">
             <option value="ALL">Semua Tahapan</option>
-            <option value="0">1. EWO Online</option>
-            <option value="1">2. Create WO</option>
-            <option value="2">3. Create Barang Diminta</option>
-            <option value="3">4. Approval WO</option>
-            <option value="4">5. Minta Barang</option>
-            <option value="5">6. Good Issue (GI)</option>
-            <option value="6">7. Confirmasi</option>
-            <option value="7">8. TECO (Selesai)</option>
+            <option value="0">1. EWO Online (Terkirim)</option>
+            <option value="1">2. WO Terbit</option>
+            <option value="2">3. Barang &amp; Teknisi Siap</option>
+            <option value="3">4. Approved (Siap Minta Barang)</option>
+            <option value="4">5. Permintaan Barang Terkirim</option>
+            <option value="5">6. GI Gudang Selesai</option>
+            <option value="6">7. Siap Confirmasi Pekerjaan</option>
+            <option value="7">8. Confirmed / TECO</option>
           </select>
         </div>
       </div>
@@ -261,8 +260,8 @@
               <th>Mesin / Area &amp; Bagian Kerusakan</th>
               <th>Pelapor</th>
               <th>Tim Teknisi &amp; Jam Kerja</th>
-              <th>Tahap Saat Ini</th>
-              <th>Aksi Selanjutnya</th>
+              <th>Tahap Saat Ini (Status Selesai)</th>
+              <th>Aksi Selanjutnya (Langkah Berikutnya)</th>
             </tr>
           </thead>
           <tbody id="woTableBody"></tbody>
@@ -320,7 +319,7 @@
       <div class="card-title">
         <span>🛒 Daftar Monitoring Kebutuhan Pembelian Barang (PR SAP) — Planner</span>
         <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="loadPrRequestsFromCloud()">🔄 Refresh &amp; Sync</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadPrRequestsFromCloud(true)">🔄 Refresh &amp; Sync ke Cloud</button>
           <button type="button" class="btn btn-success btn-sm" onclick="exportPrMonitoringCsv()">⬇️ Export CSV PR</button>
           <select id="filterPrStatus" onchange="renderPrMonitoringTable()" style="font-size:0.8rem; padding:0.35rem 0.65rem;">
             <option value="ALL">Semua Status PR</option>
@@ -358,9 +357,7 @@
         </table>
       </div>
 
-      <div class="action-bar">
-        <button type="button" class="btn btn-secondary" onclick="backToMonitoring()">⬅️ Back ke Monitoring</button>
-      </div>
+      <div class="action-bar"><button type="button" class="btn btn-secondary" onclick="backToMonitoring()">⬅️ Back ke Monitoring</button></div>
     </div>
   </div>
 
@@ -370,7 +367,7 @@
       <div class="card-title">
         <span>📦 Laporan Pengambilan Barang &amp; Sinkronisasi Real Good Issue (GI) SAP</span>
         <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="loadGiRecordsFromCloud()">🔄 Refresh &amp; Sync Google Sheets</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="loadGiRecordsFromCloud(true)">🔄 Sync ke Cloud &amp; Google Sheets</button>
           <button type="button" class="btn btn-success btn-sm" onclick="exportGiReportCsv()">⬇️ Export Laporan Pengambilan Barang (CSV)</button>
           <select id="filterGiSapStatus" onchange="renderGiReportTable()" style="font-size:0.8rem; padding:0.35rem 0.65rem;">
             <option value="ALL">Semua Transaksi GI</option>
@@ -384,7 +381,7 @@
       <div class="alert-box" style="border-left-color:#0d9488; background:#f0fdfa;">
         <strong>Alur Integrasi Real Good Issue (Potong Stok SAP):</strong><br>
         1. <strong>Planner</strong> mengisi <strong>No. WO Nyata SAP</strong> (di tabel di bawah dengan password Planner <code>123</code> atau lewat Google Sheets sheet <code>GI_Monitoring_SAP</code>).<br>
-        2. Setelah <strong>No. WO Nyata SAP</strong> tersedia, <strong>Petugas Gudang</strong> melakukan <em>Real Good Issue</em> di SAP (MIGO / MB1A) untuk memotong stok aktual SAP, lalu menginput <strong>No. Material Document SAP (49xxxxxxxx)</strong> &amp; konfirmasi selesai (password Gudang <code>GDG2026</code>).
+        2. Setelah <strong>No. WO Nyata SAP</strong> tersedia, <strong>Petugas Gudang</strong> melakukan <em>Real Good Issue</em> di SAP untuk memotong stok aktual SAP, lalu menginput <strong>No. Material Document SAP (49xxxxxxxx)</strong> &amp; konfirmasi selesai (password Gudang <code>GDG2026</code>).
       </div>
 
       <div style="display:flex; gap:0.5rem; margin-bottom:0.85rem; flex-wrap:wrap;">
@@ -410,9 +407,7 @@
         </table>
       </div>
 
-      <div class="action-bar">
-        <button type="button" class="btn btn-secondary" onclick="backToMonitoring()">⬅️ Back ke Monitoring</button>
-      </div>
+      <div class="action-bar"><button type="button" class="btn btn-secondary" onclick="backToMonitoring()">⬅️ Back ke Monitoring</button></div>
     </div>
   </div>
 
@@ -507,13 +502,16 @@
   <!-- TAB 7: PANDUAN ALUR -->
   <div id="tab-flow" class="tab-content" style="display:none;">
     <div class="card">
-      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v38)</h3>
+      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v39)</h3>
       <ol style="line-height:1.8; font-size:0.92rem;">
-        <li><strong>EWO Online &rarr; Create WO &rarr; Create Barang Diminta:</strong> User membuat EWO + foto, sistem menerbitkan WO, Planner/Teknisi memilih Kode MID dari Masterdata MB52 (wajib foto jika status PR).</li>
-        <li><strong>Approval WO (<code>MGR2026</code>):</strong> Supervisor/Manager menyetujui WO + foto bukti PIC. Item PR otomatis melewati GI Gudang dan masuk ke <strong>🛒 Monitoring PR (Planner)</strong>.</li>
-        <li><strong>GI &amp; Serah Terima Gudang (<code>GDG2026</code>):</strong> Petugas Gudang menyerahkan barang Ready Stock + mengisi Uniq Sparepart &amp; foto bukti.</li>
-        <li><strong>📦 Laporan GI &amp; Real Good Issue SAP:</strong> Seluruh pengambilan barang tercatat di menu <strong>📦 Laporan GI &amp; WO SAP</strong> (dan sheet <code>GI_Monitoring_SAP</code>). Planner mengisi <strong>No. WO Nyata SAP</strong>, lalu Petugas Gudang melakukan <em>Real GI</em> potong stok di SAP dan mencatat nomor dokumen materialnya.</li>
-        <li><strong>Confirmasi &amp; TECO:</strong> Input aktual man-hour per teknisi dan penutupan teknis WO.</li>
+        <li><strong>1. EWO Online (Terkirim) &rarr; Aksi: Create WO:</strong> User membuat EWO + foto, selanjutnya Planner/Sistem menerbitkan nomor WO.</li>
+        <li><strong>2. WO Terbit &rarr; Aksi: Create Barang Diminta:</strong> Planner/Teknisi memilih Kode MID dari Masterdata MB52 &amp; assign teknisi.</li>
+        <li><strong>3. Barang &amp; Teknisi Siap &rarr; Aksi: Approval WO (<code>MGR2026</code>):</strong> Supervisor/Manager meninjau dan menyetujui WO + foto bukti PIC.</li>
+        <li><strong>4. Approved (Siap Minta Barang) &rarr; Aksi: Permintaan Barang ke Gudang:</strong> WO sudah disetujui; Teknisi mengajukan permintaan material Ready Stock ke Gudang.</li>
+        <li><strong>5. Permintaan Barang Terkirim &rarr; Aksi: Serah Terima &amp; GI Gudang (<code>GDG2026</code>):</strong> Gudang menyerahkan barang + mengisi Uniq Part &amp; foto bukti.</li>
+        <li><strong>6. GI Gudang Selesai &rarr; Aksi: Lanjut Confirmasi / Review Part:</strong> Barang diterima teknisi; jika ada tambahan/retur part wajib Re-Approval.</li>
+        <li><strong>7. Siap Confirmasi Pekerjaan &rarr; Aksi: Confirmasi Pekerjaan:</strong> Input aktual man-hour per teknisi &amp; catatan perbaikan.</li>
+        <li><strong>8. Confirmed (Siap TECO) &rarr; Aksi: TECO:</strong> Penutupan teknis Work Order hingga status <strong>✅ 8. TECO (Selesai)</strong>.</li>
       </ol>
       <div class="action-bar"><button type="button" class="btn btn-secondary" onclick="backToMonitoring()">⬅️ Back ke Monitoring</button></div>
     </div>
@@ -558,7 +556,7 @@
     </div>
     <div style="display:flex; gap:0.5rem; margin-top:1rem; flex-wrap:wrap;">
       <button type="button" class="btn btn-primary" onclick="saveCloudConfig()">💾 Simpan &amp; Hubungkan Cloud</button>
-      <button type="button" class="btn btn-success" onclick="pushLocalOrdersToCloud()">⬆️ Upload Data Lokal ke Cloud</button>
+      <button type="button" class="btn btn-success" onclick="pushLocalOrdersToCloud()">⬆️ Upload Semua Data &amp; GI ke Cloud</button>
       <button type="button" class="btn btn-secondary btn-sm" onclick="resetToDefaultCloudConfig()">🔄 Reset Default</button>
       <button type="button" class="btn btn-danger btn-sm" onclick="lockSuperUserAndClose()">🔒 Kunci Pengaturan</button>
     </div>
@@ -618,6 +616,29 @@ let isCloudConnected = false;
 const STEPS = [
   "EWO Online", "Create WO", "Create Barang Diminta", "Approval WO",
   "Minta Barang", "GI (Good Issue)", "Confirmasi", "TECO"
+];
+
+// Status Selesai (Tahap Saat Ini) vs Langkah Berikutnya (Aksi Selanjutnya)
+const STEP_CURRENT_LABELS = [
+  "1. EWO Online (Terkirim)",
+  "2. WO Terbit",
+  "3. Barang & Teknisi Siap",
+  "4. Approved (Siap Minta Barang)",
+  "5. Permintaan Barang Terkirim",
+  "6. GI Gudang Selesai",
+  "7. Siap Confirmasi Pekerjaan",
+  "8. Confirmed (Siap TECO)"
+];
+
+const STEP_NEXT_ACTIONS = [
+  "Create WO",
+  "Create Barang Diminta",
+  "Approval WO",
+  "Permintaan Barang ke Gudang",
+  "Serah Terima & GI Gudang",
+  "Review Part / Lanjut Confirmasi",
+  "Confirmasi Pekerjaan",
+  "TECO (Penutupan WO)"
 ];
 
 let woSequenceCounter = 40001900;
@@ -716,7 +737,7 @@ async function syncOrderGiRecordsToCloud(orderObj) {
   }
 }
 
-async function loadGiRecordsFromCloud() {
+async function loadGiRecordsFromCloud(forcePushDerived = false) {
   const derivedMap = new Map();
   orders.forEach(o => {
     const lastHandover = Array.isArray(o.handoverHistory) && o.handoverHistory.length > 0
@@ -774,6 +795,17 @@ async function loadGiRecordsFromCloud() {
             }
           }
         });
+
+        // Otomatis unggah item GI yang belum ada di tabel Supabase cmms_gi_records
+        const cloudIds = new Set(data.map(r => r.gi_item_id));
+        const missingInCloud = Array.from(derivedMap.values()).filter(r => !cloudIds.has(r.gi_item_id));
+        if (missingInCloud.length > 0 || forcePushDerived) {
+          const toPush = forcePushDerived ? Array.from(derivedMap.values()) : missingInCloud;
+          if (toPush.length > 0) {
+            await supabaseClient.from('cmms_gi_records').upsert(toPush, { onConflict: 'gi_item_id' });
+            if (forcePushDerived) alert(`✅ ${toPush.length} data pengambilan barang (GI) berhasil disinkronkan ke Cloud Supabase! Silakan tarik ulang di Google Sheets.`);
+          }
+        }
       }
     } catch (e) {}
   }
@@ -789,7 +821,7 @@ function subscribeRealtimeGiRecords() {
   realtimeGiChannel = supabaseClient
     .channel('public:cmms_gi_records')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cmms_gi_records' }, () => {
-      loadGiRecordsFromCloud();
+      loadGiRecordsFromCloud(false);
     })
     .subscribe();
 }
@@ -1046,7 +1078,7 @@ async function syncOrderPrItemsToCloud(orderObj) {
   }
 }
 
-async function loadPrRequestsFromCloud() {
+async function loadPrRequestsFromCloud(forcePushDerived = false) {
   const derivedMap = new Map();
   orders.forEach(o => {
     (o.parts || []).forEach((p, idx) => {
@@ -1077,6 +1109,12 @@ async function loadPrRequestsFromCloud() {
             if (targetPart && row.pr_number && targetPart.prNumber !== row.pr_number) { targetPart.prNumber = row.pr_number; saveOrdersToLocalCache(); }
           }
         });
+        const cloudIds = new Set(data.map(r => r.pr_item_id));
+        const missing = Array.from(derivedMap.values()).filter(r => !cloudIds.has(r.pr_item_id));
+        if (missing.length > 0 || forcePushDerived) {
+          const toPush = forcePushDerived ? Array.from(derivedMap.values()) : missing;
+          if (toPush.length > 0) await supabaseClient.from('cmms_pr_requests').upsert(toPush, { onConflict: 'pr_item_id' });
+        }
       }
     } catch (e) {}
   }
@@ -1087,7 +1125,7 @@ async function loadPrRequestsFromCloud() {
 function subscribeRealtimePrRequests() {
   if (!supabaseClient) return;
   if (realtimePrChannel) supabaseClient.removeChannel(realtimePrChannel);
-  realtimePrChannel = supabaseClient.channel('public:cmms_pr_requests').on('postgres_changes', { event: '*', schema: 'public', table: 'cmms_pr_requests' }, () => loadPrRequestsFromCloud()).subscribe();
+  realtimePrChannel = supabaseClient.channel('public:cmms_pr_requests').on('postgres_changes', { event: '*', schema: 'public', table: 'cmms_pr_requests' }, () => loadPrRequestsFromCloud(false)).subscribe();
 }
 
 function updatePrBadgeAndStats() {
@@ -1443,7 +1481,7 @@ function getStoredSupabaseConfig() {
 
 async function initSupabaseConnection() {
   const cfg = getStoredSupabaseConfig();
-  if (!cfg || !cfg.url || !cfg.anonKey || !window.supabase) { isCloudConnected = false; setCloudBadge('cloud-offline', '🟡 Mode Lokal'); await loadPrRequestsFromCloud(); await loadGiRecordsFromCloud(); return; }
+  if (!cfg || !cfg.url || !cfg.anonKey || !window.supabase) { isCloudConnected = false; setCloudBadge('cloud-offline', '🟡 Mode Lokal'); await loadPrRequestsFromCloud(false); await loadGiRecordsFromCloud(false); return; }
   setCloudBadge('cloud-syncing', '🔵 Menghubungkan Cloud...');
   try {
     supabaseClient = window.supabase.createClient(cfg.url.trim(), cfg.anonKey.trim());
@@ -1451,14 +1489,14 @@ async function initSupabaseConnection() {
     if (error) throw error;
     isCloudConnected = true; setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
     if (data && data.length > 0) { orders = data.map(row => row.payload); syncWoSequenceFromOrders(); saveOrdersToLocalCache(); }
-    await loadPrRequestsFromCloud();
-    await loadGiRecordsFromCloud();
+    await loadPrRequestsFromCloud(false);
+    await loadGiRecordsFromCloud(false);
     refreshTotalMasterSparepartsCount();
     subscribeRealtimeOrders(); subscribeRealtimePrRequests(); subscribeRealtimeGiRecords();
     refreshAllViews();
   } catch (err) {
     isCloudConnected = false; setCloudBadge('cloud-offline', '🔴 Gagal Cloud');
-    await loadPrRequestsFromCloud(); await loadGiRecordsFromCloud();
+    await loadPrRequestsFromCloud(false); await loadGiRecordsFromCloud(false);
   }
 }
 
@@ -1472,7 +1510,7 @@ function subscribeRealtimeOrders() {
       const incomingOrder = payload.new.payload; if (!incomingOrder || !incomingOrder.id) return;
       const idx = orders.findIndex(x => x.id === incomingOrder.id);
       if (idx >= 0) orders[idx] = incomingOrder; else orders.unshift(incomingOrder);
-      syncWoSequenceFromOrders(); saveOrdersToLocalCache(); loadPrRequestsFromCloud(); loadGiRecordsFromCloud(); refreshAllViews();
+      syncWoSequenceFromOrders(); saveOrdersToLocalCache(); loadPrRequestsFromCloud(false); loadGiRecordsFromCloud(false); refreshAllViews();
     }
   }).subscribe();
 }
@@ -1503,14 +1541,14 @@ async function syncOrderToCloud(orderObj) {
 }
 
 async function pushAllOrdersSilent() { if (!isCloudConnected || !supabaseClient) return; for (const o of orders) await syncOrderToCloud(o); }
-async function pushLocalOrdersToCloud() { if (!isSuperUserUnlocked) { requestRoleAccess('SUPERUSER', () => pushLocalOrdersToCloud()); return; } await pushAllOrdersSilent(); alert(`Berhasil mengunggah ${orders.length} tiket!`); }
+async function pushLocalOrdersToCloud() { if (!isSuperUserUnlocked) { requestRoleAccess('SUPERUSER', () => pushLocalOrdersToCloud()); return; } await pushAllOrdersSilent(); alert(`Berhasil mengunggah ${orders.length} tiket & seluruh data GI ke Cloud Supabase!`); }
 
 async function manualRefreshCloud() {
   if (!isCloudConnected || !supabaseClient) { await initSupabaseConnection(); return; }
   setCloudBadge('cloud-syncing', '🔄 Memuat Data Cloud...');
   const { data, error } = await supabaseClient.from('cmms_orders').select('*').order('updated_at', { ascending: false });
   if (!error && data) { orders = data.map(r => r.payload); syncWoSequenceFromOrders(); saveOrdersToLocalCache(); refreshAllViews(); }
-  await loadPrRequestsFromCloud(); await loadGiRecordsFromCloud(); await refreshTotalMasterSparepartsCount();
+  await loadPrRequestsFromCloud(false); await loadGiRecordsFromCloud(false); await refreshTotalMasterSparepartsCount();
   setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
 }
 
@@ -1612,8 +1650,8 @@ function activateTabDom(tab) {
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
   document.getElementById('tab-' + tab).style.display = 'block';
   const navBtn = document.getElementById('nav-' + tab); if (navBtn) navBtn.classList.add('active');
-  if (tab === 'pr') loadPrRequestsFromCloud();
-  else if (tab === 'gireport') loadGiRecordsFromCloud();
+  if (tab === 'pr') loadPrRequestsFromCloud(false);
+  else if (tab === 'gireport') loadGiRecordsFromCloud(false);
   else if (tab === 'approval') renderApprovalTab();
   else if (tab === 'warehouse') switchWarehouseSubView(currentWarehouseSubView);
 }
@@ -1739,7 +1777,7 @@ async function approveWoFromApprovalTab(id) {
   o.reapprovalReason = ""; o.approvalPhotoData = ""; o.approvalPhotoName = "";
   if (!orderHasPendingWarehouseGI(o)) { o.parts.forEach(p => { if (p.stockStatus === "Butuh Pembelian (PR)") p.status = "Menunggu PR / Pembelian"; }); o.step = 6; }
   else o.step = 3;
-  o.logs.push(`✅ Disetujui oleh ${approverFull}`);
+  o.logs.push(`✅ Approved oleh ${approverFull} -> Siap Permintaan Barang ke Gudang`);
   await syncOrderToCloud(o); renderTable(); renderApprovalTab(); renderWarehouseTab();
 }
 
@@ -1836,10 +1874,15 @@ function renderTable() {
   if (filteredOrders.length === 0) { tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:2rem; color:var(--muted);">Tidak ditemukan data.</td></tr>`; renderStats(); return; }
 
   filteredOrders.forEach(o => {
-    const isCompleted = o.step >= 8; const stepIdxDisplay = Math.min(o.step, 7);
+    const isCompleted = o.step >= 8;
+    const stepIdxDisplay = Math.min(o.step, 7);
     const lockPrefix = (o.step === 2 && !isApprovalUnlocked) || (o.step === 4 && !isWarehouseUnlocked) ? "🔒 " : "";
-    const actionLabel = isCompleted ? "Lihat Riwayat" : `${lockPrefix}Proses: ${STEPS[stepIdxDisplay]}`;
-    const btnClass = isCompleted ? "btn-sm" : "btn-primary btn-sm";
+
+    // Status Selesai (Tahap Saat Ini) vs Aksi Selanjutnya
+    const currentStatusText = isCompleted ? "✅ 8. TECO (Selesai)" : STEP_CURRENT_LABELS[stepIdxDisplay];
+    const nextActionText = isCompleted ? "Lihat Riwayat" : `${lockPrefix}Aksi: ${STEP_NEXT_ACTIONS[stepIdxDisplay]}`;
+    const btnClass = isCompleted ? "btn-sm btn-secondary" : "btn-primary btn-sm";
+
     const totalHrs = calculateTotalManHours(o);
     const techSummary = o.technicians && o.technicians.length > 0 ? `${o.technicians.length} Teknisi (${o.technicians.map(t => t.hours > 0 ? `${t.name}: ${t.hours}j` : t.name).join(', ')})` + (totalHrs > 0 ? `<div style="font-size:0.75rem; color:#15803d; font-weight:700;">Total: ${totalHrs} Jam</div>` : '') : `<span style="color:var(--muted); font-style:italic;">Belum ditentukan</span>`;
 
@@ -1850,8 +1893,8 @@ function renderTable() {
         <td><strong>${o.equipment}</strong><div style="font-size:0.78rem; color:#1e40af; font-weight:600;">Bagian: ${o.damagePart || '-'}</div><div style="font-size:0.76rem; color:var(--muted);">${o.desc}</div>${o.ewoPhotoData ? `<button type="button" class="btn btn-sm btn-secondary" style="margin-top:4px; padding:2px 7px; font-size:0.72rem;" onclick="openEwoDamagePhotoLightbox('${o.id}')">🖼️ Foto Temuan EWO</button>` : ''}</td>
         <td style="font-size:0.84rem; font-weight:600;">${o.requester || '-'}</td>
         <td style="font-size:0.82rem;">${techSummary}</td>
-        <td><span class="status st-${stepIdxDisplay}">${isCompleted ? "8. TECO (Selesai)" : (stepIdxDisplay + 1) + ". " + STEPS[stepIdxDisplay]}</span></td>
-        <td><button class="btn ${btnClass}" onclick="openModal('${o.id}')">${actionLabel}</button></td>
+        <td><span class="status st-${stepIdxDisplay}">${currentStatusText}</span></td>
+        <td><button class="btn ${btnClass}" onclick="openModal('${o.id}')">${nextActionText}</button></td>
       </tr>
     `;
   });
@@ -1890,7 +1933,8 @@ function renderModalStepperAndInfo(o) {
   });
   document.getElementById('modalStepper').innerHTML = stepperHtml;
   const techBadges = o.technicians && o.technicians.length > 0 ? o.technicians.map(t => `<span class="badge-tech">👷 ${t.name}${t.hours > 0 ? ' — ' + t.hours + ' Jam' : ''}</span>`).join('') : `<span style="color:var(--muted);">Belum ada teknisi</span>`;
-  document.getElementById('modalInfo').innerHTML = `<strong>Mesin / Area:</strong> ${o.equipment} | <strong>Bagian:</strong> ${o.damagePart || '-'} | <strong>Pelapor:</strong> ${o.requester}<br><strong>Deskripsi:</strong> ${o.desc}<div style="margin-top:6px;"><strong>Tim Teknisi:</strong> ${techBadges}</div>${o.approvalHistory && o.approvalHistory.length > 0 ? `<div style="margin-top:6px;">${renderApprovalHistoryBadges(o)}</div>` : ''}`;
+  const currentStatusBadge = o.step >= 8 ? "✅ 8. TECO (Selesai)" : STEP_CURRENT_LABELS[Math.min(o.step, 7)];
+  document.getElementById('modalInfo').innerHTML = `<strong>Status Saat Ini:</strong> <span class="status st-${Math.min(o.step, 7)}">${currentStatusBadge}</span><br><div style="margin-top:4px;"><strong>Mesin / Area:</strong> ${o.equipment} | <strong>Bagian:</strong> ${o.damagePart || '-'} | <strong>Pelapor:</strong> ${o.requester}</div><div><strong>Deskripsi:</strong> ${o.desc}</div><div style="margin-top:6px;"><strong>Tim Teknisi:</strong> ${techBadges}</div>${o.approvalHistory && o.approvalHistory.length > 0 ? `<div style="margin-top:6px;">${renderApprovalHistoryBadges(o)}</div>` : ''}`;
 }
 
 function openModal(id) {
@@ -1966,19 +2010,20 @@ function renderStepAction(o) {
   const area = document.getElementById('modalActionArea');
   if (o.step === 0) {
     const autoWo = generateUniqueWoNumber();
-    area.innerHTML = `<div class="form-group"><label>Nomor Unik Work Order *</label><input type="text" id="inputWoNum" value="${autoWo}"></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="closeModal()">⬅️ Back</button><button type="button" class="btn btn-primary" onclick="advanceStep('Create WO')">Terbitkan WO ➡️</button></div>`;
+    area.innerHTML = `<div class="alert-box">Status: <strong>1. EWO Online (Terkirim)</strong> &rarr; Aksi Selanjutnya: <strong>Create WO</strong>.</div><div class="form-group"><label>Nomor Unik Work Order *</label><input type="text" id="inputWoNum" value="${autoWo}"></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="closeModal()">⬅️ Back</button><button type="button" class="btn btn-primary" onclick="advanceStep('Create WO')">Terbitkan WO ➡️</button></div>`;
   } else if (o.step === 1) {
-    area.innerHTML = `<strong>📦 Daftar Sparepart (Kode MID &amp; Stok MB52):</strong><div id="partsContainer" style="margin-top:0.5rem;">${renderPartsEditor(o)}</div><button type="button" class="btn btn-sm" style="margin-top:0.5rem; background:#e2e8f0;" onclick="addPartRow()">+ Tambah Sparepart</button><div class="tech-box"><div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;"><strong>👷 Teknisi:</strong><button type="button" class="btn btn-sm" style="background:#bbf7d0;" onclick="addTechRow()">+ Tambah Teknisi</button></div><div id="techContainer">${renderTechniciansEditor(o)}</div></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" class="btn btn-primary" onclick="savePartsAndAdvance()">Simpan &amp; Lanjutkan ➡️</button></div>`;
+    area.innerHTML = `<div class="alert-box">Status: <strong>2. WO Terbit</strong> &rarr; Aksi Selanjutnya: <strong>Create Barang Diminta &amp; Assign Teknisi</strong>.</div><strong>📦 Daftar Sparepart (Kode MID &amp; Stok MB52):</strong><div id="partsContainer" style="margin-top:0.5rem;">${renderPartsEditor(o)}</div><button type="button" class="btn btn-sm" style="margin-top:0.5rem; background:#e2e8f0;" onclick="addPartRow()">+ Tambah Sparepart</button><div class="tech-box"><div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;"><strong>👷 Teknisi:</strong><button type="button" class="btn btn-sm" style="background:#bbf7d0;" onclick="addTechRow()">+ Tambah Teknisi</button></div><div id="techContainer">${renderTechniciansEditor(o)}</div></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" class="btn btn-primary" onclick="savePartsAndAdvance()">Simpan &amp; Lanjutkan ➡️</button></div>`;
   } else if (o.step === 2) {
-    if (!isApprovalUnlocked) { area.innerHTML = `<button type="button" class="btn btn-warning" onclick="requestRoleAccess('APPROVAL', () => renderStepAction(o))">🔑 Masukkan Kode Akses Approval</button>`; return; }
-    area.innerHTML = `${renderPartsReadonly(o)}<div class="form-grid"><div class="form-group"><label>Nama PIC Approver *</label><input type="text" value="${o.approvalPicName || ''}" oninput="updateApprovalPicName('${o.id}', this.value)"></div><div class="form-group"><label>Foto PIC *</label><div class="photo-action-group"><button type="button" class="btn btn-purple btn-sm" onclick="openCameraForApproval('${o.id}')">📷 Kamera</button><button type="button" class="btn btn-secondary btn-sm" onclick="triggerNativeCaptureInput('fileUploadAppModal_${o.id}')">📁 Upload</button><input type="file" id="fileUploadAppModal_${o.id}" accept="image/*" style="display:none;" onchange="handleApprovalPhotoUpload('${o.id}', this)"></div></div></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" class="btn btn-success" onclick="approveWoStep()">✅ Approve &amp; Release WO ➡️</button></div>`;
+    if (!isApprovalUnlocked) { area.innerHTML = `<div class="alert-box">Status: <strong>3. Barang &amp; Teknisi Siap</strong> &rarr; Aksi Selanjutnya: <strong>Approval WO</strong>.</div><button type="button" class="btn btn-warning" onclick="requestRoleAccess('APPROVAL', () => renderStepAction(o))">🔑 Masukkan Kode Akses Approval</button>`; return; }
+    area.innerHTML = `<div class="alert-box">Status: <strong>3. Barang &amp; Teknisi Siap</strong> &rarr; Aksi Selanjutnya: <strong>Approval WO</strong>.</div>${renderPartsReadonly(o)}<div class="form-grid"><div class="form-group"><label>Nama PIC Approver *</label><input type="text" value="${o.approvalPicName || ''}" oninput="updateApprovalPicName('${o.id}', this.value)"></div><div class="form-group"><label>Foto PIC *</label><div class="photo-action-group"><button type="button" class="btn btn-purple btn-sm" onclick="openCameraForApproval('${o.id}')">📷 Kamera</button><button type="button" class="btn btn-secondary btn-sm" onclick="triggerNativeCaptureInput('fileUploadAppModal_${o.id}')">📁 Upload</button><input type="file" id="fileUploadAppModal_${o.id}" accept="image/*" style="display:none;" onchange="handleApprovalPhotoUpload('${o.id}', this)"></div></div></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" class="btn btn-success" onclick="approveWoStep()">✅ Approve &amp; Release WO ➡️</button></div>`;
   } else if (o.step === 3) {
-    area.innerHTML = `${renderPartsReadonly(o)}<div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" class="btn btn-info" onclick="advanceStep('Minta Barang')">📦 Ajukan Permintaan ke Gudang ➡️</button></div>`;
+    area.innerHTML = `<div class="alert-box" style="border-left-color:#10b981; background:#ecfdf5;">Status Saat Ini: <strong>4. Approved (Sudah Disetujui)</strong> &rarr; Aksi Selanjutnya: <strong>Permintaan Barang ke Gudang</strong>.</div>${renderPartsReadonly(o)}<div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" class="btn btn-info" onclick="advanceStep('Permintaan Barang ke Gudang')">📦 Kirim Permintaan Barang ke Gudang ➡️</button></div>`;
   } else if (o.step === 4) {
     if (!orderHasPendingWarehouseGI(o)) { area.innerHTML = `<div class="alert-box">✅ Tidak ada barang Ready Stock baru yang perlu GI Gudang.</div>${renderPartsReadonly(o)}<div class="action-bar"><button type="button" class="btn btn-primary" onclick="proceedToConfirmStep()">Lanjut Confirmasi ➡️</button></div>`; return; }
-    if (!isWarehouseUnlocked) { area.innerHTML = `<button type="button" class="btn btn-purple" onclick="requestRoleAccess('WAREHOUSE', () => renderStepAction(o))">🔑 Masukkan Kode Akses Gudang</button>`; return; }
+    if (!isWarehouseUnlocked) { area.innerHTML = `<div class="alert-box">Status: <strong>5. Permintaan Barang Terkirim</strong> &rarr; Aksi Selanjutnya: <strong>Serah Terima &amp; GI Gudang</strong>.</div><button type="button" class="btn btn-purple" onclick="requestRoleAccess('WAREHOUSE', () => renderStepAction(o))">🔑 Masukkan Kode Akses Gudang</button>`; return; }
     const defaultReceiver = (o.handover && o.handover.receiverName) || (o.technicians && o.technicians[0] ? o.technicians[0].name : "");
     area.innerHTML = `
+      <div class="alert-box">Status: <strong>5. Permintaan Barang Terkirim</strong> &rarr; Aksi Selanjutnya: <strong>Serah Terima &amp; GI Gudang</strong>.</div>
       <table style="margin-bottom:0.75rem;"><thead><tr><th>Material</th><th>Qty</th><th>Status</th><th>Uniq Sparepart *</th></tr></thead><tbody>
         ${o.parts.map((p, idx) => p.stockStatus === "Butuh Pembelian (PR)" ? `<tr style="background:#fffbeb;"><td>${p.name}</td><td>${p.qty}</td><td><span class="pr-tag">Non-GI (PR)</span></td><td>-</td></tr>` : `<tr><td>${p.name}</td><td>${p.qty}</td><td>${p.status}</td><td>${isItemPendingWarehouseGI(p) ? `<input type="text" value="${p.uniqCode||''}" oninput="updatePartUniqCode('${o.id}',${idx},this.value)">` : `<span class="uniq-tag">${p.uniqCode||'-'}</span>`}</td></tr>`).join('')}
       </tbody></table>
@@ -1988,15 +2033,15 @@ function renderStepAction(o) {
         <div style="margin-top:0.85rem; text-align:right;"><button type="button" class="btn btn-purple" onclick="submitWarehouseHandover('${o.id}')">📤 Posting GI &amp; Serah Terima ➡️</button></div>
       </div>`;
   } else if (o.step === 5) {
-    area.innerHTML = `${renderPartsReadonly(o)}<div class="extra-box"><button type="button" class="btn btn-sm" style="background:#fef3c7;" onclick="toggleExtraBox()">+ Tambahan Sparepart</button> <button type="button" class="btn btn-sm" style="background:#fee2e2;" onclick="toggleReturnBox()">↩️ Retur Sparepart</button><div id="extraBox" class="extra-form"><div id="extraDraftContainer">${renderExtraDraftRows()}</div><button type="button" class="btn btn-sm" style="margin-top:0.5rem;" onclick="addExtraDraftRow()">+ Tambah Barang</button></div><div id="returnBox" class="return-form"><div id="returnDraftContainer">${renderReturnDraftRows(o)}</div></div></div><div id="confirmLockWarning" class="alert-lock-confirm">🔒 Wajib Request Approval Ulang.</div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><div class="action-right-group"><button type="button" id="btnRequestReapproval" class="btn btn-warning btn-disabled" disabled onclick="submitSparepartReapproval()">📩 Request Approval Ulang ➡️</button><button type="button" id="btnSubmitConfirm" class="btn btn-primary" onclick="proceedToConfirmStep()">Lanjut Confirmasi ➡️</button></div></div>`;
+    area.innerHTML = `<div class="alert-box">Status: <strong>6. GI Gudang Selesai</strong> &rarr; Aksi Selanjutnya: <strong>Review Sparepart / Lanjut Confirmasi</strong>.</div>${renderPartsReadonly(o)}<div class="extra-box"><button type="button" class="btn btn-sm" style="background:#fef3c7;" onclick="toggleExtraBox()">+ Tambahan Sparepart</button> <button type="button" class="btn btn-sm" style="background:#fee2e2;" onclick="toggleReturnBox()">↩️ Retur Sparepart</button><div id="extraBox" class="extra-form"><div id="extraDraftContainer">${renderExtraDraftRows()}</div><button type="button" class="btn btn-sm" style="margin-top:0.5rem;" onclick="addExtraDraftRow()">+ Tambah Barang</button></div><div id="returnBox" class="return-form"><div id="returnDraftContainer">${renderReturnDraftRows(o)}</div></div></div><div id="confirmLockWarning" class="alert-lock-confirm">🔒 Wajib Request Approval Ulang.</div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><div class="action-right-group"><button type="button" id="btnRequestReapproval" class="btn btn-warning btn-disabled" disabled onclick="submitSparepartReapproval()">📩 Request Approval Ulang ➡️</button><button type="button" id="btnSubmitConfirm" class="btn btn-primary" onclick="proceedToConfirmStep()">Lanjut Confirmasi ➡️</button></div></div>`;
     syncConfirmAndReapprovalState();
   } else if (o.step === 6) {
     const totalHours = calculateTotalManHours(o);
-    area.innerHTML = `${renderPartsReadonly(o)}<div class="tech-box"><div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;"><strong>👷 Jam Kerja Teknisi *:</strong><button type="button" class="btn btn-sm" style="background:#bbf7d0;" onclick="addTechConfirmRow()">+ Tambah Teknisi</button></div><div id="techConfirmContainer">${renderTechniciansConfirmEditor(o)}</div><div class="total-hours-bar"><span>Total:</span><span id="totalManHoursDisplay">${totalHours} Jam</span></div></div><div class="form-group" style="margin-top:1rem;"><label>Catatan Perbaikan</label><input type="text" id="inputTechNotes" value="${o.techNotes || ''}"></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" id="btnSubmitConfirm" class="btn btn-success" onclick="processConfirm()">✔️ Submit Confirmasi ➡️</button></div>`;
+    area.innerHTML = `<div class="alert-box">Status: <strong>7. Siap Confirmasi Pekerjaan</strong> &rarr; Aksi Selanjutnya: <strong>Input Jam Kerja Teknisi &amp; Submit Confirmasi</strong>.</div>${renderPartsReadonly(o)}<div class="tech-box"><div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;"><strong>👷 Jam Kerja Teknisi *:</strong><button type="button" class="btn btn-sm" style="background:#bbf7d0;" onclick="addTechConfirmRow()">+ Tambah Teknisi</button></div><div id="techConfirmContainer">${renderTechniciansConfirmEditor(o)}</div><div class="total-hours-bar"><span>Total:</span><span id="totalManHoursDisplay">${totalHours} Jam</span></div></div><div class="form-group" style="margin-top:1rem;"><label>Catatan Perbaikan</label><input type="text" id="inputTechNotes" value="${o.techNotes || ''}"></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" id="btnSubmitConfirm" class="btn btn-success" onclick="processConfirm()">✔️ Submit Confirmasi ➡️</button></div>`;
   } else if (o.step === 7) {
-    area.innerHTML = `${renderPartsReadonly(o)}<div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" class="btn btn-primary" onclick="advanceStep('TECO')">🏁 Selesaikan &amp; TECO</button></div>`;
+    area.innerHTML = `<div class="alert-box">Status: <strong>8. Confirmed (Siap TECO)</strong> &rarr; Aksi Selanjutnya: <strong>Penutupan Teknis (TECO)</strong>.</div>${renderPartsReadonly(o)}<div class="action-bar"><button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button><button type="button" class="btn btn-primary" onclick="advanceStep('TECO')">🏁 Selesaikan &amp; TECO</button></div>`;
   } else {
-    area.innerHTML = `<div style="background:#dcfce7; color:#166534; padding:1rem; border-radius:6px; font-weight:600; margin-bottom:1rem;">🎉 Work Order selesai (TECO).</div>${renderPartsReadonly(o)}<div class="action-bar"><button type="button" class="btn btn-primary" onclick="closeModal()">Tutup</button></div>`;
+    area.innerHTML = `<div style="background:#dcfce7; color:#166534; padding:1rem; border-radius:6px; font-weight:600; margin-bottom:1rem;">🎉 Work Order selesai (✅ 8. TECO).</div>${renderPartsReadonly(o)}<div class="action-bar"><button type="button" class="btn btn-primary" onclick="closeModal()">Tutup</button></div>`;
   }
 }
 
@@ -2026,6 +2071,7 @@ async function approveWoStep() {
   o.approvalPhotoData = "";
   if (!orderHasPendingWarehouseGI(o)) { o.parts.forEach(p => { if (p.stockStatus === "Butuh Pembelian (PR)") p.status = "Menunggu PR / Pembelian"; }); o.step = 6; }
   else o.step = 3;
+  o.logs.push(`✅ Approved oleh ${picName} -> Siap Permintaan Barang ke Gudang`);
   await syncOrderToCloud(o); openModal(o.id); renderTable();
 }
 

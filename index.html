@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>CMMS Maintenance AMG — PM01 & PM02 (v42 Strict Confirm Man-Hour Guard)</title>
+<title>CMMS Maintenance AMG — PM01 & PM02 (v43 Bulk Approval & Tab Filters)</title>
 <link rel="icon" type="image/png" href="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -125,10 +125,37 @@
     padding: 0.55rem 0.75rem; margin-top: 0.25rem; display: flex; justify-content: space-between;
     align-items: center; flex-wrap: wrap; gap: 0.5rem;
   }
-  .approval-card, .warehouse-card { border: 1px solid var(--border); border-radius: 8px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+  .approval-card, .warehouse-card { border: 1px solid var(--border); border-radius: 8px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.03); transition: 0.15s; }
   .approval-card.reapproval { border-left: 4px solid #f97316; background: #fffaf5; }
+  .approval-card.selected-bulk { border: 2px solid #10b981; background: #f0fdf4; }
   .warehouse-card { border-left: 4px solid #7c3aed; }
   .approval-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 0.65rem; margin-bottom: 0.75rem; }
+
+  /* Filter & Bulk Approval Bar */
+  .subtab-filter-bar {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.85rem;
+    margin-bottom: 1rem;
+  }
+  .bulk-approval-panel {
+    background: #ecfdf5;
+    border: 2px solid #10b981;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .bulk-approval-panel.open { display: block; }
+  .wo-checkbox {
+    width: 19px;
+    height: 19px;
+    cursor: pointer;
+    accent-color: #059669;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
 
   .handover-box { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 1rem; margin-top: 0.75rem; }
   .photo-action-group { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
@@ -279,7 +306,7 @@
         </div>
       </div>
 
-      <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:0.85rem; margin-bottom:1rem;">
+      <div class="subtab-filter-bar">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.55rem; flex-wrap:wrap; gap:0.5rem;">
           <strong style="font-size:0.82rem; color:var(--primary);">🔍 Filter Pencarian List EWO</strong>
           <div style="display:flex; align-items:center; gap:0.65rem;">
@@ -478,7 +505,7 @@
     </div>
   </div>
 
-  <!-- TAB 5: PORTAL APPROVAL WO -->
+  <!-- TAB 5: PORTAL APPROVAL WO (DENGAN FILTER PENCARIAN & CHECKLIST APPROVE MASSAL) -->
   <div id="tab-approval" class="tab-content" style="display:none;">
     <div class="card">
       <div class="card-title">
@@ -492,12 +519,66 @@
           <button type="button" class="btn btn-danger btn-sm" onclick="lockApprovalAndExit()">🔒 Kunci Menu Approval</button>
         </div>
       </div>
+
+      <!-- Filter Pencarian Tab Approval -->
+      <div class="subtab-filter-bar">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
+          <strong style="font-size:0.82rem; color:var(--primary);">🔍 Filter Pencarian &amp; Checklist Approve Massal</strong>
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <span id="approvalFilterCountLabel" style="font-size:0.78rem; color:var(--muted); font-weight:600;"></span>
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:0.76rem;" onclick="toggleSelectAllFilteredApproval()">☑️ Pilih Semua (Hasil Filter)</button>
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:0.76rem;" onclick="resetApprovalFilters()">🔄 Reset Filter</button>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:0.65rem;">
+          <input type="text" id="searchApprovalInput" oninput="renderApprovalTab()" placeholder="🔍 Cari No. EWO, No. WO, Mesin/Area, Bagian Kerusakan, Pelapor, atau Sparepart..." style="font-size:0.83rem; padding:0.42rem 0.65rem;">
+          <select id="filterApprovalType" onchange="renderApprovalTab()" style="font-size:0.83rem; padding:0.42rem 0.65rem;">
+            <option value="ALL">Semua Order Type</option>
+            <option value="PM01">PM01 (Corrective)</option>
+            <option value="PM02">PM02 (Breakdown)</option>
+          </select>
+          <select id="filterApprovalMode" onchange="renderApprovalTab()" style="font-size:0.83rem; padding:0.42rem 0.65rem;">
+            <option value="ALL">Semua Pengajuan</option>
+            <option value="NEW">Approval WO Baru</option>
+            <option value="REAPP">Re-Approval Perubahan Part</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Panel Aksi Approve Massal (Muncul saat >= 1 WO dicentang) -->
+      <div id="bulkApprovalPanel" class="bulk-approval-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem; flex-wrap:wrap; gap:0.5rem;">
+          <strong style="font-size:0.9rem; color:#065f46;">✅ Approve Massal (<span id="bulkSelectedCount">0</span> Work Order Terpilih)</strong>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 8px; font-size:0.75rem;" onclick="clearBulkApprovalSelection()">✕ Batal Pilih Semua</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label style="font-size:0.78rem;">Nama PIC Approver (Untuk Semua WO Terpilih) *</label>
+            <input type="text" id="bulkApproverPicName" placeholder="Masukkan nama Supervisor / Manager..." value="">
+          </div>
+          <div class="form-group">
+            <label style="font-size:0.78rem;">1x Foto Bukti PIC Approver *</label>
+            <div class="photo-action-group">
+              <button type="button" class="btn btn-purple btn-sm" onclick="openCameraForBulkApproval()">📷 Kamera</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="triggerNativeCaptureInput('fileUploadBulkApp')">📁 Upload Foto</button>
+              <input type="file" id="fileUploadBulkApp" accept="image/*" style="display:none;" onchange="handleBulkApprovalPhotoUpload(this)">
+            </div>
+          </div>
+        </div>
+        <div id="bulkApprovalPhotoPreview" class="photo-preview-wrap">
+          <span style="font-size:0.76rem; color:#991b1b; font-weight:600;">⚠️ Ambil/upload 1 foto PIC untuk menyetujui seluruh WO yang dicentang sekaligus.</span>
+        </div>
+        <div style="margin-top:0.85rem; text-align:right;">
+          <button type="button" id="btnExecuteBulkApprove" class="btn btn-success" onclick="executeBulkApproveSelectedWos()">✅ Approve Massal Sekarang ➡️</button>
+        </div>
+      </div>
+
       <div id="approvalListContainer"></div>
       <div class="action-bar"><button type="button" class="btn btn-secondary" onclick="backToMonitoring()">⬅️ Back ke Monitoring</button></div>
     </div>
   </div>
 
-  <!-- TAB 6: MENU GUDANG -->
+  <!-- TAB 6: MENU GUDANG (DENGAN FILTER PENCARIAN LIST GI GUDANG) -->
   <div id="tab-warehouse" class="tab-content" style="display:none;">
     <div class="card">
       <div class="card-title">
@@ -510,16 +591,34 @@
       </div>
 
       <div id="warehouseSubGI">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.85rem; flex-wrap:wrap;">
-          <div class="alert-box" style="border-left-color:#7c3aed; background:#f5f3ff; margin-bottom:0; flex:1;">
-            Petugas Gudang memproses serah terima sparepart <strong>Ready Stock</strong> maupun verifikasi <strong>Retur Sparepart</strong>. Seluruh riwayat otomatis tersinkron ke tab <strong>📦 Laporan GI &amp; WO SAP</strong>.
-          </div>
-          <select id="warehouseFilter" onchange="renderWarehouseTab()" style="font-size:0.82rem; padding:0.45rem 0.7rem;">
-            <option value="PENDING">Antrean Serah Terima (GI)</option>
-            <option value="COMPLETED">Riwayat Serah Terima Selesai</option>
-            <option value="ALL">Semua Transaksi Gudang</option>
-          </select>
+        <div class="alert-box" style="border-left-color:#7c3aed; background:#f5f3ff; margin-bottom:0.85rem;">
+          Petugas Gudang memproses serah terima sparepart <strong>Ready Stock</strong> maupun verifikasi <strong>Retur Sparepart</strong>. Seluruh riwayat otomatis tersinkron ke tab <strong>📦 Laporan GI &amp; WO SAP</strong>.
         </div>
+
+        <!-- Filter Pencarian List GI Gudang -->
+        <div class="subtab-filter-bar">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
+            <strong style="font-size:0.82rem; color:#5b21b6;">🔍 Filter Pencarian List GI Gudang</strong>
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span id="warehouseFilterCountLabel" style="font-size:0.78rem; color:var(--muted); font-weight:600;"></span>
+              <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 8px; font-size:0.75rem;" onclick="resetWarehouseGiFilters()">🔄 Reset Filter</button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: 2fr 1fr 1.2fr; gap:0.65rem;">
+            <input type="text" id="searchWarehouseGiInput" oninput="renderWarehouseTab()" placeholder="🔍 Cari No. EWO, No. WO, Mesin/Area, Bagian Kerusakan, Kode MID, atau Nama Barang..." style="font-size:0.83rem; padding:0.42rem 0.65rem;">
+            <select id="warehouseTypeFilter" onchange="renderWarehouseTab()" style="font-size:0.83rem; padding:0.42rem 0.65rem;">
+              <option value="ALL">Semua Order Type</option>
+              <option value="PM01">PM01 (Corrective)</option>
+              <option value="PM02">PM02 (Breakdown)</option>
+            </select>
+            <select id="warehouseFilter" onchange="renderWarehouseTab()" style="font-size:0.83rem; padding:0.42rem 0.65rem;">
+              <option value="PENDING">Antrean Serah Terima (GI)</option>
+              <option value="COMPLETED">Riwayat Serah Terima Selesai</option>
+              <option value="ALL">Semua Transaksi Gudang</option>
+            </select>
+          </div>
+        </div>
+
         <div id="warehouseListContainer"></div>
       </div>
 
@@ -569,14 +668,14 @@
   <!-- TAB 7: PANDUAN ALUR -->
   <div id="tab-flow" class="tab-content" style="display:none;">
     <div class="card">
-      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v42)</h3>
+      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v43)</h3>
       <ol style="line-height:1.8; font-size:0.92rem;">
         <li><strong>1. EWO Online (Terkirim) &rarr; Aksi: Create WO:</strong> User membuat EWO + foto (terkompresi otomatis 640px hemat storage 4× lipat), selanjutnya Planner/Sistem menerbitkan nomor WO.</li>
         <li><strong>2. WO Terbit &rarr; Aksi: Create Barang Diminta:</strong> Planner/Teknisi memilih Kode MID dari Masterdata MB52 &amp; assign teknisi.</li>
-        <li><strong>3. Barang &amp; Teknisi Siap &rarr; Aksi: Approval WO (<code>MGR2026</code>):</strong> Supervisor/Manager meninjau dan menyetujui WO + foto bukti PIC.</li>
+        <li><strong>3. Barang &amp; Teknisi Siap &rarr; Aksi: Approval WO (<code>MGR2026</code>):</strong> Supervisor/Manager dapat mencari WO menggunakan filter, lalu menyetujui satuan maupun <strong>Approve Massal (Checklist)</strong> dengan 1x foto bukti PIC.</li>
         <li><strong>4. Approved (Siap Minta Barang) &rarr; Aksi: Permintaan Barang ke Gudang:</strong> WO sudah disetujui; Teknisi mengajukan permintaan material Ready Stock ke Gudang.</li>
-        <li><strong>5. Permintaan Barang Terkirim &rarr; Aksi: Serah Terima &amp; GI Gudang (<code>GDG2026</code>):</strong> Gudang menyerahkan barang + mengisi Uniq Part &amp; foto bukti.</li>
-        <li><strong>6. GI Gudang Selesai &rarr; Aksi: Review Part / Lanjut Confirmasi:</strong> Jika ada tambahan atau pengembalian sparepart, klik <strong>Request Approval Ulang</strong> — PIC Approver melihat alasan rinci pada daftar sparepart. Jika barang diretur penuh hingga <strong>Qty = 0</strong>, laporan GI SAP otomatis menandai <strong>Tidak Perlu di-GI</strong>.</li>
+        <li><strong>5. Permintaan Barang Terkirim &rarr; Aksi: Serah Terima &amp; GI Gudang (<code>GDG2026</code>):</strong> Petugas Gudang mencari antrean GI menggunakan filter pencarian, lalu menyerahkan barang + mengisi Uniq Part &amp; foto bukti.</li>
+        <li><strong>6. GI Gudang Selesai &rarr; Aksi: Review Part / Lanjut Confirmasi:</strong> Jika ada tambahan atau pengembalian sparepart, klik <strong>Request Approval Ulang</strong>. Jika barang diretur penuh hingga <strong>Qty = 0</strong>, laporan GI SAP otomatis menandai <strong>Tidak Perlu di-GI</strong>.</li>
         <li><strong>7. Siap Confirmasi Pekerjaan &rarr; Aksi: Confirmasi Pekerjaan:</strong> Wajib mengisi aktual jam kerja minimal 0.5 jam untuk setiap teknisi sebelum tombol Submit Confirmasi dapat ditekan.</li>
         <li><strong>8. Confirmed (Siap TECO) &rarr; Aksi: TECO:</strong> Penutupan teknis Work Order hingga status <strong>✅ 8. TECO (Selesai)</strong>.</li>
       </ol>
@@ -712,6 +811,11 @@ const STEP_NEXT_ACTIONS = [
 
 let woSequenceCounter = 40001900;
 
+// State Checklist Approve Massal
+const selectedBulkApprovalIds = new Set();
+let bulkApprovalPhotoData = "";
+let bulkApprovalPhotoName = "";
+
 function initDualHorizontalScroll(key) {
   const topBar = document.getElementById(`topScroll_${key}`);
   const bodyWrap = document.getElementById(`bodyScroll_${key}`);
@@ -767,7 +871,7 @@ function orderHasAnyWarehouseGIHistory(o) {
 }
 
 // ==========================================
-// LAPORAN PENGAMBILAN BARANG & REAL GI SAP (NET QTY CALCULATION)
+// LAPORAN PENGAMBILAN BARANG & REAL GI SAP
 // ==========================================
 let giRecordsList = [];
 
@@ -824,25 +928,14 @@ function computeOrderNetGiItems(orderObj) {
       : (p.baseName || p.name || "-");
 
     results.push({
-      gi_item_id: giItemId,
-      ewo_id: orderObj.id,
-      cmms_wo_number: orderObj.woNumber || "-",
-      sap_wo_number: sapWo,
-      order_type: orderObj.type || "PM01",
-      equipment: orderObj.equipment || "-",
+      gi_item_id: giItemId, ewo_id: orderObj.id, cmms_wo_number: orderObj.woNumber || "-",
+      sap_wo_number: sapWo, order_type: orderObj.type || "PM01", equipment: orderObj.equipment || "-",
       damage_part: orderObj.damagePart || "-",
       part_code: p.code && p.code !== "NEW" && p.code !== "EXT" && p.code !== "RET" ? p.code : "-",
-      part_name: partNameDisplay,
-      qty: netQty,
-      initial_qty: initialQty,
-      returned_qty: deducted,
-      uniq_code: p.uniqCode || "-",
-      pic_gudang: lastHandover.picGudang || "-",
-      receiver_name: lastHandover.receiverName || "-",
-      handover_time: lastHandover.handoverTime || "-",
-      sap_gi_status: statusLabel,
-      sap_mat_doc: matDoc,
-      photo_url: lastHandover.photoData || "",
+      part_name: partNameDisplay, qty: netQty, initial_qty: initialQty, returned_qty: deducted,
+      uniq_code: p.uniqCode || "-", pic_gudang: lastHandover.picGudang || "-",
+      receiver_name: lastHandover.receiverName || "-", handover_time: lastHandover.handoverTime || "-",
+      sap_gi_status: statusLabel, sap_mat_doc: matDoc, photo_url: lastHandover.photoData || "",
       updated_at: new Date().toISOString()
     });
   });
@@ -853,29 +946,21 @@ function computeOrderNetGiItems(orderObj) {
 async function syncOrderGiRecordsToCloud(orderObj) {
   if (!orderObj || !Array.isArray(orderObj.parts)) return;
   const giRowsToUpsert = computeOrderNetGiItems(orderObj);
-
   giRowsToUpsert.forEach(row => {
     const idx = giRecordsList.findIndex(x => x.gi_item_id === row.gi_item_id);
-    if (idx >= 0) giRecordsList[idx] = row;
-    else giRecordsList.unshift(row);
+    if (idx >= 0) giRecordsList[idx] = row; else giRecordsList.unshift(row);
   });
   updateGiSapBadgeAndStats();
 
   if (isCloudConnected && supabaseClient && giRowsToUpsert.length > 0) {
     const dbPayload = giRowsToUpsert.map(({ initial_qty, returned_qty, ...rest }) => rest);
-    try {
-      const { error } = await supabaseClient.from('cmms_gi_records').upsert(dbPayload, { onConflict: 'gi_item_id' });
-      if (error) console.warn("Info sync GI records:", error.message);
-    } catch (err) {}
+    try { await supabaseClient.from('cmms_gi_records').upsert(dbPayload, { onConflict: 'gi_item_id' }); } catch (err) {}
   }
 }
 
 async function loadGiRecordsFromCloud(forcePushDerived = false) {
   const derivedMap = new Map();
-  orders.forEach(o => {
-    const items = computeOrderNetGiItems(o);
-    items.forEach(it => derivedMap.set(it.gi_item_id, it));
-  });
+  orders.forEach(o => { computeOrderNetGiItems(o).forEach(it => derivedMap.set(it.gi_item_id, it)); });
 
   if (isCloudConnected && supabaseClient) {
     try {
@@ -897,11 +982,7 @@ async function loadGiRecordsFromCloud(forcePushDerived = false) {
           const targetOrder = orders.find(x => x.id === row.ewo_id);
           if (targetOrder && Array.isArray(targetOrder.parts)) {
             const targetPart = targetOrder.parts.find((pt, pIdx) => (pt.giItemId || buildGiItemId(targetOrder.id, pIdx, pt.code, pt.name)) === row.gi_item_id);
-            if (targetPart) {
-              targetPart.sapWoNumber = row.sap_wo_number || "";
-              targetPart.sapMatDoc = row.sap_mat_doc || "";
-              saveOrdersToLocalCache();
-            }
+            if (targetPart) { targetPart.sapWoNumber = row.sap_wo_number || ""; targetPart.sapMatDoc = row.sap_mat_doc || ""; saveOrdersToLocalCache(); }
           }
         });
 
@@ -978,10 +1059,7 @@ function renderGiReportTable() {
     if (filterStatus === 'READY_SAP_GI' && (isZeroRetur || !hasSapWo || hasMatDoc)) return false;
     if (filterStatus === 'DONE_SAP_GI' && (isZeroRetur || !hasMatDoc)) return false;
 
-    if (q) {
-      const hay = `${item.ewo_id} ${item.cmms_wo_number} ${item.sap_wo_number} ${item.equipment} ${item.damage_part} ${item.part_code} ${item.part_name} ${item.uniq_code} ${item.sap_mat_doc}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
+    if (q && !`${item.ewo_id} ${item.cmms_wo_number} ${item.sap_wo_number} ${item.equipment} ${item.damage_part} ${item.part_code} ${item.part_name} ${item.uniq_code} ${item.sap_mat_doc}`.toLowerCase().includes(q)) return false;
     return true;
   });
 
@@ -1015,10 +1093,7 @@ function renderGiReportTable() {
         </td>
         <td><strong>${item.equipment}</strong><div style="font-size:0.76rem; color:#1e40af;">${item.damage_part || '-'}</div></td>
         <td>${item.part_code && item.part_code !== '-' ? `<span class="uniq-tag" style="margin-bottom:2px;">${item.part_code}</span><br>` : ''}<strong>${item.part_name}</strong></td>
-        <td>
-          <strong style="font-size:0.95rem; color:${isZeroRetur ? '#dc2626' : '#166534'};">${qtyNum}</strong>
-          ${isZeroRetur ? `<div style="font-size:0.7rem; color:#dc2626; font-weight:600;">Retur Penuh</div>` : ''}
-        </td>
+        <td><strong style="font-size:0.95rem; color:${isZeroRetur ? '#dc2626' : '#166534'};">${qtyNum}</strong>${isZeroRetur ? `<div style="font-size:0.7rem; color:#dc2626; font-weight:600;">Retur Penuh</div>` : ''}</td>
         <td><span class="uniq-tag">${item.uniq_code || '-'}</span></td>
         <td style="font-size:0.78rem;">
           <div>PIC: <strong>${item.pic_gudang || '-'}</strong></div>
@@ -1780,12 +1855,42 @@ function renderStats() {
 
 async function openCameraForEwoCreate() { activeCameraMode = "EWO_NEW"; activeCameraOrderId = null; document.getElementById('cameraModalTitle').innerText = "📷 Ambil Foto Bukti Kerusakan"; document.getElementById('cameraModal').classList.add('open'); await startCameraStream(); }
 async function openCameraForApproval(orderId) { activeCameraMode = "APPROVAL"; activeCameraOrderId = orderId; document.getElementById('cameraModalTitle').innerText = "📷 Foto PIC Approval"; document.getElementById('cameraModal').classList.add('open'); await startCameraStream(); }
+async function openCameraForBulkApproval() { activeCameraMode = "BULK_APPROVAL"; activeCameraOrderId = null; document.getElementById('cameraModalTitle').innerText = "📷 Foto PIC Approve Massal"; document.getElementById('cameraModal').classList.add('open'); await startCameraStream(); }
 
 function handleApprovalPhotoUpload(orderId, inputEl) {
   const o = orders.find(x => x.id === orderId); if (!o || !inputEl.files || !inputEl.files[0]) return;
   const file = inputEl.files[0]; const reader = new FileReader();
   reader.onload = async function(e) { o.approvalPhotoData = await compressImageDataUrl(e.target.result, PHOTO_MAX_WIDTH, PHOTO_JPEG_QUALITY); o.approvalPhotoName = file.name; inputEl.value = ""; renderApprovalTab(); if (currentOrderId === orderId) openModal(orderId); };
   reader.readAsDataURL(file);
+}
+
+function handleBulkApprovalPhotoUpload(inputEl) {
+  if (!inputEl.files || !inputEl.files[0]) return;
+  const file = inputEl.files[0]; const reader = new FileReader();
+  reader.onload = async function(e) {
+    bulkApprovalPhotoData = await compressImageDataUrl(e.target.result, PHOTO_MAX_WIDTH, PHOTO_JPEG_QUALITY);
+    bulkApprovalPhotoName = file.name;
+    inputEl.value = "";
+    renderBulkApprovalPhotoPreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderBulkApprovalPhotoPreview() {
+  const wrap = document.getElementById('bulkApprovalPhotoPreview');
+  if (!wrap) return;
+  if (bulkApprovalPhotoData) {
+    wrap.innerHTML = `<img src="${bulkApprovalPhotoData}" class="photo-thumb" onclick="openBulkApprovalPhotoLightbox()"><span style="font-size:0.8rem; color:#166534; font-weight:600;">✅ Foto PIC siap untuk Approve Massal: ${bulkApprovalPhotoName}</span>`;
+  } else {
+    wrap.innerHTML = `<span style="font-size:0.76rem; color:#991b1b; font-weight:600;">⚠️ Ambil/upload 1 foto PIC untuk menyetujui seluruh WO yang dicentang sekaligus.</span>`;
+  }
+}
+
+function openBulkApprovalPhotoLightbox() {
+  if (!bulkApprovalPhotoData) return;
+  document.getElementById('lightboxTitle').innerText = "🖼️ Preview Foto PIC Approve Massal";
+  document.getElementById('lightboxImage').src = bulkApprovalPhotoData;
+  document.getElementById('photoLightboxModal').classList.add('open');
 }
 
 function updateApprovalPicName(orderId, val) { const o = orders.find(x => x.id === orderId); if (o) o.approvalPicName = val; }
@@ -1823,6 +1928,7 @@ function captureCameraPhoto() {
   if (activeCameraMode === "EWO_NEW") { newEwoDraftPhotoData = dataUrl; newEwoDraftPhotoName = `bukti_ewo_${Date.now()}.jpg`; closeCameraModal(); renderNewEwoPhotoPreview(); return; }
   if (activeCameraMode === "PR_MAIN") { const oPr = orders.find(x => x.id === currentOrderId); if (oPr && oPr.parts[activeCameraPartIdx]) { oPr.parts[activeCameraPartIdx].prPhotoData = dataUrl; oPr.parts[activeCameraPartIdx].prPhotoName = `foto_pr_${Date.now()}.jpg`; document.getElementById('partsContainer').innerHTML = renderPartsEditor(oPr); } closeCameraModal(); return; }
   if (activeCameraMode === "PR_EXTRA") { if (extraDraftItems[activeCameraPartIdx]) { extraDraftItems[activeCameraPartIdx].prPhotoData = dataUrl; extraDraftItems[activeCameraPartIdx].prPhotoName = `foto_pr_ext_${Date.now()}.jpg`; const el = document.getElementById('extraDraftContainer'); if (el) el.innerHTML = renderExtraDraftRows(); syncConfirmAndReapprovalState(); } closeCameraModal(); return; }
+  if (activeCameraMode === "BULK_APPROVAL") { bulkApprovalPhotoData = dataUrl; bulkApprovalPhotoName = `foto_bulk_approve_${Date.now()}.jpg`; closeCameraModal(); renderBulkApprovalPhotoPreview(); return; }
   if (activeCameraMode === "APPROVAL") { const oApp = orders.find(x => x.id === activeCameraOrderId); if (oApp) { oApp.approvalPhotoData = dataUrl; oApp.approvalPhotoName = `foto_pic_${Date.now()}.jpg`; } const tid = activeCameraOrderId; closeCameraModal(); renderApprovalTab(); if (currentOrderId === tid) openModal(tid); return; }
 
   const o = orders.find(x => x.id === activeCameraOrderId);
@@ -1833,36 +1939,214 @@ function captureCameraPhoto() {
 function closeCameraModal() { stopCameraStream(); document.getElementById('cameraModal').classList.remove('open'); activeCameraOrderId = null; }
 function triggerNativeCaptureInput(inputId) { const el = document.getElementById(inputId); if (el) el.click(); }
 
+// ==========================================
+// FILTER & CHECKLIST APPROVE MASSAL (TAB APPROVAL)
+// ==========================================
+function getFilteredPendingApprovalOrders() {
+  const pendingList = orders.filter(o => o.step === 2);
+  const q = (document.getElementById('searchApprovalInput')?.value || '').trim().toLowerCase();
+  const fType = document.getElementById('filterApprovalType')?.value || 'ALL';
+  const fMode = document.getElementById('filterApprovalMode')?.value || 'ALL';
+
+  return pendingList.filter(o => {
+    if (fType !== 'ALL' && o.type !== fType) return false;
+    const isReapp = Boolean(o.reapprovalReason);
+    if (fMode === 'NEW' && isReapp) return false;
+    if (fMode === 'REAPP' && !isReapp) return false;
+    if (q) {
+      const partsText = (o.parts || []).map(p => `${p.code || ''} ${p.name || ''}`).join(' ');
+      const hay = `${o.id} ${o.woNumber} ${o.equipment} ${o.damagePart} ${o.requester} ${o.desc} ${partsText}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function resetApprovalFilters() {
+  const s = document.getElementById('searchApprovalInput');
+  const t = document.getElementById('filterApprovalType');
+  const m = document.getElementById('filterApprovalMode');
+  if (s) s.value = '';
+  if (t) t.value = 'ALL';
+  if (m) m.value = 'ALL';
+  renderApprovalTab();
+}
+
+function toggleBulkApprovalItem(orderId, checked) {
+  if (checked) selectedBulkApprovalIds.add(orderId);
+  else selectedBulkApprovalIds.delete(orderId);
+  updateBulkApprovalPanelUI();
+  renderApprovalTab();
+}
+
+function toggleSelectAllFilteredApproval() {
+  const filtered = getFilteredPendingApprovalOrders();
+  if (filtered.length === 0) return;
+  const allAlreadySelected = filtered.every(o => selectedBulkApprovalIds.has(o.id));
+  if (allAlreadySelected) {
+    filtered.forEach(o => selectedBulkApprovalIds.delete(o.id));
+  } else {
+    filtered.forEach(o => selectedBulkApprovalIds.add(o.id));
+  }
+  updateBulkApprovalPanelUI();
+  renderApprovalTab();
+}
+
+function clearBulkApprovalSelection() {
+  selectedBulkApprovalIds.clear();
+  updateBulkApprovalPanelUI();
+  renderApprovalTab();
+}
+
+function updateBulkApprovalPanelUI() {
+  // Bersihkan ID yang sudah bukan step 2
+  const validStep2Ids = new Set(orders.filter(o => o.step === 2).map(o => o.id));
+  Array.from(selectedBulkApprovalIds).forEach(id => {
+    if (!validStep2Ids.has(id)) selectedBulkApprovalIds.delete(id);
+  });
+
+  const panel = document.getElementById('bulkApprovalPanel');
+  const countEl = document.getElementById('bulkSelectedCount');
+  if (!panel || !countEl) return;
+
+  const count = selectedBulkApprovalIds.size;
+  countEl.innerText = count;
+  if (count > 0) panel.classList.add('open');
+  else panel.classList.remove('open');
+}
+
+async function executeBulkApproveSelectedWos() {
+  if (!isApprovalUnlocked) { requestRoleAccess('APPROVAL', () => executeBulkApproveSelectedWos()); return; }
+  const targetIds = Array.from(selectedBulkApprovalIds);
+  if (targetIds.length === 0) { alert("Silakan centang minimal 1 Work Order terlebih dahulu."); return; }
+
+  const picName = (document.getElementById('bulkApproverPicName')?.value || "").trim();
+  if (!picName) { alert("❌ Harap isi Nama PIC Approver pada panel Approve Massal!"); return; }
+  if (!bulkApprovalPhotoData) { alert("❌ Harap ambil/upload 1 Foto Bukti PIC Approver terlebih dahulu!"); return; }
+
+  const btn = document.getElementById('btnExecuteBulkApprove');
+  if (btn) { btn.disabled = true; btn.innerText = `Memproses ${targetIds.length} WO...`; }
+
+  try {
+    const roleLabel = document.getElementById('approverRoleSelect')?.value || "Maintenance Manager";
+    const approverFull = `${picName} (${roleLabel})`;
+    const timeStr = new Date().toLocaleDateString('id-ID') + ' ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const uploadedPhotoUrl = await uploadPhotoToStorageIfCloud(bulkApprovalPhotoData, `approval/bulk_${Date.now()}`);
+
+    let approvedCount = 0;
+    for (const id of targetIds) {
+      const o = orders.find(x => x.id === id && x.step === 2);
+      if (!o) continue;
+
+      o.parts.forEach(p => {
+        if (p.status === "Menunggu Approval Tambahan") p.status = "Approved (Tambahan)";
+        if (p.status === "Menunggu Approval Retur") p.status = "Returned to Store";
+        if (p.isReturn && (!p.uniqCode || p.uniqCode.trim() === "")) p.uniqCode = getPreviousUniqCode(o, p.baseName);
+      });
+
+      if (!o.approvalHistory) o.approvalHistory = [];
+      const isReapp = Boolean(o.reapprovalReason);
+      const appLabel = isReapp ? `Re-Approval Massal #${o.approvalHistory.length}` : "Approval WO Massal";
+      o.approvalHistory.push({
+        label: appLabel, approver: approverFull, approvedTime: timeStr,
+        photoData: uploadedPhotoUrl, photoName: bulkApprovalPhotoName, note: o.reapprovalReason || ""
+      });
+
+      const savedNote = o.reapprovalReason ? ` (${o.reapprovalReason})` : "";
+      o.reapprovalReason = "";
+      o.approvalPhotoData = "";
+      o.approvalPhotoName = "";
+
+      if (!orderHasPendingWarehouseGI(o)) {
+        o.parts.forEach(p => { if (p.stockStatus === "Butuh Pembelian (PR)") p.status = "Menunggu PR / Pembelian"; });
+        o.step = 6;
+        o.logs.push(`✅ ${appLabel} disetujui oleh ${approverFull}${savedNote} -> Langsung ke Confirmasi`);
+      } else {
+        o.step = 3;
+        o.logs.push(`✅ ${appLabel} disetujui oleh ${approverFull}${savedNote} -> Siap Permintaan Barang ke Gudang`);
+      }
+
+      await syncOrderToCloud(o);
+      approvedCount++;
+    }
+
+    selectedBulkApprovalIds.clear();
+    bulkApprovalPhotoData = "";
+    bulkApprovalPhotoName = "";
+    renderBulkApprovalPhotoPreview();
+    updateBulkApprovalPanelUI();
+    renderTable();
+    renderApprovalTab();
+    renderWarehouseTab();
+    alert(`✅ Berhasil menyetujui (Approve Massal) ${approvedCount} Work Order oleh ${approverFull}!`);
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = "✅ Approve Massal Sekarang ➡️"; }
+  }
+}
+
 function renderApprovalTab() {
   const container = document.getElementById('approvalListContainer'); if (!container) return;
-  if (!isApprovalUnlocked) { container.innerHTML = `<div style="text-align:center; padding:2rem; background:#fff7ed; border-radius:8px;"><strong>🔒 Terkunci</strong><br><button type="button" class="btn btn-warning btn-sm" style="margin-top:0.5rem;" onclick="switchTab('approval')">🔑 Buka Akses Manager</button></div>`; return; }
-  const pendingList = orders.filter(o => o.step === 2);
-  if (pendingList.length === 0) { container.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--muted);">🎉 Tidak ada Work Order menunggu Approval.</div>`; return; }
-  container.innerHTML = pendingList.map(o => `
-    <div class="approval-card ${o.reapprovalReason ? 'reapproval' : ''}">
-      <div class="approval-card-header">
-        <div>
-          <strong>${o.id}</strong> | WO: <strong>${o.woNumber}</strong> (${o.type})
-          ${o.reapprovalReason ? `<span class="ret-tag" style="margin-left:6px;">🔄 Re-Approval Perubahan Sparepart</span>` : ''}
-          <div style="font-size:0.85rem; margin-top:3px;">Mesin: ${o.equipment} | Bagian: ${o.damagePart || '-'}</div>
+  if (!isApprovalUnlocked) {
+    container.innerHTML = `<div style="text-align:center; padding:2rem; background:#fff7ed; border-radius:8px;"><strong>🔒 Terkunci</strong><br><button type="button" class="btn btn-warning btn-sm" style="margin-top:0.5rem;" onclick="switchTab('approval')">🔑 Buka Akses Manager</button></div>`;
+    return;
+  }
+
+  updateBulkApprovalPanelUI();
+  const totalPending = orders.filter(o => o.step === 2).length;
+  const filteredList = getFilteredPendingApprovalOrders();
+
+  const countLabel = document.getElementById('approvalFilterCountLabel');
+  if (countLabel) {
+    countLabel.innerText = `Menampilkan ${filteredList.length} dari ${totalPending} WO menunggu approval`;
+  }
+
+  if (totalPending === 0) {
+    container.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--muted);">🎉 Tidak ada Work Order menunggu Approval.</div>`;
+    return;
+  }
+
+  if (filteredList.length === 0) {
+    container.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--muted);">🔍 Tidak ditemukan WO yang sesuai dengan kata kunci filter di atas.</div>`;
+    return;
+  }
+
+  container.innerHTML = filteredList.map(o => {
+    const isChecked = selectedBulkApprovalIds.has(o.id);
+    const safeId = String(o.id).replace(/'/g, "\\'");
+    return `
+      <div class="approval-card ${o.reapprovalReason ? 'reapproval' : ''} ${isChecked ? 'selected-bulk' : ''}">
+        <div class="approval-card-header">
+          <div style="display:flex; align-items:flex-start; gap:0.75rem;">
+            <input type="checkbox" class="wo-checkbox" ${isChecked ? 'checked' : ''} onchange="toggleBulkApprovalItem('${safeId}', this.checked)" title="Centang untuk Approve Massal">
+            <div>
+              <strong>${o.id}</strong> | WO: <strong>${o.woNumber}</strong> (${o.type})
+              ${o.reapprovalReason ? `<span class="ret-tag" style="margin-left:6px;">🔄 Re-Approval Perubahan Sparepart</span>` : ''}
+              <div style="font-size:0.85rem; margin-top:3px;"><strong>Mesin / Area:</strong> ${o.equipment} | <strong>Bagian:</strong> ${o.damagePart || '-'} | <strong>Pelapor:</strong> ${o.requester || '-'}</div>
+              <div style="font-size:0.82rem; color:var(--muted); margin-top:2px;">${o.desc}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('${safeId}')">🔍 Detail</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="rejectWoFromApprovalTab('${safeId}')">↩️ Reject</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="approveWoFromApprovalTab('${safeId}')">✅ Approve</button>
+          </div>
         </div>
-        <div style="display:flex; gap:0.5rem;"><button type="button" class="btn btn-danger btn-sm" onclick="rejectWoFromApprovalTab('${o.id}')">↩️ Reject</button><button type="button" class="btn btn-success btn-sm" onclick="approveWoFromApprovalTab('${o.id}')">✅ Approve</button></div>
+        ${o.reapprovalReason ? `<div class="alert-reapproval" style="margin-bottom:0.65rem;"><strong>📋 Alasan Permintaan Approval Ulang:</strong><br>${o.reapprovalReason}</div>` : ''}
+        ${renderPartsReadonly(o)}
+        <div class="form-grid" style="margin-top:0.5rem;">
+          <div class="form-group"><label style="font-size:0.78rem;">Nama PIC Approver (Satuan) *</label><input type="text" value="${o.approvalPicName || ''}" oninput="updateApprovalPicName('${safeId}', this.value)"></div>
+          <div class="form-group"><label style="font-size:0.78rem;">Foto PIC (Satuan) *</label><div class="photo-action-group"><button type="button" class="btn btn-purple btn-sm" onclick="openCameraForApproval('${safeId}')">📷 Kamera</button><button type="button" class="btn btn-secondary btn-sm" onclick="triggerNativeCaptureInput('fileUploadAppTab_${o.id}')">📁 Upload</button><input type="file" id="fileUploadAppTab_${o.id}" accept="image/*" style="display:none;" onchange="handleApprovalPhotoUpload('${safeId}', this)"></div></div>
+        </div>
       </div>
-      ${o.reapprovalReason ? `<div class="alert-reapproval" style="margin-bottom:0.65rem;"><strong>📋 Alasan Permintaan Approval Ulang:</strong><br>${o.reapprovalReason}</div>` : ''}
-      ${renderPartsReadonly(o)}
-      <div class="form-grid" style="margin-top:0.5rem;">
-        <div class="form-group"><label style="font-size:0.78rem;">Nama PIC Approver *</label><input type="text" value="${o.approvalPicName || ''}" oninput="updateApprovalPicName('${o.id}', this.value)"></div>
-        <div class="form-group"><label style="font-size:0.78rem;">Foto PIC *</label><div class="photo-action-group"><button type="button" class="btn btn-purple btn-sm" onclick="openCameraForApproval('${o.id}')">📷 Kamera</button><button type="button" class="btn btn-secondary btn-sm" onclick="triggerNativeCaptureInput('fileUploadAppTab_${o.id}')">📁 Upload</button><input type="file" id="fileUploadAppTab_${o.id}" accept="image/*" style="display:none;" onchange="handleApprovalPhotoUpload('${o.id}', this)"></div></div>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 async function approveWoFromApprovalTab(id) {
   const o = orders.find(x => x.id === id); if (!o) return;
   const roleLabel = document.getElementById('approverRoleSelect')?.value || "Maintenance Manager";
   const picName = (o.approvalPicName || "").trim();
-  if (!picName || !o.approvalPhotoData) { alert("❌ Nama & Foto PIC Approver wajib diisi!"); return; }
+  if (!picName || !o.approvalPhotoData) { alert("❌ Nama & Foto PIC Approver wajib diisi (atau gunakan Checklist Approve Massal di atas)!"); return; }
   const approverFull = `${picName} (${roleLabel})`;
   const timeStr = new Date().toLocaleDateString('id-ID') + ' ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   o.parts.forEach(p => {
@@ -1885,26 +2169,82 @@ async function approveWoFromApprovalTab(id) {
     o.step = 3;
     o.logs.push(`✅ ${appLabel} disetujui oleh ${approverFull}${savedNote} -> Siap Permintaan Barang ke Gudang`);
   }
+  selectedBulkApprovalIds.delete(id);
   await syncOrderToCloud(o); renderTable(); renderApprovalTab(); renderWarehouseTab();
 }
 
 async function rejectWoFromApprovalTab(id) {
   const o = orders.find(x => x.id === id); if (!o) return;
   const reason = prompt("Alasan penolakan:"); if (reason === null) return;
-  o.step = 1; o.logs.push(`❌ Ditolak: ${reason}`); await syncOrderToCloud(o); renderTable(); renderApprovalTab();
+  o.step = 1; o.logs.push(`❌ Ditolak: ${reason}`);
+  selectedBulkApprovalIds.delete(id);
+  await syncOrderToCloud(o); renderTable(); renderApprovalTab();
+}
+
+// ==========================================
+// TAB GUDANG & FILTER PENCARIAN LIST GI GUDANG
+// ==========================================
+function resetWarehouseGiFilters() {
+  const s = document.getElementById('searchWarehouseGiInput');
+  const t = document.getElementById('warehouseTypeFilter');
+  const f = document.getElementById('warehouseFilter');
+  if (s) s.value = '';
+  if (t) t.value = 'ALL';
+  if (f) f.value = 'PENDING';
+  renderWarehouseTab();
 }
 
 function renderWarehouseTab() {
   const container = document.getElementById('warehouseListContainer'); if (!container) return;
-  if (!isWarehouseUnlocked) { container.innerHTML = `<div style="text-align:center; padding:2rem; background:#f5f3ff; border-radius:8px;"><strong>🔒 Terkunci</strong><br><button type="button" class="btn btn-purple btn-sm" style="margin-top:0.5rem;" onclick="switchTab('warehouse')">🔑 Buka Akses Gudang</button></div>`; return; }
+  if (!isWarehouseUnlocked) {
+    container.innerHTML = `<div style="text-align:center; padding:2rem; background:#f5f3ff; border-radius:8px;"><strong>🔒 Terkunci</strong><br><button type="button" class="btn btn-purple btn-sm" style="margin-top:0.5rem;" onclick="switchTab('warehouse')">🔑 Buka Akses Gudang</button></div>`;
+    return;
+  }
+
   const filterVal = document.getElementById('warehouseFilter')?.value || 'PENDING';
-  let list = filterVal === 'PENDING' ? orders.filter(o => o.step === 4 && orderHasPendingWarehouseGI(o)) : orders.filter(o => o.step >= 4 && (orderHasPendingWarehouseGI(o) || orderHasAnyWarehouseGIHistory(o)));
-  if (list.length === 0) { container.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--muted);">📦 Tidak ada antrean serah terima Gudang.</div>`; return; }
-  container.innerHTML = list.map(o => {
+  const typeVal = document.getElementById('warehouseTypeFilter')?.value || 'ALL';
+  const q = (document.getElementById('searchWarehouseGiInput')?.value || '').trim().toLowerCase();
+
+  let baseList = [];
+  if (filterVal === 'PENDING') {
+    baseList = orders.filter(o => o.step === 4 && orderHasPendingWarehouseGI(o));
+  } else if (filterVal === 'COMPLETED') {
+    baseList = orders.filter(o => o.step >= 5 && orderHasAnyWarehouseGIHistory(o));
+  } else {
+    baseList = orders.filter(o => o.step >= 4 && (orderHasPendingWarehouseGI(o) || orderHasAnyWarehouseGIHistory(o)));
+  }
+
+  const filteredList = baseList.filter(o => {
+    if (typeVal !== 'ALL' && o.type !== typeVal) return false;
+    if (q) {
+      const partsText = (o.parts || []).map(p => `${p.code || ''} ${p.name || ''} ${p.uniqCode || ''}`).join(' ');
+      const hay = `${o.id} ${o.woNumber} ${o.equipment} ${o.damagePart} ${o.requester} ${o.desc} ${partsText}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const countLabel = document.getElementById('warehouseFilterCountLabel');
+  if (countLabel) {
+    countLabel.innerText = `Menampilkan ${filteredList.length} dari ${baseList.length} tiket GI`;
+  }
+
+  if (filteredList.length === 0) {
+    container.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--muted);">📦 Tidak ada data serah terima Gudang yang sesuai filter.</div>`;
+    return;
+  }
+
+  container.innerHTML = filteredList.map(o => {
     const isPending = o.step === 4 && orderHasPendingWarehouseGI(o);
     return `
       <div class="warehouse-card">
-        <div class="approval-card-header"><div><strong>${o.id}</strong> | WO: <strong>${o.woNumber}</strong> (${o.equipment})</div><button type="button" class="btn btn-secondary btn-sm" onclick="openModal('${o.id}')">🔍 Detail</button></div>
+        <div class="approval-card-header">
+          <div>
+            <strong>${o.id}</strong> | WO: <strong>${o.woNumber}</strong> (${o.type})
+            <div style="font-size:0.84rem; margin-top:2px;"><strong>Mesin / Area:</strong> ${o.equipment} | <strong>Bagian:</strong> ${o.damagePart || '-'} | <strong>Pelapor:</strong> ${o.requester || '-'}</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('${o.id}')">🔍 Detail</button>
+        </div>
         ${renderPartsReadonly(o)}
         ${isPending ? `<div style="text-align:right;"><button type="button" class="btn btn-purple btn-sm" onclick="openModal('${o.id}')">📤 Proses Serah Terima &amp; GI</button></div>` : ''}
       </div>
@@ -2096,9 +2436,6 @@ function syncConfirmAndReapprovalState() {
   else { btnReq.disabled = true; btnReq.classList.add('btn-disabled'); btnSub.disabled = false; btnSub.classList.remove('btn-disabled'); warn.style.display = 'none'; }
 }
 
-// ==========================================
-// VALIDASI REAL-TIME JAM KERJA KONFIRMASI (PROTEKSI STEP 7)
-// ==========================================
 function isConfirmHoursValid(o) {
   if (!o || !Array.isArray(o.technicians)) return false;
   const validTechs = o.technicians.filter(t => (t.name || "").trim() !== "");
@@ -2119,19 +2456,10 @@ function syncConfirmHoursGuard(o) {
   const total = calculateTotalManHours(o);
   const valid = isConfirmHoursValid(o);
 
-  if (totalBadge) {
-    totalBadge.innerText = `${total} Jam (${o.technicians.length} Teknisi)`;
-  }
-  if (totalBar) {
-    totalBar.classList.toggle('invalid', !valid);
-  }
-  if (guardBanner) {
-    guardBanner.style.display = valid ? 'none' : 'block';
-  }
-  if (btnSub) {
-    btnSub.disabled = !valid;
-    btnSub.classList.toggle('btn-disabled', !valid);
-  }
+  if (totalBadge) totalBadge.innerText = `${total} Jam (${o.technicians.length} Teknisi)`;
+  if (totalBar) totalBar.classList.toggle('invalid', !valid);
+  if (guardBanner) guardBanner.style.display = valid ? 'none' : 'block';
+  if (btnSub) { btnSub.disabled = !valid; btnSub.classList.toggle('btn-disabled', !valid); }
 }
 
 function renderTechniciansEditor(o) { return (o.technicians || []).map((t, i) => `<div class="tech-row"><input type="text" placeholder="Nama Teknisi *" value="${t.name}" onchange="updateTech(${i}, 'name', this.value)"><input type="text" placeholder="Peran" value="${t.role || ''}" onchange="updateTech(${i}, 'role', this.value)"><button type="button" class="btn btn-danger btn-sm" onclick="removeTech(${i})">✕</button></div>`).join(''); }
@@ -2162,35 +2490,23 @@ function addTechConfirmRow() {
   syncConfirmHoursGuard(o);
 }
 function updateTech(idx, field, val) { orders.find(x => x.id === currentOrderId).technicians[idx][field] = val; }
-function updateTechConfirmName(idx, val) {
-  const o = orders.find(x => x.id === currentOrderId);
-  o.technicians[idx].name = val;
-  syncConfirmHoursGuard(o);
-}
+function updateTechConfirmName(idx, val) { const o = orders.find(x => x.id === currentOrderId); o.technicians[idx].name = val; syncConfirmHoursGuard(o); }
 function updateTechHours(idx, val) {
   const o = orders.find(x => x.id === currentOrderId);
   const parsed = parseFloat(val);
   o.technicians[idx].hours = (!isNaN(parsed) && parsed > 0) ? parsed : 0;
-  // Perbarui border merah pada input jam secara langsung tanpa menghilangkan fokus ketik
   const container = document.getElementById('techConfirmContainer');
   if (container) {
     const rows = container.querySelectorAll('.tech-hour-row');
     if (rows[idx]) {
       const numInput = rows[idx].querySelector('input[type="number"]');
-      if (numInput) {
-        numInput.classList.toggle('input-required-missing', o.technicians[idx].hours <= 0);
-      }
+      if (numInput) numInput.classList.toggle('input-required-missing', o.technicians[idx].hours <= 0);
     }
   }
   syncConfirmHoursGuard(o);
 }
 function removeTech(idx) { const o = orders.find(x => x.id === currentOrderId); o.technicians.splice(idx, 1); document.getElementById('techContainer').innerHTML = renderTechniciansEditor(o); }
-function removeTechConfirm(idx) {
-  const o = orders.find(x => x.id === currentOrderId);
-  o.technicians.splice(idx, 1);
-  document.getElementById('techConfirmContainer').innerHTML = renderTechniciansConfirmEditor(o);
-  syncConfirmHoursGuard(o);
-}
+function removeTechConfirm(idx) { const o = orders.find(x => x.id === currentOrderId); o.technicians.splice(idx, 1); document.getElementById('techConfirmContainer').innerHTML = renderTechniciansConfirmEditor(o); syncConfirmHoursGuard(o); }
 
 function renderExtraDraftRows() {
   return extraDraftItems.map((item, idx) => {

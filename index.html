@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>CMMS Maintenance AMG — PM01 & PM02 (v44 Start Time, Validation & WO SAP Report)</title>
+<title>CMMS Maintenance AMG — PM01 & PM02 (v45 Open Validation & WO SAP Report)</title>
 <link rel="icon" type="image/png" href="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -284,7 +284,7 @@
             <option value="4">5. Permintaan Barang Terkirim</option>
             <option value="5">6. GI Gudang Selesai</option>
             <option value="6">7. Siap Confirmasi Pekerjaan</option>
-            <option value="7">8. Validasi Pekerjaan (Pembuat EWO)</option>
+            <option value="7">8. Validasi Pekerjaan</option>
             <option value="8">9. Tervalidasi / TECO</option>
           </select>
         </div>
@@ -388,7 +388,7 @@
             <option value="ALL">Semua Work Order</option>
             <option value="NO_SAP_WO">Belum Ada No. WO Asli SAP</option>
             <option value="HAS_SAP_WO">Sudah Terbit No. WO Asli SAP</option>
-            <option value="VALIDATED">Sudah Validasi Pembuat EWO / TECO</option>
+            <option value="VALIDATED">Sudah Validasi Pekerjaan / TECO</option>
           </select>
         </div>
       </div>
@@ -416,7 +416,7 @@
                 <th>No. WO Asli SAP (Planner)</th>
                 <th>Type &amp; Prioritas</th>
                 <th>Mesin / Area &amp; Bagian Kerusakan</th>
-                <th>Pelapor &amp; Validator EWO</th>
+                <th>Pelapor &amp; PIC Validasi</th>
                 <th>Waktu Mulai &amp; Validasi Selesai</th>
                 <th>Tim Teknisi &amp; Total Man-Hour</th>
                 <th>Rincian Sparepart (MID / Qty / PR / Uniq)</th>
@@ -705,7 +705,7 @@
   <!-- TAB 8: PANDUAN ALUR -->
   <div id="tab-flow" class="tab-content" style="display:none;">
     <div class="card">
-      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v44 — 9 Tahap)</h3>
+      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v45 — 9 Tahap)</h3>
       <ol style="line-height:1.8; font-size:0.92rem;">
         <li><strong>1. EWO Online (Terkirim) &rarr; Aksi: Create WO:</strong> User/Produksi membuat EWO + foto kerusakan.</li>
         <li><strong>2. WO Terbit &rarr; Aksi: Create Barang Diminta (+ Waktu Mulai Pekerjaan):</strong> Planner/Teknisi mengisi <strong>Waktu Mulai Pekerjaan (Start Timestamp)</strong>, memilih Kode MID dari Masterdata MB52, &amp; assign teknisi.</li>
@@ -714,7 +714,7 @@
         <li><strong>5. Permintaan Barang Terkirim &rarr; Aksi: Serah Terima &amp; GI Gudang (<code>GDG2026</code>):</strong> Gudang menyerahkan barang + mengisi Uniq Part &amp; foto bukti.</li>
         <li><strong>6. GI Gudang Selesai &rarr; Aksi: Review Part / Lanjut Confirmasi:</strong> Tambah atau retur sparepart (wajib Re-Approval jika ada perubahan).</li>
         <li><strong>7. Siap Confirmasi Pekerjaan &rarr; Aksi: Confirmasi Pekerjaan:</strong> Wajib mengisi aktual jam kerja minimal 0.5 jam untuk setiap teknisi.</li>
-        <li><strong>8. Validasi Pekerjaan (Oleh Pembuat EWO) &rarr; Aksi: Validasi Hasil Kerja:</strong> Pembuat EWO (Requester) memverifikasi hasil perbaikan mesin di lapangan sebelum ditutup (atau mengembalikan ke teknisi jika belum tuntas).</li>
+        <li><strong>8. Validasi Pekerjaan &rarr; Aksi: Validasi Hasil Kerja:</strong> Siapa pun (Operator produksi, Leader shift, maupun Pembuat EWO) dapat mengisi nama PIC &amp; memverifikasi hasil perbaikan mesin di lapangan sebelum ditutup (atau mengembalikan ke teknisi jika belum tuntas).</li>
         <li><strong>9. Tervalidasi (Siap TECO) &rarr; Aksi: TECO:</strong> Penutupan teknis Work Order dan sinkronisasi ke tab <strong>📑 Rekap WO Asli SAP</strong>.</li>
       </ol>
       <div class="action-bar"><button type="button" class="btn btn-secondary" onclick="backToMonitoring()">⬅️ Back ke Monitoring</button></div>
@@ -821,7 +821,6 @@ let realtimeGiChannel = null;
 let realtimeWoSapChannel = null;
 let isCloudConnected = false;
 
-// 9 TAHAPAN TERMASUK STEP VALIDASI PEKERJAAN OLEH PEMBUAT EWO SEBELUM TECO
 const STEPS = [
   "EWO Online",
   "Create WO",
@@ -842,7 +841,7 @@ const STEP_CURRENT_LABELS = [
   "5. Permintaan Barang Terkirim",
   "6. GI Gudang Selesai",
   "7. Siap Confirmasi Pekerjaan",
-  "8. Menunggu Validasi Pembuat EWO",
+  "8. Menunggu Validasi Pekerjaan",
   "9. Tervalidasi (Siap TECO)"
 ];
 
@@ -854,7 +853,7 @@ const STEP_NEXT_ACTIONS = [
   "Serah Terima & GI Gudang",
   "Review Part / Lanjut Confirmasi",
   "Confirmasi Pekerjaan",
-  "Validasi Pekerjaan (Pembuat EWO)",
+  "Validasi Pekerjaan",
   "TECO (Penutupan WO)"
 ];
 
@@ -965,7 +964,7 @@ function buildWoSapReportRowFromOrder(o) {
 
   const startTimeStr = formatReadableDateTime(o.workStartTime) || "-";
   const endTimeStr = o.validatedTime || (o.step >= 9 ? "Selesai (TECO)" : "-");
-  const validatedByStr = o.validatedBy || (o.step >= 9 ? `${o.requester || '-'} (Legacy TECO)` : "-");
+  const validatedByStr = o.validatedBy || "-";
   const stageText = o.step >= 9 ? "✅ 9. TECO (Selesai)" : STEP_CURRENT_LABELS[Math.min(o.step, 8)];
 
   return {
@@ -1110,7 +1109,7 @@ function renderWoSapReportTable() {
     if (fStatus === 'VALIDATED' && !isValidated) return false;
 
     if (q) {
-      const hay = `${item.ewo_id} ${item.cmms_wo_number} ${item.sap_wo_number} ${item.order_type} ${item.equipment} ${item.damage_part} ${item.description} ${item.requester} ${item.technicians_detail} ${item.parts_detail}`.toLowerCase();
+      const hay = `${item.ewo_id} ${item.cmms_wo_number} ${item.sap_wo_number} ${item.order_type} ${item.equipment} ${item.damage_part} ${item.description} ${item.requester} ${item.validated_by} ${item.technicians_detail} ${item.parts_detail}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -2166,7 +2165,7 @@ function renderStats() {
     <div class="stat-card" style="cursor:pointer;" onclick="switchTab('pr')"><div class="label">🛒 Antrean PR</div><div class="val" style="color:#d97706">${openPr}</div></div>
     <div class="stat-card" style="cursor:pointer;" onclick="switchTab('approval')"><div class="label">${isApprovalUnlocked ? '🔓' : '🔒'} Approval WO</div><div class="val" style="color:#ea580c">${pendingApproval}</div></div>
     <div class="stat-card" style="cursor:pointer;" onclick="switchTab('warehouse')"><div class="label">${isWarehouseUnlocked ? '🔓' : '🔒'} Gudang GI</div><div class="val" style="color:#7c3aed">${pendingWarehouse}</div></div>
-    <div class="stat-card"><div class="label">🔍 Validasi EWO</div><div class="val" style="color:#ca8a04">${pendingValidation}</div></div>
+    <div class="stat-card"><div class="label">🔍 Validasi Kerja</div><div class="val" style="color:#ca8a04">${pendingValidation}</div></div>
     <div class="stat-card"><div class="label">Selesai (TECO)</div><div class="val" style="color:#10b981">${teco}</div></div>
   `;
 }
@@ -2638,7 +2637,7 @@ function renderModalStepperAndInfo(o) {
   document.getElementById('modalInfo').innerHTML = `
     <strong>Status Saat Ini:</strong> <span class="status st-${Math.min(o.step, 8)}">${currentStatusBadge}</span>
     ${o.workStartTime ? `&nbsp;|&nbsp; <strong>▶️ Waktu Mulai Pekerjaan:</strong> <span style="color:#1e40af; font-weight:700;">${formatReadableDateTime(o.workStartTime)}</span>` : ''}<br>
-    <div style="margin-top:4px;"><strong>Mesin / Area:</strong> ${o.equipment} | <strong>Bagian:</strong> ${o.damagePart || '-'} | <strong>Pelapor (Pembuat EWO):</strong> ${o.requester}</div>
+    <div style="margin-top:4px;"><strong>Mesin / Area:</strong> ${o.equipment} | <strong>Bagian:</strong> ${o.damagePart || '-'} | <strong>Pelapor EWO:</strong> ${o.requester}</div>
     <div><strong>Deskripsi:</strong> ${o.desc}</div>
     <div style="margin-top:6px;"><strong>Tim Teknisi:</strong> ${techBadges}</div>
     ${o.validatedBy ? `<div style="margin-top:5px; color:#166534; font-weight:600;">✅ Divalidasi oleh: ${o.validatedBy} (${o.validatedTime || '-'}) ${o.validationNotes ? `— Catatan: "${o.validationNotes}"` : ''}</div>` : ''}
@@ -2930,20 +2929,20 @@ function renderStepAction(o) {
         <button type="button" id="btnSubmitConfirm" class="btn btn-success ${validHours ? '' : 'btn-disabled'}" ${validHours ? '' : 'disabled'} onclick="processConfirm()">✔️ Submit Confirmasi ➡️</button>
       </div>`;
   } else if (o.step === 7) {
-    // STEP 8 BARU: VALIDASI PEKERJAAN OLEH PEMBUAT EWO SEBELUM TECO
+    // STEP 8: VALIDASI PEKERJAAN TERBUKA UNTUK SIAPA SAJA (OPERATOR / USER / LEADER)
     area.innerHTML = `
       <div class="alert-box" style="border-left-color:#eab308; background:#fefce8; color:#854d0e;">
-        Status Saat Ini: <strong>8. Menunggu Validasi Pekerjaan (Oleh Pembuat EWO)</strong><br>
-        Pekerjaan teknisi telah dikonfirmasi selesai (${o.workHours} Jam). Pembuat EWO asli (<strong>${o.requester}</strong>) wajib memvalidasi bahwa mesin/area sudah berfungsi normal sebelum Work Order di-<strong>TECO</strong>.
+        Status Saat Ini: <strong>8. Menunggu Validasi Pekerjaan</strong><br>
+        Pekerjaan teknisi telah dikonfirmasi selesai (${o.workHours} Jam). Siapa pun di area kerja (Operator Produksi, Leader Shift, atau Pembuat EWO) dapat memvalidasi bahwa mesin/area sudah berfungsi normal sebelum Work Order di-<strong>TECO</strong>.
       </div>
       ${renderPartsReadonly(o)}
       <p style="font-size:0.85rem;"><strong>Catatan Teknisi:</strong> ${o.techNotes || '-'}</p>
       <div class="validation-box">
-        <strong style="font-size:0.86rem; color:#854d0e;">🔍 Form Validasi Hasil Pekerjaan (Khusus Pembuat EWO: <u>${o.requester}</u>)</strong>
+        <strong style="font-size:0.86rem; color:#854d0e;">🔍 Form Validasi Hasil Pekerjaan</strong>
         <div class="form-grid" style="margin-top:0.6rem;">
           <div class="form-group">
-            <label style="font-size:0.8rem;">Nama Validator (Harus Sesuai Pembuat EWO: ${o.requester}) *</label>
-            <input type="text" id="validatorNameInput" placeholder="Ketik nama pembuat EWO (${o.requester})..." value="">
+            <label style="font-size:0.8rem;">Nama PIC yang Memvalidasi *</label>
+            <input type="text" id="validatorNameInput" placeholder="Masukkan nama PIC validator..." value="">
           </div>
           <div class="form-group">
             <label style="font-size:0.8rem;">Catatan Pemeriksaan / Validasi Hasil Kerja</label>
@@ -2958,10 +2957,10 @@ function renderStepAction(o) {
   } else if (o.step === 8) {
     area.innerHTML = `
       <div class="alert-box" style="border-left-color:#10b981; background:#ecfdf5;">
-        Status Saat Ini: <strong>9. Tervalidasi oleh ${o.validatedBy || o.requester} (Siap TECO)</strong> &rarr; Aksi Selanjutnya: <strong>Penutupan Teknis (TECO)</strong>.
+        Status Saat Ini: <strong>9. Tervalidasi oleh ${o.validatedBy || '-'} (Siap TECO)</strong> &rarr; Aksi Selanjutnya: <strong>Penutupan Teknis (TECO)</strong>.
       </div>
       ${renderPartsReadonly(o)}
-      <p style="font-size:0.85rem;"><strong>Catatan Teknisi:</strong> ${o.techNotes || '-'}<br><strong>Catatan Validasi Pembuat EWO:</strong> ${o.validationNotes || '-'}</p>
+      <p style="font-size:0.85rem;"><strong>Catatan Teknisi:</strong> ${o.techNotes || '-'}<br><strong>Catatan Validasi:</strong> ${o.validationNotes || '-'}</p>
       <div class="action-bar">
         <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button>
         <button type="button" class="btn btn-primary" onclick="advanceStep('TECO')">🏁 Selesaikan &amp; TECO Work Order</button>
@@ -2978,27 +2977,17 @@ async function submitRequesterValidation() {
   const valNotes = (document.getElementById('validationNotesInput')?.value || "").trim();
 
   if (!inputName) {
-    alert(`❌ Harap isi Nama Validator sesuai pembuat EWO asli (${o.requester})!`);
-    return;
-  }
-
-  const expectedCreator = (o.requester || "").trim().toLowerCase();
-  const typedValidator = inputName.toLowerCase();
-  const isCreatorMatch = expectedCreator && (typedValidator === expectedCreator || typedValidator.includes(expectedCreator) || expectedCreator.includes(typedValidator));
-  const isPlannerOverride = inputName === PLANNER_PASSWORD;
-
-  if (!isCreatorMatch && !isPlannerOverride) {
-    alert(`❌ Akses Validasi Ditolak: Pekerjaan ini hanya dapat divalidasi oleh pembuat EWO asli yaitu "${o.requester}"!`);
+    alert("❌ Harap isi Nama PIC yang memvalidasi pekerjaan terlebih dahulu!");
     return;
   }
 
   const now = new Date();
   const timeStr = now.toLocaleDateString('id-ID') + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-  o.validatedBy = isPlannerOverride ? `${o.requester} (Validasi via Planner)` : inputName;
+  o.validatedBy = inputName;
   o.validatedTime = timeStr;
   o.validationNotes = valNotes || "Hasil pekerjaan diterima & sesuai";
   o.step = 8;
-  o.logs.push(`✅ Validasi Pekerjaan disetujui oleh Pembuat EWO (${o.validatedBy}) pada ${timeStr}${valNotes ? ` — Catatan: ${valNotes}` : ''}`);
+  o.logs.push(`✅ Validasi Pekerjaan disetujui oleh ${o.validatedBy} pada ${timeStr}${valNotes ? ` — Catatan: ${valNotes}` : ''}`);
 
   await syncOrderToCloud(o);
   openModal(o.id);
@@ -3011,7 +3000,7 @@ async function rejectValidationBackToConfirm() {
   const reason = prompt(`Masukkan alasan pekerjaan dikembalikan ke teknisi untuk WO ${o.woNumber}:`, "Masih ada getaran / belum normal");
   if (reason === null) return;
   o.step = 6;
-  o.logs.push(`↩️ Validasi Pekerjaan ditolak oleh Pembuat EWO (${o.requester}) — Alasan: ${reason || '-'} -> Kembali ke tahap Confirmasi`);
+  o.logs.push(`↩️ Validasi Pekerjaan ditolak — Alasan: ${reason || '-'} -> Kembali ke tahap Confirmasi`);
   await syncOrderToCloud(o);
   openModal(o.id);
   renderTable();
@@ -3172,10 +3161,7 @@ async function savePartsAndAdvance() {
   const o = orders.find(x => x.id === currentOrderId);
   const startTimeInput = document.getElementById('workStartTimeInput');
   const startTimeVal = (startTimeInput ? startTimeInput.value : "").trim();
-  if (!startTimeVal) {
-    alert("❌ Harap isi Waktu Mulai Pekerjaan (Start Timestamp) terlebih dahulu!");
-    return;
-  }
+  if (!startTimeVal) { alert("❌ Harap isi Waktu Mulai Pekerjaan (Start Timestamp) terlebih dahulu!"); return; }
 
   o.parts = o.parts.filter(p => p.name.trim() !== "");
   for (const p of o.parts) { if (p.stockStatus === "Butuh Pembelian (PR)" && !p.prPhotoData) { alert(`❌ Wajib foto barang PR untuk "${p.name}"!`); return; } }
@@ -3211,7 +3197,7 @@ async function processConfirm() {
   o.techNotes = document.getElementById('inputTechNotes').value || "Selesai dikerjakan";
   o.step = 7;
   const techDetail = o.technicians.map(t => `${t.name}: ${t.hours}j`).join(', ');
-  o.logs.push(`Confirmasi pekerjaan selesai (Total ${o.workHours} jam | ${techDetail}) -> Menunggu Validasi Pembuat EWO (${o.requester})`);
+  o.logs.push(`Confirmasi pekerjaan selesai (Total ${o.workHours} jam | ${techDetail}) -> Menunggu Validasi Pekerjaan`);
   await syncOrderToCloud(o);
   openModal(o.id);
   renderTable();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>CMMS Maintenance AMG — PM01 & PM02 (v46 Go-Live Clean Cache Edition)</title>
+<title>CMMS Maintenance AMG — PM01 & PM02 (v47 Strict Technician Guard)</title>
 <link rel="icon" type="image/png" href="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -193,6 +193,7 @@
   .return-form { background: #fef2f2; border: 1px solid #fecaca; padding: 0.85rem; border-radius: 6px; margin-top: 0.75rem; display: none; }
   .extra-form { background: #fefce8; border: 1px solid #fde047; padding: 0.85rem; border-radius: 6px; margin-top: 0.75rem; display: none; }
   .tech-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.85rem; border-radius: 6px; margin-top: 1rem; }
+  .tech-box.invalid { background: #fef2f2; border: 1px solid #fecaca; }
   .badge-tech { background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; display: inline-block; margin: 2px 4px 2px 0; }
   .total-hours-bar { background: #dcfce7; color: #166534; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.85rem; font-weight: 700; margin-top: 0.65rem; display: flex; justify-content: space-between; align-items: center; }
   .total-hours-bar.invalid { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
@@ -705,16 +706,16 @@
   <!-- TAB 8: PANDUAN ALUR -->
   <div id="tab-flow" class="tab-content" style="display:none;">
     <div class="card">
-      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v46 — 9 Tahap)</h3>
+      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v47 — 9 Tahap)</h3>
       <ol style="line-height:1.8; font-size:0.92rem;">
         <li><strong>1. EWO Online (Terkirim) &rarr; Aksi: Create WO:</strong> User/Produksi membuat EWO + foto kerusakan.</li>
-        <li><strong>2. WO Terbit &rarr; Aksi: Create Barang Diminta (+ Waktu Mulai Pekerjaan):</strong> Planner/Teknisi mengisi <strong>Waktu Mulai Pekerjaan (Start Timestamp)</strong>, memilih Kode MID dari Masterdata MB52, &amp; assign teknisi.</li>
+        <li><strong>2. WO Terbit &rarr; Aksi: Create Barang Diminta (+ Waktu Mulai &amp; Teknisi):</strong> Planner/Teknisi mengisi <strong>Waktu Mulai Pekerjaan</strong>, memilih Kode MID dari Masterdata MB52 (opsional jika tanpa sparepart), dan <strong>wajib mengisi minimal 1 Teknisi pelaksana</strong> sebelum melanjutkan.</li>
         <li><strong>3. Barang &amp; Teknisi Siap &rarr; Aksi: Approval WO (<code>MGR2026</code>):</strong> Supervisor/Manager menyetujui satuan maupun <strong>Approve Massal (Checklist)</strong> dengan 1x foto bukti PIC.</li>
         <li><strong>4. Approved (Siap Minta Barang) &rarr; Aksi: Permintaan Barang ke Gudang:</strong> Teknisi mengajukan permintaan material Ready Stock ke Gudang.</li>
         <li><strong>5. Permintaan Barang Terkirim &rarr; Aksi: Serah Terima &amp; GI Gudang (<code>GDG2026</code>):</strong> Gudang menyerahkan barang + mengisi Uniq Part &amp; foto bukti.</li>
         <li><strong>6. GI Gudang Selesai &rarr; Aksi: Review Part / Lanjut Confirmasi:</strong> Tambah atau retur sparepart (wajib Re-Approval jika ada perubahan).</li>
         <li><strong>7. Siap Confirmasi Pekerjaan &rarr; Aksi: Confirmasi Pekerjaan:</strong> Wajib mengisi aktual jam kerja minimal 0.5 jam untuk setiap teknisi.</li>
-        <li><strong>8. Validasi Pekerjaan &rarr; Aksi: Validasi Hasil Kerja:</strong> Siapa pun (Operator produksi, Leader shift, maupun Pembuat EWO) dapat mengisi nama PIC &amp; memverifikasi hasil perbaikan mesin di lapangan sebelum ditutup (atau mengembalikan ke teknisi jika belum tuntas).</li>
+        <li><strong>8. Validasi Pekerjaan &rarr; Aksi: Validasi Hasil Kerja:</strong> Siapa pun di area kerja dapat mengisi nama PIC &amp; memverifikasi hasil perbaikan mesin sebelum ditutup.</li>
         <li><strong>9. Tervalidasi (Siap TECO) &rarr; Aksi: TECO:</strong> Penutupan teknis Work Order dan sinkronisasi ke tab <strong>📑 Rekap WO Asli SAP</strong>.</li>
       </ol>
       <div class="action-bar"><button type="button" class="btn btn-secondary" onclick="backToMonitoring()">⬅️ Back ke Monitoring</button></div>
@@ -753,7 +754,7 @@
 <div class="modal-backdrop" id="cloudConfigModal" onclick="if(event.target===this) closeCloudConfigModal()">
   <div class="modal" style="max-width:680px;">
     <div class="modal-header"><h3 style="margin:0;">👑 Pengaturan Database &amp; Storage Cloud (Super User)</h3><button class="close-btn" onclick="closeCloudConfigModal()">&times;</button></div>
-    <div class="alert-box">Anda masuk sebagai <strong>Super User</strong>. Aplikasi terhubung ke <strong>Supabase AMG</strong> secara Real-Time (Mode Go-Live Clean Cache v46 aktif).</div>
+    <div class="alert-box">Anda masuk sebagai <strong>Super User</strong>. Aplikasi terhubung ke <strong>Supabase AMG</strong> secara Real-Time (v47 Strict Technician Guard aktif).</div>
     <div class="form-grid">
       <div class="form-group"><label>Supabase Project URL *</label><input type="text" id="sbUrlInput"></div>
       <div class="form-group"><label>Supabase Anon / Public Key *</label><input type="text" id="sbAnonKeyInput"></div>
@@ -801,7 +802,6 @@ const LOCAL_STORAGE_ORDERS_KEY = "cmms_golive_v1_orders_cache";
 const LOCAL_STORAGE_SB_CONFIG_KEY = "cmms_v27_sb_config";
 const GOLIVE_EPOCH_FLAG = "cmms_golive_epoch_2026_12_09_v1";
 
-// Bersihkan otomatis semua cache uji coba lama di semua browser (HP & Laptop)
 (function purgeLegacyTrialCacheOnce() {
   try {
     if (localStorage.getItem(GOLIVE_EPOCH_FLAG) !== "1") {
@@ -1927,7 +1927,6 @@ async function initSupabaseConnection() {
     if (error) throw error;
     isCloudConnected = true; setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
 
-    // Selalu sinkronkan persis dengan isi database Cloud (termasuk jika 0 baris)
     orders = Array.isArray(data) ? data.map(row => row.payload) : [];
     woSequenceCounter = 40001900;
     syncWoSequenceFromOrders();
@@ -2667,6 +2666,29 @@ function syncConfirmAndReapprovalState() {
   else { btnReq.disabled = true; btnReq.classList.add('btn-disabled'); btnSub.disabled = false; btnSub.classList.remove('btn-disabled'); warn.style.display = 'none'; }
 }
 
+// ==========================================
+// VALIDASI REAL-TIME ASSIGN TEKNISI (PROTEKSI STEP 2 -> 3)
+// ==========================================
+function isTechnicianAssignmentValid(o) {
+  if (!o || !Array.isArray(o.technicians)) return false;
+  const validTechs = o.technicians.filter(t => (t.name || "").trim() !== "");
+  return validTechs.length > 0 && validTechs.length === o.technicians.length;
+}
+
+function syncStep1TechGuard(o) {
+  const btnSave = document.getElementById('btnSavePartsAndTech');
+  const guardBanner = document.getElementById('step1TechGuardBanner');
+  const techBox = document.getElementById('step1TechBox');
+  const valid = isTechnicianAssignmentValid(o);
+
+  if (techBox) techBox.classList.toggle('invalid', !valid);
+  if (guardBanner) guardBanner.style.display = valid ? 'none' : 'block';
+  if (btnSave) {
+    btnSave.disabled = !valid;
+    btnSave.classList.toggle('btn-disabled', !valid);
+  }
+}
+
 function isConfirmHoursValid(o) {
   if (!o || !Array.isArray(o.technicians)) return false;
   const validTechs = o.technicians.filter(t => (t.name || "").trim() !== "");
@@ -2701,7 +2723,21 @@ function setNowWorkStartTimestamp() {
   if (o) o.workStartTime = input.value;
 }
 
-function renderTechniciansEditor(o) { return (o.technicians || []).map((t, i) => `<div class="tech-row"><input type="text" placeholder="Nama Teknisi *" value="${t.name}" onchange="updateTech(${i}, 'name', this.value)"><input type="text" placeholder="Peran" value="${t.role || ''}" onchange="updateTech(${i}, 'role', this.value)"><button type="button" class="btn btn-danger btn-sm" onclick="removeTech(${i})">✕</button></div>`).join(''); }
+function renderTechniciansEditor(o) {
+  if (!o.technicians || o.technicians.length === 0) {
+    return `<p style="font-size:0.81rem; color:#991b1b; font-weight:600; margin:0.35rem 0;">⚠️ Belum ada teknisi dipilih. Klik tombol <strong>"+ Tambah Teknisi"</strong> di kanan atas kotak ini.</p>`;
+  }
+  return o.technicians.map((t, i) => {
+    const isNameEmpty = !(t.name || "").trim();
+    return `
+      <div class="tech-row">
+        <input type="text" placeholder="Wajib isi Nama Teknisi *" class="${isNameEmpty ? 'input-required-missing' : ''}" value="${t.name}" oninput="updateStep1TechName(${i}, this.value)">
+        <input type="text" placeholder="Peran (Mekanik / Elektrik)" value="${t.role || ''}" oninput="updateTech(${i}, 'role', this.value)">
+        <button type="button" class="btn btn-danger btn-sm" onclick="removeTech(${i})">✕</button>
+      </div>
+    `;
+  }).join('');
+}
 
 function renderTechniciansConfirmEditor(o) {
   if (!o.technicians || o.technicians.length === 0) {
@@ -2721,7 +2757,27 @@ function renderTechniciansConfirmEditor(o) {
   }).join('');
 }
 
-function addTechRow() { const o = orders.find(x => x.id === currentOrderId); o.technicians.push({ name: "", role: "", hours: 0 }); document.getElementById('techContainer').innerHTML = renderTechniciansEditor(o); }
+function addTechRow() {
+  const o = orders.find(x => x.id === currentOrderId);
+  o.technicians.push({ name: "", role: "", hours: 0 });
+  document.getElementById('techContainer').innerHTML = renderTechniciansEditor(o);
+  syncStep1TechGuard(o);
+}
+
+function updateStep1TechName(idx, val) {
+  const o = orders.find(x => x.id === currentOrderId);
+  o.technicians[idx].name = val;
+  const container = document.getElementById('techContainer');
+  if (container) {
+    const rows = container.querySelectorAll('.tech-row');
+    if (rows[idx]) {
+      const nameInput = rows[idx].querySelector('input[type="text"]');
+      if (nameInput) nameInput.classList.toggle('input-required-missing', !(val || "").trim());
+    }
+  }
+  syncStep1TechGuard(o);
+}
+
 function addTechConfirmRow() {
   const o = orders.find(x => x.id === currentOrderId);
   o.technicians.push({ name: "", role: "", hours: 0 });
@@ -2744,8 +2800,18 @@ function updateTechHours(idx, val) {
   }
   syncConfirmHoursGuard(o);
 }
-function removeTech(idx) { const o = orders.find(x => x.id === currentOrderId); o.technicians.splice(idx, 1); document.getElementById('techContainer').innerHTML = renderTechniciansEditor(o); }
-function removeTechConfirm(idx) { const o = orders.find(x => x.id === currentOrderId); o.technicians.splice(idx, 1); document.getElementById('techConfirmContainer').innerHTML = renderTechniciansConfirmEditor(o); syncConfirmHoursGuard(o); }
+function removeTech(idx) {
+  const o = orders.find(x => x.id === currentOrderId);
+  o.technicians.splice(idx, 1);
+  document.getElementById('techContainer').innerHTML = renderTechniciansEditor(o);
+  syncStep1TechGuard(o);
+}
+function removeTechConfirm(idx) {
+  const o = orders.find(x => x.id === currentOrderId);
+  o.technicians.splice(idx, 1);
+  document.getElementById('techConfirmContainer').innerHTML = renderTechniciansConfirmEditor(o);
+  syncConfirmHoursGuard(o);
+}
 
 function renderExtraDraftRows() {
   return extraDraftItems.map((item, idx) => {
@@ -2798,6 +2864,7 @@ function renderStepAction(o) {
     area.innerHTML = `<div class="alert-box">Status: <strong>1. EWO Online (Terkirim)</strong> &rarr; Aksi Selanjutnya: <strong>Create WO</strong>.</div><div class="form-group"><label>Nomor Unik Work Order *</label><input type="text" id="inputWoNum" value="${autoWo}"></div><div class="action-bar"><button type="button" class="btn btn-secondary" onclick="closeModal()">⬅️ Back</button><button type="button" class="btn btn-primary" onclick="advanceStep('Create WO')">Terbitkan WO ➡️</button></div>`;
   } else if (o.step === 1) {
     const defaultStart = o.workStartTime || getNowLocalDateTimeInputValue();
+    const isTechOk = isTechnicianAssignmentValid(o);
     area.innerHTML = `
       <div class="alert-box">Status: <strong>2. WO Terbit</strong> &rarr; Aksi Selanjutnya: <strong>Create Barang Diminta, Waktu Mulai Pekerjaan &amp; Assign Teknisi</strong>.</div>
       <div class="timestamp-box">
@@ -2808,19 +2875,22 @@ function renderStepAction(o) {
         </div>
         <div style="font-size:0.74rem; color:#475569; margin-top:3px;">Waktu mulai pekerjaan ini akan tercatat ke Rekap Pembuatan WO Asli SAP.</div>
       </div>
-      <strong>📦 Daftar Sparepart (Kode MID &amp; Stok MB52):</strong>
+      <strong>📦 Daftar Sparepart (Kode MID &amp; Stok MB52 — Opsional jika tanpa sparepart):</strong>
       <div id="partsContainer" style="margin-top:0.5rem;">${renderPartsEditor(o)}</div>
       <button type="button" class="btn btn-sm" style="margin-top:0.5rem; background:#e2e8f0;" onclick="addPartRow()">+ Tambah Sparepart</button>
-      <div class="tech-box">
-        <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
-          <strong>👷 Teknisi:</strong>
+      <div id="step1TechBox" class="tech-box ${isTechOk ? '' : 'invalid'}">
+        <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; align-items:center;">
+          <strong>👷 Teknisi Pelaksana (Wajib Minimal 1 Teknisi) *:</strong>
           <button type="button" class="btn btn-sm" style="background:#bbf7d0;" onclick="addTechRow()">+ Tambah Teknisi</button>
         </div>
         <div id="techContainer">${renderTechniciansEditor(o)}</div>
       </div>
+      <div id="step1TechGuardBanner" class="alert-lock-confirm" style="display:${isTechOk ? 'none' : 'block'};">
+        🔒 <strong>Proteksi Penugasan Aktif:</strong> Anda wajib menambahkan dan mengisi minimal <strong>1 Nama Teknisi</strong> sebelum dapat menekan tombol <strong>Simpan &amp; Lanjutkan</strong>.
+      </div>
       <div class="action-bar">
         <button type="button" class="btn btn-secondary" onclick="goPreviousStep()">⬅️ Back</button>
-        <button type="button" class="btn btn-primary" onclick="savePartsAndAdvance()">Simpan &amp; Lanjutkan ➡️</button>
+        <button type="button" id="btnSavePartsAndTech" class="btn btn-primary ${isTechOk ? '' : 'btn-disabled'}" ${isTechOk ? '' : 'disabled'} onclick="savePartsAndAdvance()">Simpan &amp; Lanjutkan ➡️</button>
       </div>`;
   } else if (o.step === 2) {
     if (!isApprovalUnlocked) { area.innerHTML = `<div class="alert-box">Status: <strong>3. Barang &amp; Teknisi Siap</strong> &rarr; Aksi Selanjutnya: <strong>Approval WO</strong>.</div><button type="button" class="btn btn-warning" onclick="requestRoleAccess('APPROVAL', () => renderStepAction(o))">🔑 Masukkan Kode Akses Approval</button>`; return; }
@@ -3138,14 +3208,26 @@ async function savePartsAndAdvance() {
   const o = orders.find(x => x.id === currentOrderId);
   const startTimeInput = document.getElementById('workStartTimeInput');
   const startTimeVal = (startTimeInput ? startTimeInput.value : "").trim();
-  if (!startTimeVal) { alert("❌ Harap isi Waktu Mulai Pekerjaan (Start Timestamp) terlebih dahulu!"); return; }
+  if (!startTimeVal) {
+    alert("❌ Harap isi Waktu Mulai Pekerjaan (Start Timestamp) terlebih dahulu!");
+    return;
+  }
+
+  o.technicians = o.technicians.filter(t => t.name.trim() !== "");
+  if (o.technicians.length === 0) {
+    alert("❌ Proteksi Penugasan: Harap tambahkan dan isi minimal 1 Nama Teknisi pelaksana sebelum melanjutkan ke tahap berikutnya!");
+    document.getElementById('techContainer').innerHTML = renderTechniciansEditor(o);
+    syncStep1TechGuard(o);
+    return;
+  }
 
   o.parts = o.parts.filter(p => p.name.trim() !== "");
   for (const p of o.parts) { if (p.stockStatus === "Butuh Pembelian (PR)" && !p.prPhotoData) { alert(`❌ Wajib foto barang PR untuk "${p.name}"!`); return; } }
-  o.technicians = o.technicians.filter(t => t.name.trim() !== "");
+
   o.workStartTime = startTimeVal;
   o.step = o.parts.length === 0 ? 6 : 2;
-  o.logs.push(`Create Barang Diminta & Jadwal Mulai Pekerjaan (${formatReadableDateTime(startTimeVal)})`);
+  const techNames = o.technicians.map(t => t.name).join(', ');
+  o.logs.push(`Create Barang Diminta, Teknisi (${techNames}) & Jadwal Mulai (${formatReadableDateTime(startTimeVal)})`);
 
   await syncOrderToCloud(o); openModal(o.id); renderTable();
 }

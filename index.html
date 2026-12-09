@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>CMMS Maintenance AMG — PM01 & PM02 (v45 Open Validation & WO SAP Report)</title>
+<title>CMMS Maintenance AMG — PM01 & PM02 (v46 Go-Live Clean Cache Edition)</title>
 <link rel="icon" type="image/png" href="https://arest.web.id/sites/default/files/styles/foto_company_singlepost/public/logo-pt-aneka-mitra-gemilang-wings-group.png?itok=If6rtRuH">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -395,7 +395,7 @@
 
       <div class="alert-box" style="border-left-color:#0f766e; background:#f0fdfa;">
         <strong>Laporan Master untuk Input Work Order Asli di SAP (IW31 / IW32):</strong><br>
-        Berisi rekap lengkap 1 baris per tiket meliputi <strong>Order Type (PM01/PM02)</strong>, <strong>Mesin/Area</strong>, <strong>Bagian Kerusakan</strong>, <strong>Waktu Mulai Pekerjaan</strong>, <strong>Waktu Validasi/Selesai</strong>, <strong>Tim Teknisi &amp; Aktual Man-Hour</strong>, <strong>Rincian Sparepart (MID, Qty, PR, Uniq)</strong>, serta kolom input <strong>No. WO Asli SAP</strong> yang terhubung dua arah dengan sheet <code>WO_SAP_Master_Report</code> di Google Sheets.
+        Berisi rekap lengkap 1 baris per tiket meliputi <strong>Order Type (PM01/PM02)</strong>, <strong>Mesin/Area</strong>, <strong>Bagian Kerusakan</strong>, <strong>Waktu Mulai Pekerjaan</strong>, <strong>Waktu Validasi/Selesai</strong>, <strong>Tim Teknisi &amp; Aktual Man-Hour</strong>, <strong>Rincian Sparepart (MID, Qty, PR, Uniq)</strong>, serta kolom input <strong>No. WO Asli SAP</strong>.
       </div>
 
       <div style="display:flex; gap:0.5rem; margin-bottom:0.85rem; flex-wrap:wrap;">
@@ -705,7 +705,7 @@
   <!-- TAB 8: PANDUAN ALUR -->
   <div id="tab-flow" class="tab-content" style="display:none;">
     <div class="card">
-      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v45 — 9 Tahap)</h3>
+      <h3 class="card-title">Standar Alur Digitalisasi WO &amp; Integrasi SAP — CMMS Maintenance AMG (v46 — 9 Tahap)</h3>
       <ol style="line-height:1.8; font-size:0.92rem;">
         <li><strong>1. EWO Online (Terkirim) &rarr; Aksi: Create WO:</strong> User/Produksi membuat EWO + foto kerusakan.</li>
         <li><strong>2. WO Terbit &rarr; Aksi: Create Barang Diminta (+ Waktu Mulai Pekerjaan):</strong> Planner/Teknisi mengisi <strong>Waktu Mulai Pekerjaan (Start Timestamp)</strong>, memilih Kode MID dari Masterdata MB52, &amp; assign teknisi.</li>
@@ -753,7 +753,7 @@
 <div class="modal-backdrop" id="cloudConfigModal" onclick="if(event.target===this) closeCloudConfigModal()">
   <div class="modal" style="max-width:680px;">
     <div class="modal-header"><h3 style="margin:0;">👑 Pengaturan Database &amp; Storage Cloud (Super User)</h3><button class="close-btn" onclick="closeCloudConfigModal()">&times;</button></div>
-    <div class="alert-box">Anda masuk sebagai <strong>Super User</strong>. Aplikasi terhubung ke <strong>Supabase AMG</strong> secara Real-Time (Mode Eco-Storage Foto 640px / 0.60 aktif).</div>
+    <div class="alert-box">Anda masuk sebagai <strong>Super User</strong>. Aplikasi terhubung ke <strong>Supabase AMG</strong> secara Real-Time (Mode Go-Live Clean Cache v46 aktif).</div>
     <div class="form-grid">
       <div class="form-group"><label>Supabase Project URL *</label><input type="text" id="sbUrlInput"></div>
       <div class="form-group"><label>Supabase Anon / Public Key *</label><input type="text" id="sbAnonKeyInput"></div>
@@ -797,8 +797,20 @@
 const DEFAULT_SUPABASE_URL = "https://lzjjtkgmsoxbtqmjgoyn.supabase.co";
 const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_YnoijNB3N8UEz72rD54jBQ_cITQDbIf";
 const STORAGE_BUCKET_NAME = "cmms-photos";
-const LOCAL_STORAGE_ORDERS_KEY = "cmms_v27_orders_cache";
+const LOCAL_STORAGE_ORDERS_KEY = "cmms_golive_v1_orders_cache";
 const LOCAL_STORAGE_SB_CONFIG_KEY = "cmms_v27_sb_config";
+const GOLIVE_EPOCH_FLAG = "cmms_golive_epoch_2026_12_09_v1";
+
+// Bersihkan otomatis semua cache uji coba lama di semua browser (HP & Laptop)
+(function purgeLegacyTrialCacheOnce() {
+  try {
+    if (localStorage.getItem(GOLIVE_EPOCH_FLAG) !== "1") {
+      localStorage.removeItem("cmms_v27_orders_cache");
+      localStorage.removeItem("cmms_orders_cache");
+      localStorage.setItem(GOLIVE_EPOCH_FLAG, "1");
+    }
+  } catch (e) {}
+})();
 
 const PHOTO_MAX_WIDTH = 640;
 const PHOTO_JPEG_QUALITY = 0.60;
@@ -822,15 +834,8 @@ let realtimeWoSapChannel = null;
 let isCloudConnected = false;
 
 const STEPS = [
-  "EWO Online",
-  "Create WO",
-  "Create Barang Diminta",
-  "Approval WO",
-  "Minta Barang",
-  "GI (Good Issue)",
-  "Confirmasi",
-  "Validasi Pekerjaan",
-  "TECO"
+  "EWO Online", "Create WO", "Create Barang Diminta", "Approval WO",
+  "Minta Barang", "GI (Good Issue)", "Confirmasi", "Validasi Pekerjaan", "TECO"
 ];
 
 const STEP_CURRENT_LABELS = [
@@ -1000,9 +1005,7 @@ async function syncOrderWoSapReportToCloud(orderObj) {
   updateWoSapBadgeAndStats();
 
   if (isCloudConnected && supabaseClient) {
-    try {
-      await supabaseClient.from('cmms_wo_sap_reports').upsert(row, { onConflict: 'ewo_id' });
-    } catch (e) {}
+    try { await supabaseClient.from('cmms_wo_sap_reports').upsert(row, { onConflict: 'ewo_id' }); } catch (e) {}
   }
 }
 
@@ -1037,7 +1040,7 @@ async function loadWoSapReportsFromCloud(forcePushDerived = false) {
           const toPush = forcePushDerived ? Array.from(derivedMap.values()) : missing;
           if (toPush.length > 0) {
             await supabaseClient.from('cmms_wo_sap_reports').upsert(toPush, { onConflict: 'ewo_id' });
-            if (forcePushDerived) alert(`✅ ${toPush.length} rekap Work Order berhasil disinkronkan ke Cloud Supabase! Silakan tarik ulang di Google Sheets.`);
+            if (forcePushDerived) alert(`✅ ${toPush.length} rekap Work Order berhasil disinkronkan ke Cloud Supabase!`);
           }
         }
       }
@@ -1063,10 +1066,7 @@ function subscribeRealtimeWoSapReports() {
 function updateWoSapBadgeAndStats() {
   const missingSapWoCount = woSapReportsList.filter(r => !(r.sap_wo_number || "").trim()).length;
   const badge = document.getElementById('woSapBadge');
-  if (badge) {
-    badge.innerText = missingSapWoCount;
-    badge.style.display = missingSapWoCount > 0 ? 'inline-block' : 'none';
-  }
+  if (badge) { badge.innerText = missingSapWoCount; badge.style.display = missingSapWoCount > 0 ? 'inline-block' : 'none'; }
   renderStats();
 }
 
@@ -1126,45 +1126,18 @@ function renderWoSapReportTable() {
     const safeEwo = String(item.ewo_id).replace(/'/g, "\\'");
     return `
       <tr>
-        <td>
-          <strong>${item.ewo_id}</strong>
-          <div style="font-size:0.76rem; color:var(--muted);">WO CMMS: <strong>${item.cmms_wo_number}</strong></div>
-        </td>
+        <td><strong>${item.ewo_id}</strong><div style="font-size:0.76rem; color:var(--muted);">WO CMMS: <strong>${item.cmms_wo_number}</strong></div></td>
         <td>
           <input type="text" id="woSapMasterInput_${item.ewo_id}" value="${item.sap_wo_number || ''}" placeholder="No. WO SAP..." style="width:130px; font-family:monospace; font-size:0.82rem; ${hasSapWo ? 'background:#ccfbf1; border-color:#5eead4; font-weight:700;' : ''}">
-          <div style="margin-top:4px;">
-            <button type="button" class="btn btn-teal btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="saveMasterWoSapNumberByPlanner('${safeEwo}')">💾 Simpan WO SAP</button>
-          </div>
+          <div style="margin-top:4px;"><button type="button" class="btn btn-teal btn-sm" style="padding:2px 8px; font-size:0.72rem;" onclick="saveMasterWoSapNumberByPlanner('${safeEwo}')">💾 Simpan WO SAP</button></div>
         </td>
-        <td>
-          <span style="font-weight:bold; color:${item.order_type==='PM02'?'#dc2626':'#1e3a8a'};">${item.order_type}</span>
-          <div style="font-size:0.74rem; color:var(--muted);">Prioritas: ${item.priority}</div>
-        </td>
-        <td>
-          <strong>${item.equipment}</strong>
-          <div style="font-size:0.76rem; color:#1e40af; font-weight:600;">Bagian: ${item.damage_part}</div>
-          <div style="font-size:0.75rem; color:var(--muted); max-width:220px;">${item.description}</div>
-        </td>
-        <td style="font-size:0.8rem;">
-          <div>Pelapor: <strong>${item.requester}</strong></div>
-          <div>Validasi: <strong>${item.validated_by}</strong></div>
-        </td>
-        <td style="font-size:0.78rem; white-space:nowrap;">
-          <div>▶️ Mulai: <strong>${item.work_start_time}</strong></div>
-          <div>🏁 Selesai: <strong>${item.work_end_time}</strong></div>
-        </td>
-        <td style="font-size:0.78rem; max-width:210px;">
-          <div>${item.technicians_detail}</div>
-          <div style="color:#15803d; font-weight:700; margin-top:2px;">Total: ${item.total_man_hours} Jam</div>
-        </td>
-        <td style="font-size:0.77rem; max-width:250px;">
-          <div>${item.parts_detail}</div>
-          ${item.pr_numbers && item.pr_numbers !== '-' ? `<div style="margin-top:3px;"><span class="pr-tag">PR SAP: ${item.pr_numbers}</span></div>` : ''}
-        </td>
-        <td style="font-size:0.78rem;">
-          <span class="status st-8">${item.current_stage}</span>
-          <div style="margin-top:4px; color:#334155;">📝 ${item.tech_notes}</div>
-        </td>
+        <td><span style="font-weight:bold; color:${item.order_type==='PM02'?'#dc2626':'#1e3a8a'};">${item.order_type}</span><div style="font-size:0.74rem; color:var(--muted);">Prioritas: ${item.priority}</div></td>
+        <td><strong>${item.equipment}</strong><div style="font-size:0.76rem; color:#1e40af; font-weight:600;">Bagian: ${item.damage_part}</div><div style="font-size:0.75rem; color:var(--muted); max-width:220px;">${item.description}</div></td>
+        <td style="font-size:0.8rem;"><div>Pelapor: <strong>${item.requester}</strong></div><div>Validasi: <strong>${item.validated_by}</strong></div></td>
+        <td style="font-size:0.78rem; white-space:nowrap;"><div>▶️ Mulai: <strong>${item.work_start_time}</strong></div><div>🏁 Selesai: <strong>${item.work_end_time}</strong></div></td>
+        <td style="font-size:0.78rem; max-width:210px;"><div>${item.technicians_detail}</div><div style="color:#15803d; font-weight:700; margin-top:2px;">Total: ${item.total_man_hours} Jam</div></td>
+        <td style="font-size:0.77rem; max-width:250px;"><div>${item.parts_detail}</div>${item.pr_numbers && item.pr_numbers !== '-' ? `<div style="margin-top:3px;"><span class="pr-tag">PR SAP: ${item.pr_numbers}</span></div>` : ''}</td>
+        <td style="font-size:0.78rem;"><span class="status st-8">${item.current_stage}</span><div style="margin-top:4px; color:#334155;">📝 ${item.tech_notes}</div></td>
       </tr>
     `;
   }).join('');
@@ -1408,22 +1381,9 @@ function renderGiReportTable() {
         <td>${item.part_code && item.part_code !== '-' ? `<span class="uniq-tag" style="margin-bottom:2px;">${item.part_code}</span><br>` : ''}<strong>${item.part_name}</strong></td>
         <td><strong style="font-size:0.95rem; color:${isZeroRetur ? '#dc2626' : '#166534'};">${qtyNum}</strong>${isZeroRetur ? `<div style="font-size:0.7rem; color:#dc2626; font-weight:600;">Retur Penuh</div>` : ''}</td>
         <td><span class="uniq-tag">${item.uniq_code || '-'}</span></td>
-        <td style="font-size:0.78rem;">
-          <div>PIC: <strong>${item.pic_gudang || '-'}</strong></div>
-          <div>Penerima: <strong>${item.receiver_name || '-'}</strong></div>
-          <div style="color:var(--muted);">${item.handover_time || '-'}</div>
-          ${item.photo_url ? `<button type="button" class="btn btn-sm btn-secondary" style="margin-top:3px; padding:1px 6px; font-size:0.7rem;" onclick="openGiRecordPhotoLightbox('${safeId}')">🖼️ Foto GI</button>` : ''}
-        </td>
-        <td>
-          ${statusBadgeHtml}
-          ${!isZeroRetur ? `<div style="margin-top:5px;"><input type="text" id="matDocInput_${item.gi_item_id}" value="${item.sap_mat_doc || ''}" placeholder="MatDoc SAP (49xxxx)..." style="width:140px; font-family:monospace; font-size:0.8rem; ${hasMatDoc ? 'background:#dcfce7; border-color:#86efac; font-weight:700;' : ''}"></div>` : ''}
-        </td>
-        <td>
-          ${isZeroRetur
-            ? `<span style="font-size:0.74rem; color:var(--muted);">Cocokkan SAP</span>`
-            : `<button type="button" class="btn btn-purple btn-sm" style="padding:4px 9px; font-size:0.75rem;" onclick="confirmRealGiSapByWarehouse('${safeId}')">✅ Posting Real GI SAP</button>`
-          }
-        </td>
+        <td style="font-size:0.78rem;"><div>PIC: <strong>${item.pic_gudang || '-'}</strong></div><div>Penerima: <strong>${item.receiver_name || '-'}</strong></div><div style="color:var(--muted);">${item.handover_time || '-'}</div>${item.photo_url ? `<button type="button" class="btn btn-sm btn-secondary" style="margin-top:3px; padding:1px 6px; font-size:0.7rem;" onclick="openGiRecordPhotoLightbox('${safeId}')">🖼️ Foto GI</button>` : ''}</td>
+        <td>${statusBadgeHtml}${!isZeroRetur ? `<div style="margin-top:5px;"><input type="text" id="matDocInput_${item.gi_item_id}" value="${item.sap_mat_doc || ''}" placeholder="MatDoc SAP (49xxxx)..." style="width:140px; font-family:monospace; font-size:0.8rem; ${hasMatDoc ? 'background:#dcfce7; border-color:#86efac; font-weight:700;' : ''}"></div>` : ''}</td>
+        <td>${isZeroRetur ? `<span style="font-size:0.74rem; color:var(--muted);">Cocokkan SAP</span>` : `<button type="button" class="btn btn-purple btn-sm" style="padding:4px 9px; font-size:0.75rem;" onclick="confirmRealGiSapByWarehouse('${safeId}')">✅ Posting Real GI SAP</button>`}</td>
       </tr>
     `;
   }).join('');
@@ -1966,7 +1926,13 @@ async function initSupabaseConnection() {
     const { data, error } = await supabaseClient.from('cmms_orders').select('*').order('updated_at', { ascending: false });
     if (error) throw error;
     isCloudConnected = true; setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
-    if (data && data.length > 0) { orders = data.map(row => row.payload); syncWoSequenceFromOrders(); saveOrdersToLocalCache(); }
+
+    // Selalu sinkronkan persis dengan isi database Cloud (termasuk jika 0 baris)
+    orders = Array.isArray(data) ? data.map(row => row.payload) : [];
+    woSequenceCounter = 40001900;
+    syncWoSequenceFromOrders();
+    saveOrdersToLocalCache();
+
     await loadPrRequestsFromCloud(false);
     await loadGiRecordsFromCloud(false);
     await loadWoSapReportsFromCloud(false);
@@ -1990,6 +1956,12 @@ function subscribeRealtimeOrders() {
       const idx = orders.findIndex(x => x.id === incomingOrder.id);
       if (idx >= 0) orders[idx] = incomingOrder; else orders.unshift(incomingOrder);
       syncWoSequenceFromOrders(); saveOrdersToLocalCache(); loadPrRequestsFromCloud(false); loadGiRecordsFromCloud(false); loadWoSapReportsFromCloud(false); refreshAllViews();
+    } else if (payload.eventType === 'DELETE') {
+      const deletedId = payload.old && payload.old.id;
+      if (deletedId) {
+        orders = orders.filter(x => x.id !== deletedId);
+        saveOrdersToLocalCache(); loadPrRequestsFromCloud(false); loadGiRecordsFromCloud(false); loadWoSapReportsFromCloud(false); refreshAllViews();
+      }
     }
   }).subscribe();
 }
@@ -2027,7 +1999,13 @@ async function manualRefreshCloud() {
   if (!isCloudConnected || !supabaseClient) { await initSupabaseConnection(); return; }
   setCloudBadge('cloud-syncing', '🔄 Memuat Data Cloud...');
   const { data, error } = await supabaseClient.from('cmms_orders').select('*').order('updated_at', { ascending: false });
-  if (!error && data) { orders = data.map(r => r.payload); syncWoSequenceFromOrders(); saveOrdersToLocalCache(); refreshAllViews(); }
+  if (!error) {
+    orders = Array.isArray(data) ? data.map(r => r.payload) : [];
+    woSequenceCounter = 40001900;
+    syncWoSequenceFromOrders();
+    saveOrdersToLocalCache();
+    refreshAllViews();
+  }
   await loadPrRequestsFromCloud(false); await loadGiRecordsFromCloud(false); await loadWoSapReportsFromCloud(false); await refreshTotalMasterSparepartsCount();
   setCloudBadge('cloud-online', '🟢 Cloud Real-Time Aktif');
 }
@@ -2929,7 +2907,6 @@ function renderStepAction(o) {
         <button type="button" id="btnSubmitConfirm" class="btn btn-success ${validHours ? '' : 'btn-disabled'}" ${validHours ? '' : 'disabled'} onclick="processConfirm()">✔️ Submit Confirmasi ➡️</button>
       </div>`;
   } else if (o.step === 7) {
-    // STEP 8: VALIDASI PEKERJAAN TERBUKA UNTUK SIAPA SAJA (OPERATOR / USER / LEADER)
     area.innerHTML = `
       <div class="alert-box" style="border-left-color:#eab308; background:#fefce8; color:#854d0e;">
         Status Saat Ini: <strong>8. Menunggu Validasi Pekerjaan</strong><br>
